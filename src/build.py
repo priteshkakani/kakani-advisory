@@ -32,11 +32,12 @@ CALCS = [
     ("swp", "SWP Calculator"),
     ("emi", "EMI Calculator"),
     ("fd", "FD Calculator"),
+    ("rd", "RD Calculator"),
 ]
 CALC_SLUG = {"sip": "sip-calculator", "stepup": "step-up-sip-calculator", "lumpsum": "lumpsum-calculator",
              "lumptarget": "lumpsum-target-calculator", "goal": "goal-planner", "education": "children-education-planner",
              "retire": "retirement-calculator", "swp": "swp-calculator",
-             "emi": "emi-calculator", "fd": "fd-calculator"}
+             "emi": "emi-calculator", "fd": "fd-calculator", "rd": "rd-calculator"}
 
 
 def esc(t):
@@ -48,6 +49,10 @@ def header():
     dd = lambda label, items: (f'<div class="nav-dd"><button class="nav-link dd-toggle" type="button" aria-expanded="false">{label} <span class="caret">▾</span></button>'
                                f'<div class="dd-menu">' + "".join(f'<a href="{u}">{t}</a>' for u, t in items) + '</div></div>')
     calc = [(f"/calculators/{CALC_SLUG[c]}/", n) for c, n in CALCS]
+    mega = lambda label: (f'<div class="nav-dd mega-dd"><button class="nav-link dd-toggle" type="button" aria-expanded="false">{label} <span class="caret">▾</span></button>'
+                          f'<div class="dd-menu mega cols-{len(M.MEGA[label])}">' + "".join(
+                              f'<div class="mega-col"><p class="mega-h">{g}</p>' + "".join(f'<a href="{u}">{t}</a>' for u, t in items) + '</div>'
+                              for g, items in M.MEGA[label]) + '</div></div>')
     return f"""    <div class="topbar">
       <div class="wrap topbar-inner">
         <div class="topbar-contact">
@@ -69,11 +74,11 @@ def header():
         </a>
 
         <nav class="nav" id="primary-nav" aria-label="Primary">
-          {dd("Investments", M.INVEST_NAV)}
-          {dd("Loans", M.section_nav("loans"))}
-          {dd("Credit Cards", M.section_nav("credit-cards"))}
-          {dd("Insurance", M.section_nav("insurance"))}
-          <a href="/credit-score/" class="nav-link">Credit Score</a>
+          {mega("Investments")}
+          {mega("Loans")}
+          {mega("Credit Cards")}
+          {mega("Insurance")}
+          {dd("Credit Score", M.MEGA["Credit Score"][0][1])}
           {dd("Calculators", calc)}
           {dd("Portfolio &amp; Planning", M.PLAN_NAV)}
         </nav>
@@ -92,7 +97,7 @@ def footer():
     svc = "".join(f'<a href="/services/{s}/">{esc(n)}</a>' for s, n in SERVICES)
     import market as M
     calc = "".join(f'<a href="/calculators/{CALC_SLUG[c]}/">{n}</a>' for c, n in CALCS)
-    mk = lambda sec: "".join(f'<a href="{u}">{t}</a>' for u, t in M.section_nav(sec)[1:])
+    mk = lambda sec: "".join(f'<a href="{u}">{t}</a>' for u, t in M.section_nav(sec)[1:7])
     return f"""
     <footer class="site-footer">
       <div class="wrap footer-grid footer-grid-6">
@@ -122,8 +127,10 @@ def footer():
         <div>
           <h4>Investments</h4>
           {svc}
+          <a href="/mutual-funds/">All Mutual Funds</a>
           <a href="/services/sip-investment/">SIP Investment</a>
-          <a href="/services/elss-tax-saving/">ELSS Tax Saving</a>
+          <a href="/fixed-deposits/">Fixed Deposits</a>
+          <a href="/bonds/">Bonds</a>
           <a href="/#nri">NRI Desk</a>
         </div>
         <div>
@@ -522,6 +529,7 @@ CALC_INFO = {
     "swp": "See how long a corpus could last with fixed monthly withdrawals at an assumed return.",
     "emi": "Work out the monthly EMI, total interest and total amount payable on a home, car, personal or business loan.",
     "fd": "Calculate the maturity value and interest earned on a fixed deposit with quarterly compounding.",
+    "rd": "See what a fixed monthly recurring deposit grows to at maturity, with quarterly compounding.",
 }
 
 
@@ -624,7 +632,8 @@ TILES = [("Mutual Funds", "/services/mutual-funds/", "SIP from ₹100", "M4 26 L
          ("SIF", "/services/sif/", "From ₹10 lakh", "M6 28 V14 M14 28 V8 M22 28 V18 M30 28 V12"),
          ("PMS", "/services/pms/", "From ₹50 lakh", "M6 30 H32 M10 26 V16 H16 V26 M20 26 V10 H26 V26"),
          ("AIF", "/services/aif/", "From ₹1 crore", "M19 6 L32 30 H6 Z"),
-         ("Bonds &amp; FDs", "/services/bonds-fds/", "Fixed income", "M6 10 H32 V28 H6 Z M6 16 H32"),
+         ("Fixed Deposits", "/fixed-deposits/", "Bank, corporate, senior", "M19 6 A13 13 0 1 1 18.9 6 M19 11 V19 L25 23"),
+         ("Bonds", "/bonds/", "Corporate, G-sec, tax-free", "M6 10 H32 V28 H6 Z M6 16 H32"),
          ("Loans", "/loans/", "Personal, home, business", "M6 14 L19 6 L32 14 M9 14 V28 M16 14 V28 M22 14 V28 M29 14 V28 M6 30 H32"),
          ("Credit Cards", "/credit-cards/", "Cashback, rewards, travel", "M5 10 H33 V28 H5 Z M5 16 H33 M9 23 H17"),
          ("Insurance", "/insurance/", "Health, term, motor", "M19 5 L31 10 V18 C31 25 25 30 19 32 C13 30 7 25 7 18 V10 Z"),

@@ -469,3 +469,21 @@ p { margin: 0; }
 @media (max-width: 1100px) { .footer-grid-6 { grid-template-columns: repeat(3, 1fr); } .stages-4 { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 700px) { .two-cards, .stages-4 { grid-template-columns: 1fr; } .footer-grid-6 { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 480px) { .footer-grid-6 { grid-template-columns: 1fr; } .tiles { grid-template-columns: 1fr 1fr; } }
+
+/* Mega menus */
+@media (min-width: 1341px) {
+  .header-inner { position: relative; }
+  .nav-dd.mega-dd { position: static; }
+  .dd-menu.mega { left: 0; right: 0; margin: 0 auto; width: min(1180px, 100%); display: grid; gap: 0 1.6rem; padding: 1.4rem 1.6rem; }
+  .dd-menu.mega.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .dd-menu.mega.cols-3 { grid-template-columns: repeat(3, 1fr); width: min(860px, 100%); }
+  .dd-menu.mega.cols-2 { grid-template-columns: repeat(2, 1fr); width: min(600px, 100%); }
+  .dd-menu.mega::before { top: -18px; height: 18px; }
+}
+.mega-col { display: grid; align-content: start; gap: .05rem; }
+.mega-h { font-family: var(--serif); font-weight: 700; color: var(--navy); font-size: 1rem; padding: .3rem .8rem .5rem; border-bottom: 2px solid var(--accent); margin-bottom: .4rem; }
+.dd-menu.mega a { padding: .42rem .8rem; font-size: .88rem; }
+@media (max-width: 1340px) {
+  .mega-col { padding-bottom: .4rem; }
+  .mega-h { border-bottom: 0; padding: .5rem 0 .2rem; font-size: .92rem; color: var(--teal); }
+}

@@ -203,6 +203,20 @@
         return { main: ["Monthly EMI", emi], rows: [["Principal", amt], ["Total interest", interest], ["Total payable", emi * n]], bar: [amt, interest], legend: ["Principal", "Interest"] };
       },
     },
+    rd: {
+      fields: [
+        { id: "amt", label: "Monthly deposit", min: 500, max: 500000, step: 500, value: 10000, fmt: inr },
+        { id: "rate", label: "Interest rate (p.a.)", min: 3, max: 10, step: 0.05, value: 7, fmt: (v) => v.toFixed(2) + "%" },
+        { id: "yrs", label: "Tenure", min: 1, max: 10, step: 1, value: 5, fmt: (v) => v + " yrs" },
+      ],
+      run: ({ amt, rate, yrs }) => {
+        const n = yrs * 12, q = rate / 400;
+        let m = 0;
+        for (let k = 1; k <= n; k++) m += amt * Math.pow(1 + q, (4 * (n - k + 1)) / 12);
+        const dep = amt * n;
+        return { main: ["Maturity value", m], rows: [["Total deposited", dep], ["Interest earned", m - dep]], bar: [dep, m - dep], legend: ["Deposits", "Interest"] };
+      },
+    },
     fd: {
       fields: [
         { id: "amt", label: "Deposit amount", min: 5000, max: 50000000, step: 5000, value: 500000, fmt: inr },

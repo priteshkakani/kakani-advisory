@@ -7,42 +7,88 @@ import build as B
 from data_invest import INVEST, INVEST_HUB
 from data_loans import LOANS, LOAN_HUB, LOAN_NOTE
 from data_other import CARDS, CARD_HUB, CARD_NOTE, INS, INS_HUB, INS_NOTE, SCORE
+import data_guides as DG
+
+GUIDES = DG.MF + DG.FD + DG.BONDS + DG.LOANG + DG.CARDG + DG.INSG + DG.SCOREG
 
 E = html.escape
 BY = {p["slug"]: p for p in INVEST + LOANS + CARDS + INS + [SCORE]}
 
 # Investment products that already have a /services/ page reuse it; new ones live under /services/ too.
 NEW_INVEST = ["sip-investment", "elss-tax-saving"]
-SERVICE_MAP = {"mutual-funds": "mutual-funds", "sif": "sif", "pms": "pms", "aif": "aif", "bonds": "bonds-fds", "corporate-fd": "bonds-fds"}
+SERVICE_MAP = {"mutual-funds": "mutual-funds", "sif": "sif", "pms": "pms", "aif": "aif"}
 
 URL = {}
 for p in INVEST:
     URL[p["slug"]] = f"/services/{SERVICE_MAP.get(p['slug'], p['slug'])}/"
+URL["bonds"] = URL["bonds-in-india"] = "/bonds/bonds-in-india/"
+URL["corporate-fd"] = "/fixed-deposits/corporate-fd/"
+for g in GUIDES:
+    URL[g["slug"]] = f"/{g['folder']}/{g['slug']}/"
+URL["calc-rd"] = "/calculators/rd-calculator/"
 for sec, items in (("loans", LOANS), ("credit-cards", CARDS), ("insurance", INS)):
     for p in items:
         URL[p["slug"]] = f"/{sec}/{p['slug']}/"
 URL.update({"credit-score": "/credit-score/", "insurance-hub": "/insurance/", "calc-sip": "/calculators/sip-calculator/",
             "calc-emi": "/calculators/emi-calculator/", "calc-fd": "/calculators/fd-calculator/"})
-LABEL = {p["slug"]: p["name"] for p in BY.values()}
-LABEL.update({"bonds": "Bonds & Fixed Deposits", "corporate-fd": "Bonds & Fixed Deposits", "insurance-hub": "All insurance",
-              "calc-sip": "SIP Calculator", "calc-emi": "EMI Calculator", "calc-fd": "FD Calculator"})
+LABEL = {p["slug"]: p["name"] for p in list(BY.values()) + GUIDES}
+LABEL.update({"bonds": "Bonds in India", "bonds-in-india": "Bonds in India", "corporate-fd": "Corporate FDs", "insurance-hub": "All insurance",
+              "calc-sip": "SIP Calculator", "calc-emi": "EMI Calculator", "calc-fd": "FD Calculator", "calc-rd": "RD Calculator"})
+GBY = {g["slug"]: g for g in GUIDES}
 
 SECTIONS = {
-    "loans": dict(label="Loans", hub=LOAN_HUB, items=LOANS, note=LOAN_NOTE, form="loan"),
-    "credit-cards": dict(label="Credit Cards", hub=CARD_HUB, items=CARDS, note=CARD_NOTE, form="card"),
-    "insurance": dict(label="Insurance", hub=INS_HUB, items=INS, note=INS_NOTE, form="insurance"),
+    "loans": dict(label="Loans", hub=LOAN_HUB, items=LOANS, guides=DG.LOANG, note=LOAN_NOTE, form="loan"),
+    "credit-cards": dict(label="Credit Cards", hub=CARD_HUB, items=CARDS, guides=DG.CARDG, note=CARD_NOTE, form="card"),
+    "insurance": dict(label="Insurance", hub=INS_HUB, items=INS, guides=DG.INSG, note=INS_NOTE, form="insurance"),
 }
 
 # ---------------------------------------------------------------- nav data used by build.header()
-INVEST_NAV = [("/investments/", "All Investments"), ("/services/mutual-funds/", "Mutual Funds"), ("/services/sip-investment/", "SIP Investment"),
-              ("/services/elss-tax-saving/", "ELSS Tax Saving"), ("/services/sif/", "Specialised Investment Funds (SIF)"),
-              ("/services/pms/", "Portfolio Management Services"), ("/services/aif/", "Alternative Investment Funds"),
-              ("/services/bonds-fds/", "Bonds &amp; Fixed Deposits")]
+def _l(*slugs):
+    return [(URL[k], E(LABEL[k])) for k in slugs]
+
+
+MEGA = {
+    "Investments": [
+        ("Mutual Funds", [("/mutual-funds/", "All Mutual Funds"), ("/services/mutual-funds/", "Invest in Mutual Funds")] +
+         _l("sip-investment", "daily-sip", "equity-mutual-funds", "debt-mutual-funds", "hybrid-mutual-funds", "large-cap-funds", "mid-cap-funds",
+            "small-cap-funds", "index-funds-etfs", "elss-tax-saving", "how-to-choose-sip-funds")),
+        ("Fixed Deposits", [("/fixed-deposits/", "All Fixed Deposits")] +
+         _l("fd-interest-rates", "senior-citizen-fd", "corporate-fd", "tax-saver-fd", "post-office-fd", "recurring-deposit", "loan-against-fd",
+            "fd-vs-mutual-funds", "fd-vs-rd", "calc-fd")),
+        ("Bonds", [("/bonds/", "All Bonds")] +
+         _l("bonds-in-india", "corporate-bonds", "government-bonds", "tax-free-bonds", "floating-rate-bonds", "capital-gain-bonds",
+            "zero-coupon-bonds", "sovereign-gold-bonds", "how-to-invest-in-bonds")),
+        ("Wealth &amp; HNI", [("/services/sif/", "Specialised Investment Funds (SIF)"), ("/services/pms/", "Portfolio Management Services"),
+                              ("/services/aif/", "Alternative Investment Funds"), ("/portfolio-planning/", "Portfolio &amp; Financial Planning"),
+                              ("/#nri", "NRI Desk"), ("/investments/", "All Investments")]),
+    ],
+    "Loans": [
+        ("Personal Loans", [("/loans/", "All Loans")] + _l("personal-loan", "instant-personal-loan", "loan-balance-transfer", "education-loan")),
+        ("Secured Loans", _l("home-loan", "loan-against-property", "loan-against-mutual-funds", "loan-against-shares", "loan-against-fd", "gold-loan")),
+        ("Vehicle &amp; Business", _l("car-loan", "used-car-loan", "two-wheeler-loan", "business-loan", "mudra-loan", "calc-emi")),
+    ],
+    "Credit Cards": [
+        ("By Benefit", [("/credit-cards/", "All Credit Cards")] + _l("cashback-credit-cards", "rewards-credit-cards", "shopping-credit-cards",
+                                                                    "travel-credit-cards", "fuel-credit-cards", "premium-credit-cards")),
+        ("By Type", _l("lifetime-free-credit-cards", "secured-credit-cards", "business-credit-cards", "rupay-upi-credit-cards", "credit-score")),
+    ],
+    "Insurance": [
+        ("Health", [("/insurance/", "All Insurance")] + _l("health-insurance", "family-floater-health-insurance", "senior-citizen-health-insurance",
+                                                          "critical-illness-insurance", "super-top-up-health-insurance")),
+        ("Life &amp; Retirement", _l("term-insurance", "return-of-premium-term-insurance", "ulip-plans", "pension-plans", "personal-accident-insurance")),
+        ("Motor &amp; Others", _l("car-insurance", "two-wheeler-insurance", "travel-insurance", "home-insurance")),
+    ],
+    "Credit Score": [
+        ("Credit Score", [("/credit-score/", "Credit Score Guide")] + _l("cibil-score", "experian-credit-score", "equifax-credit-score",
+                                                                       "crif-high-mark-score", "free-credit-report", "improve-credit-score")),
+    ],
+}
+INVEST_NAV = [u for g in MEGA["Investments"] for u in g[1]]
 
 
 def section_nav(sec):
     s = SECTIONS[sec]
-    return [(f"/{sec}/", f"All {s['label']}")] + [(URL[p["slug"]], E(p["name"])) for p in s["items"]]
+    return [(f"/{sec}/", f"All {s['label']}")] + [(URL[p["slug"]], E(p["name"])) for p in s["items"] + s["guides"]]
 
 
 PLAN_NAV = [("/portfolio-planning/", "Portfolio &amp; Financial Planning"), ("/investment-process/", "Our Investment Process"),
@@ -232,7 +278,7 @@ def product_page(p, sec_label, sec_url, note, out):
 
 # ---------------------------------------------------------------- hub page
 def hub_page(sec, label, H, items, note, kind, url_of):
-    cards = "".join(f'''<a class="mini-card link-card" href="{url_of(p)}">{'<span class="pill">Info only</span>' if note else ''}<h3>{E(p["name"])}</h3><p>{E(p["lede"])}</p><p class="kv"><b>{E(p["facts"][0][0])}:</b> {E(p["facts"][0][1])}</p><span class="text-link">Explore →</span></a>''' for p in items)
+    cards = "".join(f'''<a class="mini-card link-card" href="{url_of(p)}">{'<span class="pill">Info only</span>' if (note or p.get("note")) else ''}<h3>{E(p["name"])}</h3><p>{E(p["lede"])}</p><p class="kv"><b>{E(p["facts"][0][0])}:</b> {E(p["facts"][0][1])}</p><span class="text-link">Explore →</span></a>''' for p in items)
     intro = "".join(f'<p class="lede">{E(x)}</p>' for x in H["intro"])
     guide = "".join(f"<tr><td>{E(a)}</td><td><b>{E(b)}</b></td><td>{E(c)}</td></tr>" for a, b, c in H["guide"])
     main = f'''    <main>
@@ -338,14 +384,119 @@ def planning_page():
     B.write("portfolio-planning/index.html", B.page(f"Portfolio &amp; Financial Planning | {B.SITE}", "Goal-based financial planning, portfolio reviews, retirement and education planning from Kakani Wealth, AMFI-Registered MFD (ARN-373766).", main))
 
 
+# ---------------------------------------------------------------- guide page
+def guide_page(g):
+    facts = "".join(f"<dt>{E(a)}</dt><dd>{E(b)}</dd>" for a, b in g["facts"])
+    about = "".join(f'<p class="lede">{E(x)}</p>' for x in g["about"])
+    pts = "".join(f'<article class="mini-card"><h3>{E(a)}</h3><p>{E(b)}</p></article>' for a, b in g["points"])
+    hub_url, hub_label = HUB_OF[g["folder"]]
+    table = ""
+    if g.get("table"):
+        t, heads, rows = g["table"]
+        th = "".join(f"<th>{E(h)}</th>" for h in heads)
+        tr = "".join("<tr>" + "".join(f"<td>{E(c)}</td>" for c in r) + "</tr>" for r in rows)
+        table = f'''      <section class="section">
+        <div class="wrap narrow">
+          <div class="section-head center"><p class="eyebrow">Compare</p><h2>{E(t)}</h2></div>
+          <div class="table-wrap"><table class="mk-table"><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>
+        </div>
+      </section>
+'''
+    steps_html = ""
+    if g.get("steps"):
+        steps_html = '<ol class="how-list">' + "".join(f"<li><span>{i+1:02d}</span>{E(x)}</li>" for i, x in enumerate(g["steps"])) + "</ol>"
+    else:
+        steps_html = '<p class="lede" style="color:#cfdbe6">Share a few details and Pritesh will get back to you on WhatsApp or by phone, usually within one working day. Information on this page is general; we will help you understand what fits your situation.</p>'
+    chosen = None
+    main = f'''    <main>
+{hero(hub_label, E(g["h1"]), E(g["lede"]), [(hub_label, hub_url), (E(g["name"]), None)])}
+      <section class="section">
+        <div class="wrap split split-top">
+          <div>
+            <p class="eyebrow">Overview</p>
+            <h2>About {E(g["name"])}</h2>
+            {about}
+            {note_box(g.get("note"))}
+          </div>
+          <aside class="facts-card">
+            <h3>At a glance</h3>
+            <dl>{facts}</dl>
+            <a class="btn btn-accent" href="#apply">Enquire Now</a>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section alt">
+        <div class="wrap">
+          <div class="section-head center"><p class="eyebrow">Key Points</p><h2>What you should know</h2></div>
+          <div class="mini-grid">{pts}</div>
+        </div>
+      </section>
+{table}
+      <section class="section process" id="apply">
+        <div class="wrap split split-top">
+          <div>
+            <p class="eyebrow eyebrow-light">{"Step By Step" if g.get("steps") else "Get Started"}</p>
+            <h2>{"How it works" if g.get("steps") else "Talk to us"}</h2>
+            {steps_html}
+          </div>
+          {lead_form(g["form"], chosen)}
+        </div>
+      </section>
+{faq_block(g["faqs"])}
+{related(g["related"])}
+{B.disclaimer(E(g["note"]) if g.get("note") else "")}
+    </main>'''
+    B.write(f"{g['folder']}/{g['slug']}/index.html", B.page(f"{E(g['name'])} | {B.SITE}", E(g["lede"]), main))
+
+
+HUB_OF = {"mutual-funds": ("/mutual-funds/", "Mutual Funds"), "fixed-deposits": ("/fixed-deposits/", "Fixed Deposits"), "bonds": ("/bonds/", "Bonds"),
+          "loans": ("/loans/", "Loans"), "credit-cards": ("/credit-cards/", "Credit Cards"), "insurance": ("/insurance/", "Insurance"),
+          "credit-score": ("/credit-score/", "Credit Score")}
+
+MF_HUB = dict(h1="Mutual funds: compare categories and start investing",
+    lede="Equity, debt, hybrid and index funds explained, with SEBI category rules, taxation and a checklist for choosing SIP funds.",
+    intro=["Mutual funds are the simplest way to build a diversified portfolio from ₹100 a month. Start by matching the fund category to your goal's time horizon, then choose consistent, reasonably priced schemes within that category.",
+           "Kakani Wealth is an AMFI-registered mutual fund distributor (ARN-373766). We help you shortlist schemes, set up SIPs and review your portfolio."],
+    guide=[("Emergency fund", "Liquid or overnight funds", "Low volatility, quick redemption."), ("1–3 year goal", "Short-duration debt or arbitrage funds", "Stability with modest returns."),
+           ("3–5 year goal", "Hybrid / balanced advantage funds", "Some growth with a cushion."), ("5+ year goal", "Flexi, large, mid and small cap funds", "Time to ride out volatility.")],
+    faqs=INVEST_HUB["faqs"][:3])
+FD_HUB = dict(h1="Fixed deposits: rates, types and alternatives",
+    lede="Compare bank, small finance bank, post office and corporate FDs, understand senior citizen benefits and taxation, and see when debt funds or bonds fit better.",
+    intro=["Fixed deposits give a guaranteed return for a chosen period. Bank deposits are insured up to ₹5 lakh per bank by DICGC; corporate FDs pay more but carry issuer risk.",
+           "Kakani Financial Services helps investors compare and invest in rated corporate FDs. Bank and post office deposits are covered here for information."],
+    guide=[("Safety first", "Large bank or post office FD", "Insured or sovereign-backed."), ("Higher fixed income", "Rated corporate FD or small finance bank FD", "Higher rates, more issuer risk."),
+           ("Tax saving", "5-year tax saver FD", "80C deduction (old regime)."), ("Monthly saving", "Recurring deposit", "Builds a corpus monthly.")],
+    faqs=[("How much of my money should be in FDs?", "Enough for emergencies and goals within 1–3 years; longer goals usually need growth assets."),
+          ("Are small finance bank FDs safe?", "They are RBI-regulated banks and covered by DICGC up to ₹5 lakh per depositor per bank."),
+          ("Do FD rates change after I book?", "No. The rate is locked for the tenure; only new deposits get new rates.")])
+BOND_HUB = dict(h1="Bonds: fixed income beyond FDs",
+    lede="Corporate, government, tax-free, floating rate, 54EC and gold bonds explained, with how to buy them and what to check.",
+    intro=["Bonds pay fixed interest and return your principal on maturity. Government bonds carry sovereign backing; corporate bonds pay more for higher credit risk.",
+           "We help investors compare rated corporate bonds and NCDs. Government securities can be bought directly on RBI Retail Direct."],
+    guide=[("Maximum safety", "G-secs, T-bills, RBI floating rate bonds", "Sovereign-backed."), ("Higher fixed income", "AAA/AA corporate bonds and NCDs", "Higher yield, credit risk."),
+           ("Tax-free income", "Tax-free PSU bonds (secondary market)", "Coupon exempt from tax."), ("Property sale gains", "54EC capital gain bonds", "Exempts LTCG up to ₹50 lakh.")],
+    faqs=[("What is the minimum to invest in bonds?", "About ₹10,000 for most corporate bonds and government auctions."),
+          ("Can bond prices fall?", "Yes, when interest rates rise or the issuer's credit weakens."),
+          ("Bonds or debt funds?", "Direct bonds give known cash flows; debt funds give diversification and easier exit.")])
+
+
 # ---------------------------------------------------------------- build all
 def build_all():
     for slug in NEW_INVEST:
-        product_page(BY[slug], "Investments", "/investments/", None, f"services/{slug}/index.html")
+        product_page(BY[slug], "Mutual Funds", "/mutual-funds/", None, f"services/{slug}/index.html")
+    product_page(BY["corporate-fd"], "Fixed Deposits", "/fixed-deposits/", None, "fixed-deposits/corporate-fd/index.html")
+    product_page(BY["bonds"], "Bonds", "/bonds/", None, "bonds/bonds-in-india/index.html")
+    for g in GUIDES:
+        guide_page(g)
+    mf_items = [BY["mutual-funds"], BY["sip-investment"], BY["elss-tax-saving"]] + DG.MF
+    hub_page("mutual-funds", "Mutual Funds", MF_HUB, mf_items, None, "invest", lambda p: URL[p["slug"]])
+    hub_page("fixed-deposits", "Fixed Deposits", FD_HUB, [BY["corporate-fd"]] + DG.FD, None, "invest", lambda p: URL[p["slug"]])
+    hub_page("bonds", "Bonds", BOND_HUB, [BY["bonds"]] + DG.BONDS, None, "invest", lambda p: URL[p["slug"]])
     inv_items = [BY[s] for s in ["mutual-funds", "sip-investment", "elss-tax-saving", "sif", "pms", "aif", "bonds", "corporate-fd"]]
     hub_page("investments", "Investments", INVEST_HUB, inv_items, None, "invest", lambda p: URL[p["slug"]])
     for sec, s in SECTIONS.items():
-        hub_page(sec, s["label"], s["hub"], s["items"], s["note"], s["form"], lambda p: URL[p["slug"]])
+        hub_page(sec, s["label"], s["hub"], s["items"] + s["guides"], s["note"], s["form"], lambda p: URL[p["slug"]])
         for p in s["items"]:
             product_page(p, s["label"], f"/{sec}/", s["note"], f"{sec}/{p['slug']}/index.html")
     product_page(SCORE, None, None, None, "credit-score/index.html")
