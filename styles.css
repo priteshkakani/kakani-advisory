@@ -836,3 +836,16 @@ p { margin: 0; }
   .nav { visibility: hidden; transition: transform .3s ease, visibility 0s linear .3s; }
   .nav.is-open { visibility: visible; transition: transform .3s ease, visibility 0s; }
 }
+/* FD front page: top rates cards */
+.fd-sub { font-family: var(--sans); font-size: 1rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; margin: 1.6rem 0 .8rem; }
+.fd-rates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.fd-rate { background: #fff; border: 1px solid #e3e8ec; border-radius: 16px; padding: 1.2rem 1.2rem 1.1rem; display: flex; flex-direction: column; gap: .25rem; box-shadow: 0 2px 10px rgba(11,37,64,.05); }
+.fd-bank { font-weight: 700; color: var(--navy); }
+.fd-type { font-size: .78rem; color: var(--ink-soft); }
+.fd-g { margin-top: .5rem; color: var(--ink-soft); font-size: .9rem; }
+.fd-g b { font-size: 1.7rem; color: var(--teal); font-family: var(--serif); margin-right: .25rem; }
+.fd-s { font-size: .85rem; color: #1a7f52; font-weight: 600; }
+.fd-rates-sec { padding-top: 2.4rem; }
+@media (max-width: 900px) { .fd-rates { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 1340px) and (min-width: 1px) { .ins-dir-col h3 span { overflow-wrap: anywhere; } }
+.fd-rates-sec .fd-rate { align-items: flex-start; text-align: left; }

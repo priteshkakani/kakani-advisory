@@ -10,8 +10,9 @@ from data_loans import LOANS, LOAN_HUB, LOAN_NOTE
 from data_other import CARDS, CARD_HUB, CARD_NOTE, INS, INS_HUB, INS_NOTE, SCORE
 import data_guides as DG
 import data_ins2 as DI
+import data_loans2 as DL
 
-GUIDES = DG.MF + DG.FD + DG.BONDS + DG.LOANG + DG.CARDG + DG.INSG + DI.INS2 + DG.SCOREG
+GUIDES = DG.MF + DG.FD + DG.BONDS + DG.LOANG + DG.CARDG + DG.INSG + DI.INS2 + DL.LOANG2 + DL.FDG2 + DG.SCOREG
 
 E = html.escape
 BY = {p["slug"]: p for p in INVEST + LOANS + CARDS + INS + [SCORE]}
@@ -44,7 +45,7 @@ LABEL.update({"swp-calculator": "SWP calculator", "portfolio-planning": "Portfol
 GBY = {g["slug"]: g for g in GUIDES}
 
 SECTIONS = {
-    "loans": dict(label="Loans", hub=LOAN_HUB, items=LOANS, guides=DG.LOANG, note=LOAN_NOTE, form="loan"),
+    "loans": dict(label="Loans", hub=LOAN_HUB, items=LOANS, guides=DG.LOANG + DL.LOANG2, note=LOAN_NOTE, form="loan"),
     "credit-cards": dict(label="Credit Cards", hub=CARD_HUB, items=CARDS, guides=DG.CARDG, note=CARD_NOTE, form="card"),
     "insurance": dict(label="Insurance", hub=INS_HUB, items=INS, guides=DG.INSG + DI.INS2, note=INS_NOTE, form="insurance"),
 }
@@ -60,7 +61,7 @@ MEGA = {
          _l("sip-investment", "daily-sip", "equity-mutual-funds", "debt-mutual-funds", "hybrid-mutual-funds", "large-cap-funds", "mid-cap-funds",
             "small-cap-funds", "index-funds-etfs", "elss-tax-saving", "how-to-choose-sip-funds")),
         ("Fixed Deposits", [("/fixed-deposits/", "All Fixed Deposits")] +
-         [("/fixed-deposits/compare-fd-rates/", "Compare FD Rates")] + _l("fd-interest-rates", "dicgc-fd-insurance", "senior-citizen-fd", "corporate-fd", "tax-saver-fd", "post-office-fd", "recurring-deposit", "loan-against-fd",
+         [("/fixed-deposits/compare-fd-rates/", "Compare FD Rates")] + _l("fd-interest-rates", "senior-citizen-fd", "small-finance-bank-fd", "corporate-fd", "tax-saver-fd", "nri-fd", "dicgc-fd-insurance", "fd-laddering", "post-office-fd", "recurring-deposit", "loan-against-fd",
             "fd-vs-mutual-funds", "fd-vs-rd", "calc-fd")),
         ("Bonds", [("/bonds/", "All Bonds")] +
          _l("bonds-in-india", "corporate-bonds", "government-bonds", "tax-free-bonds", "floating-rate-bonds", "capital-gain-bonds",
@@ -69,11 +70,7 @@ MEGA = {
                               ("/services/aif/", "Alternative Investment Funds"), ("/portfolio-planning/", "Portfolio &amp; Financial Planning"),
                               ("/#nri", "NRI Desk"), ("/investments/", "All Investments")]),
     ],
-    "Loans": [
-        ("Personal Loans", [("/loans/", "All Loans")] + _l("personal-loan", "instant-personal-loan", "loan-balance-transfer", "education-loan")),
-        ("Secured Loans", _l("home-loan", "loan-against-property", "loan-against-mutual-funds", "loan-against-shares", "loan-against-fd", "gold-loan")),
-        ("Vehicle &amp; Business", _l("business-loan-offers", "business-loan", "mudra-loan", "car-loan", "used-car-loan", "two-wheeler-loan", "calc-emi")),
-    ],
+    "Loans": [(h, [(u, l) for l, u in links]) for h, _, links in DL.LOAN_DIRECTORY],
     "Credit Cards": [
         ("By Benefit", [("/credit-cards/", "All Credit Cards")] + _l("cashback-credit-cards", "rewards-credit-cards", "shopping-credit-cards",
                                                                     "travel-credit-cards", "fuel-credit-cards", "premium-credit-cards")),
@@ -565,17 +562,17 @@ def build_all():
     hub_page("mutual-funds", "Mutual Funds", MF_HUB, mf_items, None, "invest", lambda p: URL[p["slug"]])
     cmp = dict(slug="compare-fd-rates", name="Compare FD rates across banks", lede="Highest FD rates for regular and senior citizens across public, private and small finance banks, with an FD calculator.",
                facts=[("Banks compared", "Public, private & small finance")])
-    hub_page("fixed-deposits", "Fixed Deposits", FD_HUB, [cmp, BY["corporate-fd"]] + DG.FD, None, "invest", lambda p: URL[p["slug"]])
+    pass  # FD front page built in fronts.py  # FD front page: fronts.py
     hub_page("bonds", "Bonds", BOND_HUB, [BY["bonds"]] + DG.BONDS, None, "invest", lambda p: URL[p["slug"]])
     inv_items = [BY[s] for s in ["mutual-funds", "sip-investment", "elss-tax-saving", "sif", "pms", "aif", "bonds", "corporate-fd"]]
     hub_page("investments", "Investments", INVEST_HUB, inv_items, None, "invest", lambda p: URL[p["slug"]])
     for sec, s in SECTIONS.items():
-        if sec != "insurance":
+        if sec not in ("insurance", "loans"):
             hub_page(sec, s["label"], s["hub"], s["items"] + s["guides"], s["note"], s["form"], lambda p: URL[p["slug"]])
         for p in s["items"]:
             product_page(p, s["label"], f"/{sec}/", s["note"], f"{sec}/{p['slug']}/index.html")
     product_page(SCORE, None, None, None, "credit-score/index.html")
     planning_page()
     offers_page()
-    import ins_home
-    ins_home.build()
+    import fronts
+    fronts.build_all()
