@@ -1,0 +1,32 @@
+{
+  "packageId": "com.kakaniwealth.app",
+  "host": "kakaniwealth.com",
+  "name": "Kakani Wealth",
+  "launcherName": "Kakani Wealth",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#0B2540",
+  "navigationColor": "#0B2540",
+  "navigationColorDark": "#0B2540",
+  "navigationDividerColor": "#0B2540",
+  "navigationDividerColorDark": "#0B2540",
+  "backgroundColor": "#0B2540",
+  "enableNotifications": true,
+  "startUrl": "/?source=android",
+  "iconUrl": "https://kakaniwealth.com/assets/icons/icon-512.png",
+  "maskableIconUrl": "https://kakaniwealth.com/assets/icons/maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": { "path": "./kakani-wealth.keystore", "alias": "kakaniwealth" },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    { "name": "Compare FD Rates", "shortName": "FD Rates", "url": "/fixed-deposits/compare-fd-rates/", "chosenIconUrl": "https://kakaniwealth.com/assets/icons/icon-192.png" },
+    { "name": "SIP Calculator", "shortName": "SIP", "url": "/calculators/sip-calculator/", "chosenIconUrl": "https://kakaniwealth.com/assets/icons/icon-192.png" },
+    { "name": "Book Expert Call", "shortName": "Expert Call", "url": "/expert-call/", "chosenIconUrl": "https://kakaniwealth.com/assets/icons/icon-192.png" }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://kakaniwealth.com/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "minSdkVersion": 21
+}

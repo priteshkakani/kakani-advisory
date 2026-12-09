@@ -1,0 +1,11 @@
+{
+  "appId": "com.kakaniwealth.app",
+  "appName": "Kakani Wealth",
+  "webDir": "www",
+  "server": {
+    "url": "https://kakaniwealth.com/?source=ios",
+    "allowNavigation": ["kakaniwealth.com", "*.kakaniwealth.com", "*.firebaseapp.com", "*.googleapis.com", "*.gstatic.com", "wa.me", "api.whatsapp.com"]
+  },
+  "ios": { "contentInset": "always", "backgroundColor": "#0B2540", "limitsNavigationsToAppBoundDomains": false },
+  "plugins": { "SplashScreen": { "backgroundColor": "#0B2540", "launchShowDuration": 800 } }
+}

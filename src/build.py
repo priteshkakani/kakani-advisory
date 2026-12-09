@@ -13,6 +13,9 @@ REG = "AMFI-Registered MFD · ARN-373766 · EUIN E717134 · APMI-Registered PMS 
 PHONE = "+91 86183 02179"
 WA = "https://wa.me/918618302179"
 EMAIL = "priteshkakani@outlook.com"
+# Store listings: paste URLs here once the apps are live (see app/STORE_RELEASE.md)
+PLAY_URL = ""
+APPSTORE_URL = ""
 
 SERVICES = [
     ("mutual-funds", "Mutual Funds"),
@@ -61,6 +64,7 @@ def header():
           <a href="mailto:{EMAIL}">✉ {EMAIL}</a>
           <a href="/expert-call/">📅 Book Expert Call</a>
           <a href="/service-requests/">🛠 Service &amp; Claims</a>
+          <a href="/app/">📱 Get The App</a>
         </div>
         <p class="topbar-reg">{REG}</p>
       </div>
@@ -124,6 +128,7 @@ def footer():
           <a href="/expert-call/">Book An Expert Call</a>
           <a href="/service-requests/">Service Requests &amp; Claims</a>
           <a href="/partner/">Partner With Us</a>
+          <a href="/app/">Get The App</a>
           <a href="/about/">About</a>
           <a href="/investment-process/">Our Investment Process</a>
           <a href="/about/#philosophy">Intellect &amp; Integrity</a>
@@ -194,6 +199,14 @@ def page(title, desc, main, body_attr=""):
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0b2540" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Kakani Wealth" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   </head>
   <body{body_attr}>
 {header()}
@@ -202,6 +215,7 @@ def page(title, desc, main, body_attr=""):
     <script src="/script.js"></script>
     <script src="/assets/firebase-config.js"></script>
     <script type="module" src="/assets/auth.js"></script>
+    <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {{}}));</script>
   </body>
 </html>
 """
@@ -666,7 +680,7 @@ def market_hero():
               <li><b>✓</b> Free expert call</li>
               <li><b>✓</b> Service &amp; claims help</li>
             </ul>
-            <div class="hero-actions" style="margin-top:1.6rem"><a class="btn btn-ghost" href="/expert-call/">Book A Free Expert Call</a></div>
+            <div class="hero-actions" style="margin-top:1.6rem"><a class="btn btn-ghost" href="/expert-call/">Book A Free Expert Call</a><a class="btn btn-ghost" href="/app/">📱 Get The App</a></div>
           </div>
           {F.quote_box()}
         </div>
@@ -815,4 +829,5 @@ if __name__ == "__main__":
     auth_pages.build_all()
     import features
     features.build_all()
+    features.app_pages()
     sitemap()

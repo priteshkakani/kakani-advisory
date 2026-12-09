@@ -388,3 +388,67 @@ _old_build_all = build_all
 def build_all():
     _old_build_all()
     fd_compare_page()
+
+
+# ---------------------------------------------------------------- Mobile app (installable web app + store links)
+def app_pages():
+    feats = [("Home-screen app", "Opens full screen from its own icon, without the browser bar, on Android and iPhone."),
+             ("Works offline", "Calculators and pages you've opened stay available without internet."),
+             ("FD rates & calculators", "Compare FD rates and run SIP, EMI, FD, RD and goal calculators on the go."),
+             ("Quick shortcuts", "Long-press the icon on Android for FD rates, SIP calculator, expert call and My Account."),
+             ("Your account", "Enquiries and renewal reminders in My Account, once you sign in."),
+             ("Always up to date", "Updates itself automatically. Nothing to download from a store.")]
+    cards = "".join(f'<article class="mini-card"><h3>{t}</h3><p>{d}</p></article>' for t, d in feats)
+    stores = ""
+    if B.PLAY_URL or B.APPSTORE_URL:
+        stores = '<div class="store-badges">' + (f'<a class="store-badge" href="{B.PLAY_URL}" target="_blank" rel="noopener">▶ Get it on Google Play</a>' if B.PLAY_URL else "") + \
+                 (f'<a class="store-badge" href="{B.APPSTORE_URL}" target="_blank" rel="noopener"> Download on the App Store</a>' if B.APPSTORE_URL else "") + "</div>"
+    main = f'''    <main>
+      <section class="hero app-hero">
+        <div class="wrap market-grid">
+          <div>
+            <p class="eyebrow eyebrow-light">Kakani Wealth App</p>
+            <h1>Your financial marketplace, <span>in your pocket</span></h1>
+            <p class="hero-sub">Install the Kakani Wealth app on Android or iPhone in two taps. It's free and needs no app store.</p>
+            <div class="hero-actions" style="margin-top:1.6rem">
+              <button class="btn btn-accent" id="install-btn" type="button" hidden>Install App</button>
+              <a class="btn btn-ghost" href="#android">Android Steps</a><a class="btn btn-ghost" href="#iphone">iPhone Steps</a>
+            </div>
+            <p class="small-note" id="install-state" style="color:#cfdbe6"></p>
+            {stores}
+          </div>
+          <div class="phone-mock" aria-hidden="true">
+            <div class="phone-screen">
+              <div class="pm-bar"><img src="/assets/icons/icon-192.png" alt="" width="28" height="28" /><b>Kakani Wealth</b></div>
+              <div class="pm-card"><span>Compare FD rates</span><b>up to 8.25%</b></div>
+              <div class="pm-card"><span>SIP calculator</span><b>₹10,000 × 15 yrs</b></div>
+              <div class="pm-card"><span>My reminders</span><b>Health policy · in 12 days</b></div>
+              <div class="pm-grid"><i>MF</i><i>FD</i><i>Bonds</i><i>Loans</i><i>Insurance</i><i>Score</i></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head center"><p class="eyebrow">Features</p><h2>What you get in the app</h2></div>
+          <div class="mini-grid">{cards}</div>
+        </div>
+      </section>
+      <section class="section alt">
+        <div class="wrap two-cards">
+          <article class="mini-card" id="android"><h3>Install on Android</h3>
+            <ol class="app-steps"><li>Open <b>kakaniwealth.com</b> in Chrome.</li><li>Tap <b>Install App</b> above, or the <b>⋮</b> menu → <b>Install app</b> (or <b>Add to Home screen</b>).</li><li>Tap <b>Install</b>. The Kakani Wealth icon appears on your home screen.</li></ol></article>
+          <article class="mini-card" id="iphone"><h3>Install on iPhone / iPad</h3>
+            <ol class="app-steps"><li>Open <b>kakaniwealth.com</b> in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol></article>
+        </div>
+      </section>
+{M.faq_block([("Is the app free?", "Yes. It is free to install and use."), ("Why isn't it on the Play Store or App Store yet?", "Store versions are in preparation. The installable app gives you the same experience today and updates automatically."), ("Is it safe?", "It runs on kakaniwealth.com over a secure HTTPS connection. We never ask for OTPs, passwords or card numbers."), ("How much space does it take?", "Less than 2 MB, far less than a typical store app.")])}
+    </main>'''
+    B.write("app/index.html", B.page(f"Get The App | {B.SITE}", "Install the Kakani Wealth app on Android and iPhone.", main))
+    off = '''    <main>
+      <section class="page-hero page-hero-sm"><div class="wrap"><h1>You're offline</h1>
+        <p class="hero-lede">Check your internet connection. Pages and calculators you've opened before are still available.</p>
+        <div class="hero-actions" style="margin-top:1.4rem"><a class="btn btn-accent" href="/calculators/sip-calculator/">SIP Calculator</a><a class="btn btn-ghost" href="/">Try Again</a></div></div></section>
+    </main>'''
+    html = B.page(f"Offline | {B.SITE}", "You are offline.", off).replace("<title>", '<meta name="robots" content="noindex" />\n    <title>', 1)
+    B.write("offline/index.html", html)

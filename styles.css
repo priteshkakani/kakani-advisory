@@ -693,3 +693,27 @@ p { margin: 0; }
 .fc-out .res-row { flex-direction: row; align-items: baseline; background: none; color: var(--ink); }
 .fc-out .res-row span { color: var(--ink-soft); font-size: .88rem; }
 .fc-out .res-row b { color: var(--navy); }
+
+/* App page + install bar */
+.app-hero h1 span { color: var(--accent); }
+.app-hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+.phone-mock { justify-self: center; width: 280px; height: 560px; border-radius: 40px; background: #0a1c30; padding: 14px; box-shadow: 0 40px 80px rgba(0,0,0,.4), inset 0 0 0 2px rgba(255,255,255,.12); }
+.phone-screen { height: 100%; border-radius: 28px; background: var(--bg); padding: 18px 14px; display: grid; gap: .7rem; align-content: start; overflow: hidden; }
+.pm-bar { display: flex; align-items: center; gap: .6rem; color: var(--navy); font-family: var(--serif); padding-bottom: .4rem; border-bottom: 1px solid var(--line); }
+.pm-bar img { border-radius: 8px; }
+.pm-card { background: #fff; border-radius: 14px; padding: .8rem .9rem; box-shadow: var(--shadow); display: grid; }
+.pm-card span { font-size: .72rem; color: var(--ink-soft); }
+.pm-card b { color: var(--navy); font-size: .95rem; }
+.pm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: .3rem; }
+.pm-grid i { font-style: normal; font-size: .7rem; font-weight: 700; color: var(--teal); background: #e3f1f0; border-radius: 10px; padding: .8rem .2rem; text-align: center; }
+.app-steps { margin: .8rem 0 0; padding-left: 1.2rem; display: grid; gap: .5rem; color: var(--ink-soft); }
+.store-badges { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.2rem; }
+.store-badge { background: #000; color: #fff; border-radius: 10px; padding: .7rem 1.1rem; font-weight: 600; border: 1px solid rgba(255,255,255,.3); }
+.install-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 16px; z-index: 90; display: flex; align-items: center; gap: .8rem; background: #fff; border-radius: 16px; padding: .7rem .8rem .7rem 1rem; box-shadow: 0 16px 40px rgba(11,37,64,.25); width: min(460px, calc(100% - 24px)); }
+.install-bar img { border-radius: 9px; }
+.install-bar div { display: grid; flex: 1; line-height: 1.25; }
+.install-bar b { color: var(--navy); font-size: .95rem; }
+.install-bar span { color: var(--ink-soft); font-size: .8rem; }
+.install-bar .btn { padding: .55rem 1rem; }
+.ib-x { background: none; border: 0; font-size: 1.4rem; color: var(--ink-soft); cursor: pointer; padding: 0 .3rem; }
+@media (max-width: 1100px) { .phone-mock { display: none; } }

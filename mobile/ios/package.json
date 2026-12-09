@@ -1,0 +1,8 @@
+{
+  "name": "kakani-wealth-ios",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "prepare-www": "mkdir -p www && cp ../../offline/index.html www/index.html", "ios": "npx cap add ios && npx cap sync ios && npx cap open ios" },
+  "dependencies": { "@capacitor/core": "^6.1.2", "@capacitor/ios": "^6.1.2", "@capacitor/splash-screen": "^6.0.2", "@capacitor/push-notifications": "^6.0.2" },
+  "devDependencies": { "@capacitor/cli": "^6.1.2" }
+}

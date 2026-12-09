@@ -10,6 +10,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0b2540" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Kakani Wealth" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   </head>
   <body data-calc="sip">
     <div class="topbar">
@@ -19,6 +27,7 @@
           <a href="mailto:priteshkakani@outlook.com">✉ priteshkakani@outlook.com</a>
           <a href="/expert-call/">📅 Book Expert Call</a>
           <a href="/service-requests/">🛠 Service &amp; Claims</a>
+          <a href="/app/">📱 Get The App</a>
         </div>
         <p class="topbar-reg">AMFI-Registered MFD · ARN-373766 · EUIN E717134 · APMI-Registered PMS Distributor · APRN10835</p>
       </div>
@@ -115,6 +124,7 @@
           <a href="/expert-call/">Book An Expert Call</a>
           <a href="/service-requests/">Service Requests &amp; Claims</a>
           <a href="/partner/">Partner With Us</a>
+          <a href="/app/">Get The App</a>
           <a href="/about/">About</a>
           <a href="/investment-process/">Our Investment Process</a>
           <a href="/about/#philosophy">Intellect &amp; Integrity</a>
@@ -173,5 +183,6 @@
     <script src="/script.js"></script>
     <script src="/assets/firebase-config.js"></script>
     <script type="module" src="/assets/auth.js"></script>
+    <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));</script>
   </body>
 </html>

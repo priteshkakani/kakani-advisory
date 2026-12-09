@@ -1,0 +1,26 @@
+{
+  "name": "Kakani Wealth",
+  "short_name": "Kakani Wealth",
+  "description": "Your Complete Financial Marketplace. Compare. Choose. Grow. Mutual funds, FDs, bonds, PMS, AIF, SIF, loans, cards, insurance guides and calculators.",
+  "id": "/?app=kakaniwealth",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b2540",
+  "theme_color": "#0b2540",
+  "lang": "en-IN",
+  "categories": ["finance", "business", "education"],
+  "icons": [
+    { "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Compare FD Rates", "short_name": "FD Rates", "url": "/fixed-deposits/compare-fd-rates/?source=app", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "SIP Calculator", "short_name": "SIP", "url": "/calculators/sip-calculator/?source=app", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Book Expert Call", "short_name": "Expert Call", "url": "/expert-call/?source=app", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "My Account", "short_name": "Account", "url": "/account/?source=app", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

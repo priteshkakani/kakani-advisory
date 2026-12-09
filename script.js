@@ -552,6 +552,35 @@
     renderList(); calc();
   }
 
+  /* ---------- Install app (PWA) ---------- */
+  let deferredPrompt = null;
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  const installBtn = document.getElementById("install-btn"), installState = document.getElementById("install-state");
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (installState) installState.textContent = standalone ? "✓ You're using the installed app." : isIOS ? "On iPhone, use Safari → Share → Add to Home Screen." : "";
+  const showBanner = () => {
+    let dismissed = false; try { dismissed = localStorage.getItem("kw-install-dismissed") === "1"; } catch (e) {}
+    if (dismissed || standalone || installBtn || document.querySelector(".install-bar")) return;
+    const bar = document.createElement("div");
+    bar.className = "install-bar";
+    bar.innerHTML = '<img src="/assets/icons/icon-192.png" alt="" width="36" height="36" /><div><b>Kakani Wealth app</b><span>Install for quick, offline access</span></div><button type="button" class="btn btn-accent ib-go">Install</button><button type="button" class="ib-x" aria-label="Dismiss">×</button>';
+    document.body.appendChild(bar);
+    bar.querySelector(".ib-go").addEventListener("click", async () => { if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; } bar.remove(); });
+    bar.querySelector(".ib-x").addEventListener("click", () => { try { localStorage.setItem("kw-install-dismissed", "1"); } catch (e) {} bar.remove(); });
+  };
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault(); deferredPrompt = e;
+    if (installBtn) { installBtn.hidden = false; if (installState) installState.textContent = "Tap Install App to add Kakani Wealth to your home screen."; }
+    else setTimeout(showBanner, 4000);
+  });
+  if (installBtn) installBtn.addEventListener("click", async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const r = await deferredPrompt.userChoice; deferredPrompt = null; installBtn.hidden = true;
+    if (installState) installState.textContent = r.outcome === "accepted" ? "✓ Installed. Find Kakani Wealth on your home screen." : "You can install any time from your browser menu.";
+  });
+  window.addEventListener("appinstalled", () => { const b = document.querySelector(".install-bar"); if (b) b.remove(); });
+
   /* ---------- Open policy panels from footer links ---------- */
   const openPolicy = () => {
     const el = document.getElementById(location.hash.slice(1));
