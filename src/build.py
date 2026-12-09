@@ -195,6 +195,23 @@ def page(title, desc, main, body_attr=""):
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content="{desc}" />
+    <link rel="canonical" href="__PAGEURL__" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Kakani Wealth" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:url" content="__PAGEURL__" />
+    <meta property="og:title" content="{title}" />
+    <meta property="og:description" content="{desc}" />
+    <meta property="og:image" content="https://kakaniwealth.com/assets/og-image.jpg" />
+    <meta property="og:image:secure_url" content="https://kakaniwealth.com/assets/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Kakani Wealth: Your Complete Financial Marketplace. Compare. Choose. Grow." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{title}" />
+    <meta name="twitter:description" content="{desc}" />
+    <meta name="twitter:image" content="https://kakaniwealth.com/assets/og-image.jpg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -222,6 +239,8 @@ def page(title, desc, main, body_attr=""):
 
 
 def write(rel, html):
+    url = "https://kakaniwealth.com/" + ("" if rel in ("index.html",) else rel.replace("index.html", ""))
+    html = html.replace("__PAGEURL__", url)
     path = os.path.join(ROOT, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
@@ -715,8 +734,8 @@ def home():
     import features as F
     main = main.replace("<main>", "<main>\n" + market_hero(), 1)
     main = main.replace('<section class="section faq" id="faq">', F.home_extras() + '\n      <section class="section faq" id="faq">', 1)
-    write("index.html", page(f"{SITE} | Your Complete Financial Marketplace · AMFI-Registered MFD (ARN-373766)",
-                             "Kakani Wealth, your complete financial marketplace: compare investments, loans, credit cards and insurance, plus goal-based portfolio planning. Pritesh Kakani (Kakani Financial Services), AMFI-Registered Mutual Fund Distributor (ARN-373766, EUIN E717134), PMS Distributor (APRN10835), Ahilyanagar. Mutual funds, SIF, PMS, AIF, bonds and FDs for resident and NRI families.",
+    write("index.html", page(f"Compare &amp; Invest in Mutual Funds, FDs, Bonds &amp; More | {SITE}",
+                             "Your Complete Financial Marketplace. Compare. Choose. Grow. Mutual funds, FDs, bonds, PMS, AIF and SIF, plus loans, credit cards and insurance guides, free calculators and expert help from an AMFI-registered distributor (ARN-373766).",
                              main))
 
 
