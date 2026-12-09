@@ -200,6 +200,17 @@ def footer():
 """
 
 
+_VCACHE = {}
+
+
+def _v(rel):
+    """Short content hash for cache-busting static assets (styles, scripts)."""
+    if rel not in _VCACHE:
+        import hashlib
+        _VCACHE[rel] = hashlib.md5(open(os.path.join(ROOT, rel), "rb").read()).hexdigest()[:8]
+    return _VCACHE[rel]
+
+
 def page(title, desc, main, body_attr=""):
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -229,7 +240,7 @@ def page(title, desc, main, body_attr=""):
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/styles.css?v={_v('styles.css')}" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <script type="application/ld+json">{{"@context":"https://schema.org","@type":"FinancialService","name":"Kakani Wealth","legalName":"Kakani Financial Services","url":"https://kakaniwealth.com/","logo":"https://kakaniwealth.com/assets/icons/icon-512.png","image":"https://kakaniwealth.com/assets/og-image.jpg","slogan":"Your Complete Financial Marketplace. Compare. Choose. Grow.","telephone":"+91-8618302179","email":"priteshkakani@outlook.com","founder":{{"@type":"Person","name":"Pritesh Kakani"}},"address":{{"@type":"PostalAddress","addressLocality":"Ahilyanagar","addressRegion":"Maharashtra","addressCountry":"IN"}},"sameAs":["https://www.linkedin.com/company/144237225/","https://www.instagram.com/kakaniwealth/"]}}</script>
     <meta name="theme-color" content="#0b2540" />
@@ -244,10 +255,10 @@ def page(title, desc, main, body_attr=""):
 {header()}
 {main}
 {footer()}
-    <script src="/script.js"></script>
-    <script src="/assets/firebase-config.js"></script>
-    <script type="module" src="/assets/auth.js"></script>
-    <script src="/assets/bot.js" defer></script>
+    <script src="/script.js?v={_v('script.js')}"></script>
+    <script src="/assets/firebase-config.js?v={_v('assets/firebase-config.js')}"></script>
+    <script type="module" src="/assets/auth.js?v={_v('assets/auth.js')}"></script>
+    <script src="/assets/bot.js?v={_v('assets/bot.js')}" defer></script>
     <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {{}}));</script>
   </body>
 </html>
