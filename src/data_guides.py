@@ -591,3 +591,18 @@ G("improve-credit-score", "credit-score", "How to improve credit score",
   ["credit-score", "secured-credit-cards", "free-credit-report"], form="score",
   steps=["Download reports from all four bureaus", "Dispute any errors", "Bring all overdue accounts current", "Reduce card balances below 30% of limits", "Automate every EMI and card payment", "Avoid new applications for 6 months"]),
 ]
+
+FD.insert(1, G("dicgc-fd-insurance", "fixed-deposits", "DICGC deposit insurance",
+  "Is my FD safe? DICGC deposit insurance explained",
+  "Bank deposits in India, including FDs at small finance banks, are insured by DICGC up to ₹5 lakh per depositor per bank, covering principal and interest.",
+  [("Cover", "₹5 lakh per depositor per bank"), ("Includes", "Principal + interest"), ("Covers", "All scheduled banks, incl. SFBs"), ("Not covered", "NBFC / corporate FDs")],
+  ["The Deposit Insurance and Credit Guarantee Corporation (DICGC), a subsidiary of the RBI, insures deposits in all commercial banks operating in India, including small finance banks, payments banks, regional rural banks and most cooperative banks.",
+   "The ₹5 lakh limit applies per depositor, per bank, across all your savings, current, FD and RD accounts in the same capacity. If a bank fails or is placed under restrictions, DICGC pays insured depositors, usually within 90 days.",
+   "Corporate FDs from NBFCs and housing finance companies are not covered by DICGC. Their safety depends on the issuer's financial strength, so check the credit rating."],
+  [("Split across banks", "₹15 lakh in three banks is fully insured; ₹15 lakh in one bank is insured up to ₹5 lakh."), ("Joint accounts count separately", "Different ownership capacities can carry separate cover."),
+   ("Small finance banks are banks", "Same ₹5 lakh DICGC cover as large banks."), ("Check the bank", "Confirm it is RBI-regulated and DICGC-insured on the RBI / DICGC websites."),
+   ("Interest counts towards the limit", "Keep principal plus expected interest under ₹5 lakh per bank."), ("Corporate FDs differ", "Rely on ratings, not insurance.")],
+  [("Does a higher FD rate mean higher risk?", "Small finance banks pay more to attract deposits. Up to ₹5 lakh per bank, DICGC cover applies regardless of the rate; above it, the bank's financial health matters."),
+   ("Are FDs in two branches of the same bank insured separately?", "No. All branches of one bank count as one bank."),
+   ("Is my corporate FD insured?", "No. NBFC and HFC deposits are not covered by DICGC.")],
+  ["compare-fd-rates", "fd-interest-rates", "corporate-fd"], note=INFO_ONLY_DEP))

@@ -499,6 +499,59 @@
     run();
   }
 
+  /* ---------- FD rate comparison + calculator ---------- */
+  const fdData = document.getElementById("fd-data");
+  if (fdData) {
+    const RATES = JSON.parse(fdData.textContent);
+    const list = document.getElementById("fd-list"), bankSel = document.getElementById("fc-bank");
+    const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    let type = "", cit = "general", pick = 0;
+    bankSel.innerHTML = RATES.map((r, i) => `<option value="${i}">${esc(r.bank)}</option>`).join("");
+    const renderList = () => {
+      const rows = RATES.map((r, i) => ({ ...r, i })).filter((r) => !type || r.type === type).sort((a, b) => b[cit] - a[cit]);
+      const top = rows.length ? rows[0][cit] : 0;
+      list.innerHTML = rows.map((r) => `<article class="fd-row${r.i === pick ? " is-picked" : ""}">
+          <span class="offer-logo" aria-hidden="true">${esc(r.bank.charAt(0))}</span>
+          <div class="fd-name"><h3>${esc(r.bank)}</h3><p>${esc(r.type)} · <span class="ins">DICGC insured up to ₹5 lakh</span></p><p class="fd-note">${esc(r.note)}</p></div>
+          <div class="fd-rate"><span>${cit === "senior" ? "Senior citizen" : "Regular"}</span><b>${r[cit].toFixed(2)}%</b>${r[cit] === top ? '<em>Highest</em>' : ""}</div>
+          <button type="button" class="btn btn-primary fd-pick" data-i="${r.i}">Calculate</button>
+        </article>`).join("");
+    };
+    const calc = () => {
+      const r = RATES[pick], rate = r[cit], amt = +document.getElementById("fc-amt").value, yrs = +document.getElementById("fc-yrs").value, pay = document.getElementById("fc-pay").value;
+      document.getElementById("fc-rate").textContent = rate.toFixed(2) + "% p.a. (" + (cit === "senior" ? "senior" : "regular") + ")";
+      document.getElementById("fc-amt-o").textContent = inr(amt);
+      document.getElementById("fc-yrs-o").textContent = yrs + (yrs === 1 ? " year" : " years");
+      let html = "";
+      if (pay === "cum") {
+        const m = amt * Math.pow(1 + rate / 400, 4 * yrs);
+        html = `<div class="res-row res-main"><span>Maturity value</span><b>${inr(m)}</b></div><div class="res-row"><span>Interest earned</span><b>${inr(m - amt)}</b></div><div class="res-row"><span>Effective yield</span><b>${((Math.pow(1 + rate / 400, 4) - 1) * 100).toFixed(2)}% p.a.</b></div>`;
+        document.getElementById("fc-warn").hidden = m <= 500000;
+      } else {
+        const per = pay === "m" ? amt * rate / 1200 : amt * rate / 400; // banks pay monthly at a slightly discounted rate; this is approximate
+        const n = pay === "m" ? yrs * 12 : yrs * 4;
+        html = `<div class="res-row res-main"><span>${pay === "m" ? "Monthly" : "Quarterly"} interest</span><b>${inr(per)}</b></div><div class="res-row"><span>Total interest over ${yrs} yrs</span><b>${inr(per * n)}</b></div><div class="res-row"><span>Principal back at maturity</span><b>${inr(amt)}</b></div>`;
+        document.getElementById("fc-warn").hidden = amt <= 500000;
+      }
+      document.getElementById("fc-out").innerHTML = html;
+    };
+    document.querySelectorAll("#fd-type .chip").forEach((c) => c.addEventListener("click", () => {
+      type = c.dataset.type; document.querySelectorAll("#fd-type .chip").forEach((x) => x.classList.toggle("is-on", x === c)); renderList();
+    }));
+    document.querySelectorAll(".seg-btn").forEach((b) => b.addEventListener("click", () => {
+      cit = b.dataset.cit; document.querySelectorAll(".seg-btn").forEach((x) => { x.classList.toggle("is-on", x === b); x.setAttribute("aria-checked", String(x === b)); }); renderList(); calc();
+    }));
+    list.addEventListener("click", (e) => {
+      const b = e.target.closest(".fd-pick"); if (!b) return;
+      pick = +b.dataset.i; bankSel.value = pick; renderList(); calc();
+      if (window.innerWidth < 900) document.getElementById("fd-calc").scrollIntoView({ behavior: "smooth" });
+    });
+    bankSel.addEventListener("change", () => { pick = +bankSel.value; renderList(); calc(); });
+    ["fc-amt", "fc-yrs", "fc-pay"].forEach((id) => document.getElementById(id).addEventListener("input", calc));
+    pick = RATES.reduce((b, r, i) => (r.general > RATES[b].general ? i : b), 0); bankSel.value = pick;
+    renderList(); calc();
+  }
+
   /* ---------- Open policy panels from footer links ---------- */
   const openPolicy = () => {
     const el = document.getElementById(location.hash.slice(1));

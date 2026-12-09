@@ -121,7 +121,7 @@ def learn_items():
 def home_extras():
     pick = ["how-to-choose-sip-funds", "fd-interest-rates", "sovereign-gold-bonds", "family-floater-health-insurance", "improve-credit-score", "loan-balance-transfer"]
     items = [i for i in learn_items() if any(i[0].endswith(f"/{p}/") for p in pick)]
-    return f'''      <section class="section alt">
+    return promises_block() + f'''      <section class="section alt">
         <div class="wrap">
           <div class="section-head center"><p class="eyebrow">Learn</p><h2>Popular guides</h2><p class="lede">Plain-language guides to help you choose with confidence.</p></div>
           <div class="mini-grid card-grid">{guide_cards(items)}</div>
@@ -301,3 +301,90 @@ def build_all():
     service_page()
     learn_page()
     partner_page()
+
+
+# ---------------------------------------------------------------- Stable Money-inspired: promises + FD rate comparison
+PROMISES = [("Regulated", "AMFI-registered (ARN-373766) and APMI-registered (APRN10835). Every bank and NBFC we discuss is RBI-regulated, and you can verify it on the RBI website."),
+            ("Direct", "Your money goes straight from your bank account to the bank, fund house or issuer, in your own name. We never hold or pool client money."),
+            ("Insured where it applies", "Bank FDs are covered by DICGC up to ₹5 lakh per bank. Corporate FDs and bonds are not, and we always tell you which is which."),
+            ("Transparent", "Rates, lock-ins, penalties, taxation and our commission are explained before you invest."),
+            ("Human", "A real person to call or WhatsApp, in English, Hindi or Marathi, before and after you invest.")]
+
+
+def promises_block(alt=False):
+    cards = "".join(f'<article class="promise"><span class="promise-no">{i+1}</span><h3>{t}</h3><p>{d}</p></article>' for i, (t, d) in enumerate(PROMISES))
+    return f'''      <section class="section{" alt" if alt else ""}">
+        <div class="wrap">
+          <div class="section-head center"><p class="eyebrow">Our Promises</p><h2>Five promises we keep with your money</h2></div>
+          <div class="promise-grid">{cards}</div>
+        </div>
+      </section>
+'''
+
+
+def fd_compare_page():
+    import json
+    from data_fdrates import FD_RATES, AS_OF
+    data = json.dumps(FD_RATES).replace("</", "<\\/")
+    steps = [("Pick a bank and tenure", "Compare rates, choose the tenure and payout (cumulative, monthly or quarterly)."),
+             ("Complete KYC with the bank", "Most banks now open FDs online with Aadhaar-based video KYC, without opening a savings account in many cases."),
+             ("Receive your FD receipt", "The bank issues the receipt directly to you. Interest and maturity are paid into your own bank account.")]
+    st = "".join(f'<li class="hiw-step"><span class="hiw-no">{i+1}</span><h3>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(steps))
+    faqs = [("Which bank gives the highest FD rate?", f"As of {AS_OF}, small finance banks in this table offer the highest rates, around 7.4%–8.25% for regular depositors. Large banks offer about 6.4%–6.6%. Rates change often, so confirm on the bank's website."),
+            ("Are small finance bank FDs safe?", "They are RBI-regulated scheduled banks, and deposits are insured by DICGC up to ₹5 lakh per depositor per bank, like any other bank."),
+            ("Can Kakani Wealth book a bank FD for me?", "Bank FDs are booked directly with the bank. We help you compare and choose, and we can invest for you in rated corporate FDs and bonds."),
+            ("What is the difference between cumulative and payout FDs?", "Cumulative FDs reinvest interest and pay everything at maturity, so they earn more. Payout FDs pay interest monthly or quarterly for regular income.")]
+    main = f'''    <main>
+{M.hero("Fixed Deposits", "Compare FD rates across banks", f"Highest FD rates for regular and senior citizens across public, private and small finance banks, updated {AS_OF}. Calculate your maturity amount in one click.", [("Fixed Deposits", "/fixed-deposits/"), ("Compare FD Rates", None)], "#rates", "Compare Rates")}
+      <section class="section fd-sec" id="rates">
+        <div class="wrap">
+          <p class="info-note">Highest published card rates for deposits below ₹3 crore, compiled from public sources in {AS_OF}. Rates apply to specific tenures and change frequently; confirm on the bank's website before investing. Kakani Financial Services does not distribute bank FDs. This table is for comparison only.</p>
+          <div class="fd-bar">
+            <div class="chips" id="fd-type"><button type="button" class="chip is-on" data-type="">All banks</button><button type="button" class="chip" data-type="Small finance bank">Small finance banks</button><button type="button" class="chip" data-type="Private">Private banks</button><button type="button" class="chip" data-type="Public sector">Public sector</button></div>
+            <div class="seg" role="radiogroup" aria-label="Depositor type"><button type="button" class="seg-btn is-on" data-cit="general" role="radio" aria-checked="true">Regular</button><button type="button" class="seg-btn" data-cit="senior" role="radio" aria-checked="false">Senior citizen (60+)</button></div>
+          </div>
+          <div class="fd-grid">
+            <div class="fd-list" id="fd-list"></div>
+            <aside class="fd-calc" id="fd-calc">
+              <h3>FD calculator</h3>
+              <label>Bank<select id="fc-bank"></select></label>
+              <div class="fc-rate"><span>Interest rate</span><b id="fc-rate"></b></div>
+              <label>Deposit amount <output id="fc-amt-o"></output><input type="range" id="fc-amt" min="10000" max="5000000" step="10000" value="100000" /></label>
+              <label>Tenure <output id="fc-yrs-o"></output><input type="range" id="fc-yrs" min="1" max="10" step="1" value="3" /></label>
+              <label>Interest payout<select id="fc-pay"><option value="cum">Cumulative (at maturity)</option><option value="m">Monthly payout</option><option value="q">Quarterly payout</option></select></label>
+              <div class="fc-out" id="fc-out" aria-live="polite"></div>
+              <p class="fc-warn" id="fc-warn" hidden>Amounts above ₹5 lakh per bank (including interest) are not fully covered by DICGC. Consider splitting across banks.</p>
+              <a class="btn btn-accent" href="#apply" style="width:100%">Get Help Choosing</a>
+            </aside>
+          </div>
+        </div>
+        <script type="application/json" id="fd-data">{data}</script>
+      </section>
+{promises_block(True)}
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head center"><p class="eyebrow">How It Works</p><h2>Booking an FD online, step by step</h2></div>
+          <ol class="hiw-grid">{st}</ol>
+        </div>
+      </section>
+      <section class="section process" id="apply">
+        <div class="wrap split split-top">
+          <div><p class="eyebrow eyebrow-light">Talk To Us</p><h2>Want higher fixed income?</h2>
+            <p class="lede" style="color:#cfdbe6">We'll compare bank FDs, rated corporate FDs, bonds and debt funds for your amount, tenure and tax bracket, and help you invest in the products we distribute.</p>
+            <p style="margin-top:1rem"><a class="text-link" style="color:var(--accent)" href="/fixed-deposits/dicgc-fd-insurance/">How DICGC insurance protects your FD →</a></p></div>
+          {M.lead_form("invest", "Corporate fixed deposits", "Fixed income enquiry")}
+        </div>
+      </section>
+{M.faq_block(faqs)}
+{M.related(["dicgc-fd-insurance", "senior-citizen-fd", "corporate-fd", "fd-vs-mutual-funds", "calc-fd"])}
+{B.disclaimer(M.E(M.DG.INFO_ONLY_DEP))}
+    </main>'''
+    B.write("fixed-deposits/compare-fd-rates/index.html", B.page(f"Compare FD Rates ({AS_OF}) | {B.SITE}", f"Compare the highest FD interest rates for regular and senior citizens across banks, {AS_OF}, with an FD calculator.", main))
+
+
+_old_build_all = build_all
+
+
+def build_all():
+    _old_build_all()
+    fd_compare_page()

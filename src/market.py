@@ -27,6 +27,7 @@ for g in GUIDES:
     URL[g["slug"]] = f"/{g['folder']}/{g['slug']}/"
 URL["calc-rd"] = "/calculators/rd-calculator/"
 URL["business-loan-offers"] = "/loans/business-loan-offers/"
+URL["compare-fd-rates"] = "/fixed-deposits/compare-fd-rates/"
 for sec, items in (("loans", LOANS), ("credit-cards", CARDS), ("insurance", INS)):
     for p in items:
         URL[p["slug"]] = f"/{sec}/{p['slug']}/"
@@ -35,7 +36,7 @@ URL.update({"credit-score": "/credit-score/", "insurance-hub": "/insurance/", "c
 LABEL = {p["slug"]: p["name"] for p in list(BY.values()) + GUIDES}
 LABEL.update({"bonds": "Bonds in India", "bonds-in-india": "Bonds in India", "corporate-fd": "Corporate FDs", "insurance-hub": "All insurance",
               "calc-sip": "SIP Calculator", "calc-emi": "EMI Calculator", "calc-fd": "FD Calculator", "calc-rd": "RD Calculator",
-              "business-loan-offers": "Business Loan Offers"})
+              "business-loan-offers": "Business Loan Offers", "compare-fd-rates": "Compare FD Rates"})
 GBY = {g["slug"]: g for g in GUIDES}
 
 SECTIONS = {
@@ -55,7 +56,7 @@ MEGA = {
          _l("sip-investment", "daily-sip", "equity-mutual-funds", "debt-mutual-funds", "hybrid-mutual-funds", "large-cap-funds", "mid-cap-funds",
             "small-cap-funds", "index-funds-etfs", "elss-tax-saving", "how-to-choose-sip-funds")),
         ("Fixed Deposits", [("/fixed-deposits/", "All Fixed Deposits")] +
-         _l("fd-interest-rates", "senior-citizen-fd", "corporate-fd", "tax-saver-fd", "post-office-fd", "recurring-deposit", "loan-against-fd",
+         [("/fixed-deposits/compare-fd-rates/", "Compare FD Rates")] + _l("fd-interest-rates", "dicgc-fd-insurance", "senior-citizen-fd", "corporate-fd", "tax-saver-fd", "post-office-fd", "recurring-deposit", "loan-against-fd",
             "fd-vs-mutual-funds", "fd-vs-rd", "calc-fd")),
         ("Bonds", [("/bonds/", "All Bonds")] +
          _l("bonds-in-india", "corporate-bonds", "government-bonds", "tax-free-bonds", "floating-rate-bonds", "capital-gain-bonds",
@@ -545,7 +546,9 @@ def build_all():
         guide_page(g)
     mf_items = [BY["mutual-funds"], BY["sip-investment"], BY["elss-tax-saving"]] + DG.MF
     hub_page("mutual-funds", "Mutual Funds", MF_HUB, mf_items, None, "invest", lambda p: URL[p["slug"]])
-    hub_page("fixed-deposits", "Fixed Deposits", FD_HUB, [BY["corporate-fd"]] + DG.FD, None, "invest", lambda p: URL[p["slug"]])
+    cmp = dict(slug="compare-fd-rates", name="Compare FD rates across banks", lede="Highest FD rates for regular and senior citizens across public, private and small finance banks, with an FD calculator.",
+               facts=[("Banks compared", "Public, private & small finance")])
+    hub_page("fixed-deposits", "Fixed Deposits", FD_HUB, [cmp, BY["corporate-fd"]] + DG.FD, None, "invest", lambda p: URL[p["slug"]])
     hub_page("bonds", "Bonds", BOND_HUB, [BY["bonds"]] + DG.BONDS, None, "invest", lambda p: URL[p["slug"]])
     inv_items = [BY[s] for s in ["mutual-funds", "sip-investment", "elss-tax-saving", "sif", "pms", "aif", "bonds", "corporate-fd"]]
     hub_page("investments", "Investments", INVEST_HUB, inv_items, None, "invest", lambda p: URL[p["slug"]])
