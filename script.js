@@ -66,6 +66,30 @@
   };
   const sipNeeded = (target, rate, years) => target / sipFV(1, rate, years);
 
+
+  // ---- insurance and tax helpers (tax year 2026–27: slabs unchanged by Budget 2026)
+  const idvDep = (mo) => (mo <= 6 ? 5 : mo <= 12 ? 15 : mo <= 24 ? 20 : mo <= 36 ? 30 : mo <= 48 ? 40 : 50);
+  const motorCalc = ({ price, mo, ncb }) => {
+    const d = mo <= 60 ? idvDep(mo) : Math.min(50 + Math.ceil((mo - 60) / 12) * 5, 75);
+    const idv = price * (1 - d / 100), pct = [0, 20, 25, 35, 45, 50][ncb];
+    return { main: ["Estimated IDV (payout on theft / total loss)", idv], rows: [["Depreciation" + (mo > 60 ? " (approx., agreed with insurer)" : ""), null, d + "%"],
+      ["No-claim bonus", null, pct + "% off own-damage premium"], ["Return-to-invoice gap", mo <= 36 ? price - idv : null, mo <= 36 ? null : "RTI usually only for newer vehicles"],
+      ["Zero depreciation add-on", null, mo <= 60 ? "Usually available" : "Usually not available"], ["Third-party cover", null, "Mandatory; premium set by IRDAI"]] };
+  };
+  const slabTax = (t, slabs) => { let tax = 0, prev = 0; for (const [lim, r] of slabs) { if (t > prev) tax += (Math.min(t, lim) - prev) * r; prev = lim; } return tax; };
+  const surcharge = (t, tax, cap) => { const r = t > 50000000 ? cap : t > 20000000 ? Math.min(0.25, cap) : t > 10000000 ? 0.15 : t > 5000000 ? 0.1 : 0; return tax * r; };
+  const taxNew = (inc) => {
+    const t = Math.max(inc - 75000, 0);
+    let tax = slabTax(t, [[400000, 0], [800000, 0.05], [1200000, 0.1], [1600000, 0.15], [2000000, 0.2], [2400000, 0.25], [Infinity, 0.3]]);
+    if (t <= 1200000) tax = 0; else tax = Math.min(tax, t - 1200000);
+    return Math.round((tax + surcharge(t, tax, 0.25)) * 1.04);
+  };
+  const taxOld = (inc, ded, hra, ag) => {
+    const t = Math.max(inc - 50000 - ded - hra, 0), ex = [0, 250000, 300000, 500000][ag];
+    let tax = slabTax(t, [[ex, 0], [500000, 0.05], [1000000, 0.2], [Infinity, 0.3]].filter(([l], i) => i === 0 || l > ex));
+    if (t <= 500000) tax = 0;
+    return Math.round((tax + surcharge(t, tax, 0.37)) * 1.04);
+  };
   const CALCS = {
     sip: {
       fields: [
@@ -247,6 +271,79 @@
         return { main: ["Maturity value", m], rows: [["Deposit", amt], ["Interest earned", m - amt]], bar: [amt, m - amt], legend: ["Deposit", "Interest"] };
       },
     },
+    health: {
+      fields: [
+        { id: "mem", label: "Family members to cover", min: 1, max: 6, step: 1, value: 4, fmt: (v) => v + (v > 1 ? " people" : " person") },
+        { id: "age", label: "Age of eldest member", min: 18, max: 85, step: 1, value: 36, fmt: (v) => v + " yrs" },
+        { id: "city", label: "City", min: 1, max: 3, step: 1, value: 1, fmt: (v) => ["", "Metro / Tier 1", "Tier 2", "Tier 3"][v] },
+        { id: "ped", label: "Anyone with diabetes, BP or other conditions?", min: 0, max: 1, step: 1, value: 0, fmt: (v) => (v ? "Yes" : "No") },
+      ],
+      run: ({ mem, age, city, ped }) => {
+        let base = [0, 1000000, 750000, 500000][city] + Math.max(mem - 2, 0) * 250000;
+        if (age >= 45) base += 500000;
+        if (ped) base += 250000;
+        base = Math.min(Math.ceil(base / 250000) * 250000, 2500000);
+        const top = age >= 45 || ped ? 5000000 : 2500000;
+        return { main: ["Suggested total health cover", base + top], rows: [["Base policy (" + (mem > 1 ? "family floater" : "individual") + ")", base], ["Super top-up (deductible = base cover)", top],
+          ["Parents above 60?", null, age >= 60 ? "Cover them in a separate policy" : "Consider a separate parents' policy"], ["Look for", null, ped ? "Short PED waiting / day-1 PED cover" : "No room-rent cap, no co-pay"]] };
+      },
+    },
+    homeloanins: {
+      fields: [
+        { id: "amt", label: "Home loan outstanding", min: 500000, max: 50000000, step: 100000, value: 5000000, fmt: inr },
+        { id: "rate", label: "Interest rate (p.a.)", min: 6, max: 14, step: 0.05, value: 8.5, fmt: (v) => v.toFixed(2) + "%" },
+        { id: "yrs", label: "Remaining tenure", min: 1, max: 30, step: 1, value: 20, fmt: (v) => v + " yrs" },
+      ],
+      run: ({ amt, rate, yrs }) => {
+        const r = rate / 1200, n = yrs * 12, f = Math.pow(1 + r, n);
+        const emi = (amt * r * f) / (f - 1);
+        const bal = (y) => (y * 12 >= n ? null : (amt * (f - Math.pow(1 + r, y * 12))) / (f - 1));
+        const row = (y) => { const b = bal(y); return ["Loan balance after " + y + " yrs", b, b == null ? "Repaid" : null]; };
+        return { main: ["Life cover needed today", amt], rows: [row(5), row(10), row(15), ["Monthly EMI", emi], ["Total interest payable", emi * n - amt],
+          ["Tip", null, "A level term plan ≥ loan amount usually beats a reducing-cover policy"]] };
+      },
+    },
+    idv: {
+      fields: [
+        { id: "price", label: "Ex-showroom price", min: 30000, max: 10000000, step: 10000, value: 800000, fmt: inr },
+        { id: "acc", label: "Fitted accessories (not in price)", min: 0, max: 500000, step: 5000, value: 0, fmt: inr },
+        { id: "mo", label: "Vehicle age", min: 0, max: 60, step: 1, value: 18, fmt: (v) => (v < 12 ? v + " months" : Math.floor(v / 12) + " yr " + (v % 12) + " m") },
+      ],
+      run: ({ price, acc, mo }) => {
+        const d = idvDep(mo), idv = (price + acc) * (1 - d / 100);
+        return { main: ["Insured Declared Value (IDV)", idv], rows: [["Ex-showroom + accessories", price + acc], ["Depreciation applied", null, d + "%"], ["Depreciation amount", (price + acc) - idv],
+          ["Note", null, "Insurers may allow IDV within a small band; beyond 5 years, IDV is agreed with the insurer"]] };
+      },
+    },
+    car: {
+      fields: [
+        { id: "price", label: "Car's ex-showroom price", min: 300000, max: 10000000, step: 50000, value: 900000, fmt: inr },
+        { id: "mo", label: "Car age", min: 0, max: 120, step: 1, value: 24, fmt: (v) => (v < 12 ? v + " months" : Math.floor(v / 12) + " yr " + (v % 12) + " m") },
+        { id: "ncb", label: "Claim-free years", min: 0, max: 5, step: 1, value: 2, fmt: (v) => (v === 5 ? "5+ yrs" : v + " yrs") },
+      ],
+      run: (v) => motorCalc(v, 60),
+    },
+    bike: {
+      fields: [
+        { id: "price", label: "Bike's ex-showroom price", min: 40000, max: 1500000, step: 5000, value: 120000, fmt: inr },
+        { id: "mo", label: "Bike age", min: 0, max: 120, step: 1, value: 24, fmt: (v) => (v < 12 ? v + " months" : Math.floor(v / 12) + " yr " + (v % 12) + " m") },
+        { id: "ncb", label: "Claim-free years", min: 0, max: 5, step: 1, value: 2, fmt: (v) => (v === 5 ? "5+ yrs" : v + " yrs") },
+      ],
+      run: (v) => motorCalc(v, 60),
+    },
+    tax: {
+      fields: [
+        { id: "inc", label: "Gross annual income (salary)", min: 300000, max: 10000000, step: 50000, value: 1500000, fmt: inr },
+        { id: "ded", label: "Old-regime deductions (80C, 80D, NPS…)", min: 0, max: 500000, step: 5000, value: 200000, fmt: inr },
+        { id: "hra", label: "HRA exemption + home loan interest", min: 0, max: 1000000, step: 10000, value: 0, fmt: inr },
+        { id: "ag", label: "Your age", min: 1, max: 3, step: 1, value: 1, fmt: (v) => ["", "Below 60", "60–79", "80+"][v] },
+      ],
+      run: ({ inc, ded, hra, ag }) => {
+        const n = taxNew(inc), o = taxOld(inc, ded, hra, ag), better = n <= o ? "New regime" : "Old regime";
+        return { main: ["Lowest tax payable (" + better + ")", Math.min(n, o)], rows: [["Tax under new regime", n], ["Tax under old regime", o], ["You save with the " + better.toLowerCase(), Math.abs(n - o)],
+          ["Includes", null, "Standard deduction, 87A rebate, surcharge, 4% cess"]] };
+      },
+    },
   };
 
   const form = document.getElementById("calc-form");
@@ -284,7 +381,11 @@
     r.rows.forEach(([k, v, txt]) => {
       html += `<div class="res-row"><span>${k}</span><b>${txt || inr(v)}</b></div>`;
     });
-    html += active === "term" ? `<a class="btn btn-accent" href="/insurance/term-insurance/">Understand Term Insurance</a>` : active === "emi" ? `<a class="btn btn-accent" href="/loans/">Compare Loans</a>` : `<a class="btn btn-accent" href="/portfolio-planning/#apply">Plan This With Us</a>`;
+    const CTA = { term: ["/insurance/term-insurance/", "Understand Term Insurance"], emi: ["/loans/", "Compare Loans"], health: ["/insurance/health-insurance/", "Explore Health Insurance"],
+      homeloanins: ["/insurance/home-loan-protection-insurance/", "Home Loan Protection Guide"], idv: ["/insurance/car-insurance/", "Explore Car Insurance"],
+      car: ["/insurance/car-insurance-add-ons/", "See Car Insurance Add-ons"], bike: ["/insurance/two-wheeler-insurance/", "Explore Bike Insurance"],
+      tax: ["/services/elss-tax-saving/", "Save Tax With ELSS"] }[active] || ["/portfolio-planning/#apply", "Plan This With Us"];
+    html += `<a class="btn btn-accent" href="${CTA[0]}">${CTA[1]}</a>`;
     result.innerHTML = html;
   };
 
@@ -601,4 +702,16 @@
     })
   );
   try { setInterest(sessionStorage.getItem("kfs-interest")); sessionStorage.removeItem("kfs-interest"); } catch (e) {}
+})();
+
+/* Insurance home: show all product tiles */
+(() => {
+  const b = document.getElementById("ins-more");
+  if (!b) return;
+  b.addEventListener("click", () => {
+    const open = b.getAttribute("aria-expanded") !== "true";
+    document.querySelectorAll(".ins-tile[data-more]").forEach((t) => (t.hidden = !open));
+    b.setAttribute("aria-expanded", String(open));
+    b.innerHTML = open ? 'Show fewer <span aria-hidden="true">▴</span>' : 'View all products <span aria-hidden="true">▾</span>';
+  });
 })();

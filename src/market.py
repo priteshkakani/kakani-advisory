@@ -79,22 +79,7 @@ MEGA = {
                                                                     "travel-credit-cards", "fuel-credit-cards", "premium-credit-cards")),
         ("By Type", _l("lifetime-free-credit-cards", "secured-credit-cards", "business-credit-cards", "rupay-upi-credit-cards", "credit-score")),
     ],
-    "Insurance": [
-        ("Term Insurance", [("/insurance/", "All Insurance")] + _l("term-insurance", "1-crore-term-insurance", "return-of-premium-term-insurance",
-            "zero-cost-term-insurance", "term-insurance-for-women", "nri-term-insurance", "term-insurance-self-employed", "term-insurance-for-diabetics",
-            "term-insurance-riders", "home-loan-protection-insurance", "term-insurance-claim") + [("/calculators/term-insurance-calculator/", "Term Insurance Calculator")]),
-        ("Health Insurance", _l("health-insurance", "family-floater-health-insurance", "health-insurance-for-parents", "senior-citizen-health-insurance",
-            "1-crore-health-insurance", "super-top-up-health-insurance", "pre-existing-disease-health-insurance", "critical-illness-insurance", "cancer-insurance",
-            "maternity-health-insurance", "opd-health-insurance", "nri-health-insurance", "health-insurance-portability", "mediclaim-policy", "cashless-network-hospitals")),
-        ("Investment Plans", _l("ulip-plans", "guaranteed-return-plans", "child-savings-plans", "pension-plans", "annuity-plans", "tax-saving-insurance-plans",
-            "endowment-plans", "money-back-plans", "whole-life-insurance", "lic-policies", "nri-investment-plans")),
-        ("Car &amp; Bike", _l("car-insurance", "comprehensive-car-insurance", "third-party-car-insurance", "car-insurance-add-ons", "zero-depreciation-car-insurance",
-            "two-wheeler-insurance", "third-party-bike-insurance", "electric-vehicle-insurance", "commercial-vehicle-insurance", "no-claim-bonus", "check-vehicle-insurance-status")),
-        ("Business &amp; Others", _l("travel-insurance", "home-insurance", "personal-accident-insurance", "group-health-insurance", "shop-insurance", "fire-insurance",
-            "marine-insurance", "cyber-insurance", "professional-indemnity-insurance", "directors-officers-liability-insurance", "workmens-compensation-insurance",
-            "surety-bond-insurance", "pet-insurance", "solar-panel-insurance")),
-        ("Renew &amp; Claims", _l("renew-insurance-policy", "insurance-claim-guide", "insurance-ombudsman-grievance", "check-vehicle-insurance-status", "cashless-network-hospitals")),
-    ],
+    "Insurance": [(h, [(u, l) for l, u in links]) for h, _, links in DI.DIRECTORY],
     "Credit Score": [
         ("Credit Score", [("/credit-score/", "Credit Score Guide")] + _l("cibil-score", "experian-credit-score", "equifax-credit-score",
                                                                        "crif-high-mark-score", "free-credit-report", "improve-credit-score")),
@@ -585,9 +570,12 @@ def build_all():
     inv_items = [BY[s] for s in ["mutual-funds", "sip-investment", "elss-tax-saving", "sif", "pms", "aif", "bonds", "corporate-fd"]]
     hub_page("investments", "Investments", INVEST_HUB, inv_items, None, "invest", lambda p: URL[p["slug"]])
     for sec, s in SECTIONS.items():
-        hub_page(sec, s["label"], s["hub"], s["items"] + s["guides"], s["note"], s["form"], lambda p: URL[p["slug"]])
+        if sec != "insurance":
+            hub_page(sec, s["label"], s["hub"], s["items"] + s["guides"], s["note"], s["form"], lambda p: URL[p["slug"]])
         for p in s["items"]:
             product_page(p, s["label"], f"/{sec}/", s["note"], f"{sec}/{p['slug']}/index.html")
     product_page(SCORE, None, None, None, "credit-score/index.html")
     planning_page()
     offers_page()
+    import ins_home
+    ins_home.build()

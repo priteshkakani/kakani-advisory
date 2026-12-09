@@ -37,11 +37,19 @@ CALCS = [
     ("fd", "FD Calculator"),
     ("rd", "RD Calculator"),
     ("term", "Term Insurance Calculator"),
+    ("health", "Health Insurance Calculator"),
+    ("homeloanins", "Home Loan Insurance Calculator"),
+    ("idv", "IDV Calculator"),
+    ("car", "Car Insurance Calculator"),
+    ("bike", "Bike Insurance Calculator"),
+    ("tax", "Income Tax Calculator"),
 ]
 CALC_SLUG = {"sip": "sip-calculator", "stepup": "step-up-sip-calculator", "lumpsum": "lumpsum-calculator",
              "lumptarget": "lumpsum-target-calculator", "goal": "goal-planner", "education": "children-education-planner",
              "retire": "retirement-calculator", "swp": "swp-calculator",
-             "emi": "emi-calculator", "fd": "fd-calculator", "rd": "rd-calculator", "term": "term-insurance-calculator"}
+             "emi": "emi-calculator", "fd": "fd-calculator", "rd": "rd-calculator", "term": "term-insurance-calculator",
+             "health": "health-insurance-calculator", "homeloanins": "home-loan-insurance-calculator", "idv": "idv-calculator",
+             "car": "car-insurance-calculator", "bike": "bike-insurance-calculator", "tax": "income-tax-calculator"}
 
 
 def esc(t):
@@ -582,6 +590,12 @@ CALC_INFO = {
     "fd": "Calculate the maturity value and interest earned on a fixed deposit with quarterly compounding.",
     "rd": "See what a fixed monthly recurring deposit grows to at maturity, with quarterly compounding.",
     "term": "Estimate how much life cover your family needs, using your income, years to retirement, loans and existing cover (human life value method).",
+    "health": "Work out how much health cover your family needs, based on city, family size, the eldest member's age and medical history, split into a base policy and a super top-up.",
+    "homeloanins": "See how your home loan balance falls over time, and how much life cover you need to make sure your family can repay it.",
+    "idv": "Calculate your vehicle's Insured Declared Value (IDV) using the standard depreciation schedule for motor insurance in India.",
+    "car": "Estimate your car's IDV, your no-claim bonus discount, and the gap a return-to-invoice add-on would cover.",
+    "bike": "Estimate your two-wheeler's IDV, your no-claim bonus discount, and the gap a return-to-invoice add-on would cover.",
+    "tax": "Compare your income tax under the new and old regimes for tax year 2026–27 (FY 2026–27) and see which one saves you more.",
 }
 
 
