@@ -374,7 +374,7 @@
       if (!out) { out = document.createElement("p"); out.className = "cf-out"; lf.appendChild(out); }
       if (digits.length < 10) { out.textContent = "Please enter a valid mobile number."; return; }
       const label = { product: "Interested in", amount: "Amount", mode: "Mode", loan_amount: "Loan amount (₹)", tenure: "Tenure",
-        employment: "Employment", income: "Monthly income", existing_card: "Existing credit card", age: "Age", cover: "Cover wanted", purpose: "Need" };
+        employment: "Employment", income: "Monthly income", offer: "Selected option", existing_card: "Existing credit card", age: "Age", cover: "Cover wanted", purpose: "Need" };
       const lines = ["Hi Pritesh, I have an enquiry from kakaniwealth.com.", "", `*Name:* ${v("name")}`, `*Mobile:* ${v("phone")}`];
       if (v("email")) lines.push(`*Email:* ${v("email")}`);
       lines.push(`*City:* ${v("city")}`);
@@ -386,6 +386,59 @@
       out.innerHTML = `<a class="btn btn-primary" href="${url}" target="_blank" rel="noopener noreferrer">${win ? "WhatsApp didn't open? Tap here" : "Open WhatsApp To Send →"}</a>`;
     });
   });
+
+  /* ---------- Business loan offers: filters & sorting ---------- */
+  const od = document.getElementById("offers-data");
+  if (od) {
+    const OFFERS = JSON.parse(od.textContent);
+    const list = document.getElementById("offers-list"), count = document.getElementById("offers-count"), sortSel = document.getElementById("offers-sort");
+    const TIME_ORDER = { "Instant": 0, "1-2": 1, "3-7": 2, "7+": 3 };
+    const TIME_TEXT = { "Instant": "Instant", "1-2": "1 – 2 Days", "3-7": "3 – 7 Days", "7+": "7+ Days" };
+    const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    let lastSort = "";
+    const val = (n) => (document.querySelector(`input[name="${n}"]:checked`) || {}).value || "";
+    const render = () => {
+      let rows = OFFERS.slice();
+      const t = val("time"), col = val("col"), fee = val("fee");
+      if (t) rows = rows.filter((o) => o.time === t);
+      if (col) rows = rows.filter((o) => (col === "yes") === o.collateral);
+      if (fee === "zero") rows = rows.filter((o) => o.fee === 0);
+      const s = sortSel.value || lastSort;
+      const by = { rate: (a, b) => a.rate - b.rate, rateH: (a, b) => b.rate - a.rate, fee: (a, b) => a.fee - b.fee, feeH: (a, b) => b.fee - a.fee,
+        amt: (a, b) => b.max_amt - a.max_amt, amtL: (a, b) => a.max_amt - b.max_amt, time: (a, b) => TIME_ORDER[a.time] - TIME_ORDER[b.time] };
+      if (by[s]) rows.sort(by[s]);
+      count.textContent = rows.length + (rows.length === 1 ? " option" : " options") + " found";
+      list.innerHTML = rows.length ? rows.map((o, i) => `<article class="offer">
+          <div class="offer-top"><span class="offer-logo" aria-hidden="true">${esc(o.name.charAt(0))}</span><div><h3>${esc(o.name)}</h3><p class="offer-kind">${esc(o.kind)}${o.collateral ? "" : ' · <b>No collateral</b>'}</p></div></div>
+          <dl class="offer-kv"><div><dt>Processing Time</dt><dd>${TIME_TEXT[o.time]}</dd></div><div><dt>Interest Rate</dt><dd>${o.rate}% onwards</dd></div>
+            <div><dt>Processing Fees</dt><dd>${esc(o.fee_text)}</dd></div><div><dt>Max. Loan Amount</dt><dd>${esc(o.max_text)}</dd></div></dl>
+          <button type="button" class="btn btn-primary offer-apply" data-i="${OFFERS.indexOf(o)}">Apply Now →</button>
+          <p class="offer-note">${esc(o.note)}</p>
+        </article>`).join("") : '<p class="offer-empty">No options match these filters. <button type="button" class="flt-clear" id="flt-empty">Clear filters</button></p>';
+    };
+    document.querySelectorAll(".filters input").forEach((r) => r.addEventListener("change", () => {
+      const map = { rate: { low: "rate", high: "rateH" }, fee: { low: "fee", high: "feeH" }, amt: { low: "amtL", high: "amt" } };
+      if (map[r.name]) { lastSort = map[r.name][r.value] || ""; sortSel.value = ""; ["rate", "fee", "amt"].filter((n) => n !== r.name).forEach((n) => { if (n !== "fee" || val("fee") !== "zero") { const d = document.querySelector(`input[name="${n}"][value=""]`); if (d) d.checked = true; } }); }
+      render();
+    }));
+    sortSel.addEventListener("change", () => { lastSort = ""; ["rate", "amt"].forEach((n) => (document.querySelector(`input[name="${n}"][value=""]`).checked = true)); render(); });
+    const clear = () => { document.querySelectorAll('.filters input[value=""]').forEach((r) => (r.checked = true)); sortSel.value = ""; lastSort = ""; render(); };
+    document.getElementById("flt-clear").addEventListener("click", clear);
+    list.addEventListener("click", (e) => {
+      if (e.target.id === "flt-empty") return clear();
+      const b = e.target.closest(".offer-apply"); if (!b) return;
+      const o = OFFERS[+b.dataset.i];
+      const f = document.querySelector("#apply .lead-form");
+      f.querySelector('[name="offer"]').value = `${o.name} – ${o.kind} (${o.rate}% onwards, up to ${o.max_text})`;
+      const sel = f.querySelector('[name="product"]'); if (sel) sel.value = "Business loan";
+      let tag = f.querySelector(".offer-chosen"); if (!tag) { tag = document.createElement("p"); tag.className = "offer-chosen"; f.querySelector("h3").after(tag); }
+      tag.textContent = "Selected: " + o.name + " · " + o.kind;
+      document.getElementById("apply").scrollIntoView({ behavior: "smooth" });
+      setTimeout(() => f.querySelector('[name="name"]').focus({ preventScroll: true }), 500);
+    });
+    if (window.innerWidth < 900) document.querySelectorAll(".flt-group").forEach((g) => g.removeAttribute("open"));
+    render();
+  }
 
   /* ---------- Open policy panels from footer links ---------- */
   const openPolicy = () => {

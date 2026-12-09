@@ -68,7 +68,7 @@ dict(slug="business-loan", section="loans", name="Business loan", form="loan",
  charges=[("Interest rate","About 12%–24% p.a. unsecured; lower if secured"),("Processing fee","1%–3%"),("Foreclosure","As per agreement"),("Penal charges","As disclosed in the KFS")],
  steps=["Assess the amount and type of funding needed","Prepare financials, GST and bank statements","Compare lenders and government schemes","Sanction, documentation and disbursal"],
  faqs=[("Can a new business get a loan?","It is harder. Mudra loans and secured loans are the usual routes for businesses under 2 years old."),("Does GST filing matter?","Yes. Lenders use GST returns to verify turnover."),("Is collateral mandatory?","No, but secured loans are cheaper and larger.")],
- related=["loan-against-property","calc-emi","credit-score"]),
+ related=["business-loan-offers","loan-against-property","calc-emi","credit-score"]),
 
 dict(slug="loan-against-property", section="loans", name="Loan against property", form="loan",
  h1="Loan against property: unlock the value of property you own",

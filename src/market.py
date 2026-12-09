@@ -26,6 +26,7 @@ URL["corporate-fd"] = "/fixed-deposits/corporate-fd/"
 for g in GUIDES:
     URL[g["slug"]] = f"/{g['folder']}/{g['slug']}/"
 URL["calc-rd"] = "/calculators/rd-calculator/"
+URL["business-loan-offers"] = "/loans/business-loan-offers/"
 for sec, items in (("loans", LOANS), ("credit-cards", CARDS), ("insurance", INS)):
     for p in items:
         URL[p["slug"]] = f"/{sec}/{p['slug']}/"
@@ -33,7 +34,8 @@ URL.update({"credit-score": "/credit-score/", "insurance-hub": "/insurance/", "c
             "calc-emi": "/calculators/emi-calculator/", "calc-fd": "/calculators/fd-calculator/"})
 LABEL = {p["slug"]: p["name"] for p in list(BY.values()) + GUIDES}
 LABEL.update({"bonds": "Bonds in India", "bonds-in-india": "Bonds in India", "corporate-fd": "Corporate FDs", "insurance-hub": "All insurance",
-              "calc-sip": "SIP Calculator", "calc-emi": "EMI Calculator", "calc-fd": "FD Calculator", "calc-rd": "RD Calculator"})
+              "calc-sip": "SIP Calculator", "calc-emi": "EMI Calculator", "calc-fd": "FD Calculator", "calc-rd": "RD Calculator",
+              "business-loan-offers": "Business Loan Offers"})
 GBY = {g["slug"]: g for g in GUIDES}
 
 SECTIONS = {
@@ -65,7 +67,7 @@ MEGA = {
     "Loans": [
         ("Personal Loans", [("/loans/", "All Loans")] + _l("personal-loan", "instant-personal-loan", "loan-balance-transfer", "education-loan")),
         ("Secured Loans", _l("home-loan", "loan-against-property", "loan-against-mutual-funds", "loan-against-shares", "loan-against-fd", "gold-loan")),
-        ("Vehicle &amp; Business", _l("car-loan", "used-car-loan", "two-wheeler-loan", "business-loan", "mudra-loan", "calc-emi")),
+        ("Vehicle &amp; Business", _l("business-loan-offers", "business-loan", "mudra-loan", "car-loan", "used-car-loan", "two-wheeler-loan", "calc-emi")),
     ],
     "Credit Cards": [
         ("By Benefit", [("/credit-cards/", "All Credit Cards")] + _l("cashback-credit-cards", "rewards-credit-cards", "shopping-credit-cards",
@@ -120,7 +122,8 @@ def lead_form(kind, chosen=None, title="Send an enquiry"):
         spec = (_sel("product", "Loan type", [p["name"] for p in LOANS], chosen) +
                 '<div class="form-row"><label>Loan amount (₹)<input name="loan_amount" type="number" min="10000" step="10000" /></label>' +
                 _sel("tenure", "Tenure", ["Up to 1 year", "1 – 3 years", "3 – 5 years", "5 – 10 years", "10+ years"]) + "</div>" +
-                '<div class="form-row">' + _sel("employment", "Employment", EMP) + _sel("income", "Monthly income", INCOME) + "</div>")
+                '<div class="form-row">' + _sel("employment", "Employment", EMP) + _sel("income", "Monthly income", INCOME) + "</div>" +
+                '<input type="hidden" name="offer" />')
     elif kind == "card":
         spec = (_sel("product", "Card type", [p["name"] for p in CARDS], chosen) +
                 '<div class="form-row">' + _sel("employment", "Employment", EMP) + _sel("income", "Monthly income", INCOME) + "</div>" +
@@ -481,6 +484,55 @@ BOND_HUB = dict(h1="Bonds: fixed income beyond FDs",
           ("Bonds or debt funds?", "Direct bonds give known cash flows; debt funds give diversification and easier exit.")])
 
 
+# ---------------------------------------------------------------- business loan offers
+def offers_page():
+    import json
+    from data_offers import BUSINESS_OFFERS
+    data = json.dumps(BUSINESS_OFFERS, ensure_ascii=False).replace("</", "<\\/")
+    radio = lambda name, opts: "".join(f'<label class="flt-opt"><input type="radio" name="{name}" value="{v}"{" checked" if i == 0 else ""} /> <span>{t}</span></label>' for i, (v, t) in enumerate(opts))
+    main = f'''    <main>
+{hero("Loans", "Find business loan offers", "Compare business loan options by processing time, interest rate, fees and maximum amount. Filter, sort and send an enquiry in one place.", [("Loans", "/loans/"), ("Business Loan Offers", None)], "#offers", "See Offers")}
+      <section class="section offers-sec" id="offers">
+        <div class="wrap">
+          <p class="info-note">Temporary indicative listing by lender category, as of December 2026. These are typical starting rates in the market, not live offers from named lenders. Kakani Financial Services does not yet have lender tie-ups; "Apply Now" sends an enquiry so we can contact you once partnerships are in place. Final rates depend on your profile and the lender.</p>
+          <div class="offers-grid">
+            <aside class="filters" aria-label="Filters">
+              <div class="flt-head"><h3>Filters</h3><button type="button" class="flt-clear" id="flt-clear">Clear All</button></div>
+              <details class="flt-group" open><summary>Processing time</summary>{radio("time", [("", "Any"), ("Instant", "Instant"), ("1-2", "1 – 2 Days"), ("3-7", "3 – 7 Days"), ("7+", "7+ Days")])}</details>
+              <details class="flt-group" open><summary>Interest rate</summary>{radio("rate", [("", "Default"), ("low", "Lowest"), ("high", "Highest")])}</details>
+              <details class="flt-group" open><summary>Processing fees</summary>{radio("fee", [("", "Any"), ("zero", "Zero"), ("low", "Lowest"), ("high", "Highest")])}</details>
+              <details class="flt-group" open><summary>Loan amount</summary>{radio("amt", [("", "Default"), ("low", "Lowest"), ("high", "Highest")])}</details>
+              <details class="flt-group" open><summary>Collateral</summary>{radio("col", [("", "Any"), ("no", "Without collateral"), ("yes", "With collateral")])}</details>
+            </aside>
+            <div>
+              <div class="offers-bar"><p id="offers-count" aria-live="polite"></p>
+                <label class="sort-dd">Sort by <select id="offers-sort"><option value="">Recommended</option><option value="rate">Interest rate: low to high</option><option value="fee">Processing fee: low to high</option><option value="amt">Max amount: high to low</option><option value="time">Fastest processing</option></select></label>
+              </div>
+              <div id="offers-list" class="offers-list"></div>
+            </div>
+          </div>
+        </div>
+        <script type="application/json" id="offers-data">{data}</script>
+      </section>
+
+      <section class="section process" id="apply">
+        <div class="wrap split split-top">
+          <div>
+            <p class="eyebrow eyebrow-light">Apply</p>
+            <h2>Send your business loan enquiry</h2>
+            <p class="lede" style="color:#cfdbe6">Your selected option is added to the message. Keep your last 2 years' ITRs, 12 months' bank statements and GST returns ready.</p>
+            <p class="lede" style="color:#cfdbe6;margin-top:1rem"><a href="/loans/business-loan/" style="color:var(--accent)">Read the full business loan guide →</a></p>
+          </div>
+          {lead_form("loan", "Business loan", "Business loan enquiry")}
+        </div>
+      </section>
+{faq_block(BY["business-loan"]["faqs"])}
+{related(["business-loan", "mudra-loan", "loan-against-property", "calc-emi"])}
+{B.disclaimer(E(LOAN_NOTE))}
+    </main>'''
+    B.write("loans/business-loan-offers/index.html", B.page(f"Business Loan Offers | {B.SITE}", "Compare business loan options by processing time, interest rate, fees and amount.", main))
+
+
 # ---------------------------------------------------------------- build all
 def build_all():
     for slug in NEW_INVEST:
@@ -501,3 +553,4 @@ def build_all():
             product_page(p, s["label"], f"/{sec}/", s["note"], f"{sec}/{p['slug']}/index.html")
     product_page(SCORE, None, None, None, "credit-score/index.html")
     planning_page()
+    offers_page()
