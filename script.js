@@ -190,6 +190,30 @@
         return { main: ["Balance after " + yrs + " yrs", Math.max(bal, 0)], rows: [["Total withdrawn", total], ["Corpus lasts", null, lasts]] };
       },
     },
+    emi: {
+      fields: [
+        { id: "amt", label: "Loan amount", min: 50000, max: 50000000, step: 50000, value: 2500000, fmt: inr },
+        { id: "rate", label: "Interest rate (p.a.)", min: 5, max: 24, step: 0.25, value: 9, fmt: (v) => v + "%" },
+        { id: "yrs", label: "Tenure", min: 1, max: 30, step: 1, value: 15, fmt: (v) => v + " yrs" },
+      ],
+      run: ({ amt, rate, yrs }) => {
+        const r = rate / 1200, n = yrs * 12;
+        const emi = (amt * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+        const interest = emi * n - amt;
+        return { main: ["Monthly EMI", emi], rows: [["Principal", amt], ["Total interest", interest], ["Total payable", emi * n]], bar: [amt, interest], legend: ["Principal", "Interest"] };
+      },
+    },
+    fd: {
+      fields: [
+        { id: "amt", label: "Deposit amount", min: 5000, max: 50000000, step: 5000, value: 500000, fmt: inr },
+        { id: "rate", label: "Interest rate (p.a.)", min: 3, max: 12, step: 0.05, value: 7.5, fmt: (v) => v.toFixed(2) + "%" },
+        { id: "yrs", label: "Tenure", min: 1, max: 10, step: 1, value: 5, fmt: (v) => v + " yrs" },
+      ],
+      run: ({ amt, rate, yrs }) => {
+        const m = amt * Math.pow(1 + rate / 400, 4 * yrs);
+        return { main: ["Maturity value", m], rows: [["Deposit", amt], ["Interest earned", m - amt]], bar: [amt, m - amt], legend: ["Deposit", "Interest"] };
+      },
+    },
   };
 
   const form = document.getElementById("calc-form");
@@ -222,12 +246,12 @@
     if (r.bar) {
       const tot = r.bar[0] + r.bar[1];
       html += `<div class="bar"><i class="b1" style="width:${(r.bar[0] / tot) * 100}%"></i><i class="b2" style="width:${(r.bar[1] / tot) * 100}%"></i></div>
-        <div class="bar-legend"><span><i class="dot dot-muted"></i>Invested</span><span><i class="dot dot-accent"></i>Gains</span></div>`;
+        <div class="bar-legend"><span><i class="dot dot-muted"></i>${(r.legend || ["Invested"])[0]}</span><span><i class="dot dot-accent"></i>${(r.legend || [0, "Gains"])[1]}</span></div>`;
     }
     r.rows.forEach(([k, v, txt]) => {
       html += `<div class="res-row"><span>${k}</span><b>${txt || inr(v)}</b></div>`;
     });
-    html += `<a class="btn btn-accent" href="/#contact">Plan This With Us</a>`;
+    html += active === "emi" ? `<a class="btn btn-accent" href="/loans/">Compare Loans</a>` : `<a class="btn btn-accent" href="/portfolio-planning/#apply">Plan This With Us</a>`;
     result.innerHTML = html;
   };
 
@@ -324,6 +348,30 @@
       out.innerHTML = `<a class="btn btn-primary" href="${url}" target="_blank" rel="noopener noreferrer">${win ? "WhatsApp didn't open? Tap here" : "Open WhatsApp To Send →"}</a>`;
     });
   }
+
+  /* ---------- Marketplace enquiry forms → WhatsApp ---------- */
+  document.querySelectorAll(".lead-form").forEach((lf) => {
+    lf.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const d = new FormData(lf);
+      const v = (k) => (d.get(k) || "").toString().trim();
+      const digits = v("phone").replace(/\D/g, "");
+      let out = lf.querySelector(".cf-out");
+      if (!out) { out = document.createElement("p"); out.className = "cf-out"; lf.appendChild(out); }
+      if (digits.length < 10) { out.textContent = "Please enter a valid mobile number."; return; }
+      const label = { product: "Interested in", amount: "Amount", mode: "Mode", loan_amount: "Loan amount (₹)", tenure: "Tenure",
+        employment: "Employment", income: "Monthly income", existing_card: "Existing credit card", age: "Age", cover: "Cover wanted", purpose: "Need" };
+      const lines = ["Hi Pritesh, I have an enquiry from kakaniwealth.com.", "", `*Name:* ${v("name")}`, `*Mobile:* ${v("phone")}`];
+      if (v("email")) lines.push(`*Email:* ${v("email")}`);
+      lines.push(`*City:* ${v("city")}`);
+      Object.keys(label).forEach((k) => { if (v(k)) lines.push(`*${label[k]}:* ${v(k)}`); });
+      lines.push(`*Page:* ${document.title.split(" | ")[0]}`, "", "_Sent via kakaniwealth.com_");
+      const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+      let win = null;
+      try { win = window.open(url, "_blank", "noopener"); } catch (err) { win = null; }
+      out.innerHTML = `<a class="btn btn-primary" href="${url}" target="_blank" rel="noopener noreferrer">${win ? "WhatsApp didn't open? Tap here" : "Open WhatsApp To Send →"}</a>`;
+    });
+  });
 
   /* ---------- Open policy panels from footer links ---------- */
   const openPolicy = () => {

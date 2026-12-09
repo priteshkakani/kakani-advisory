@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kakaniwealth.com/sitemap.xml

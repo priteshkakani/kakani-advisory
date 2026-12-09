@@ -30,10 +30,13 @@ CALCS = [
     ("education", "Children Education Planner"),
     ("retire", "Retirement Calculator"),
     ("swp", "SWP Calculator"),
+    ("emi", "EMI Calculator"),
+    ("fd", "FD Calculator"),
 ]
 CALC_SLUG = {"sip": "sip-calculator", "stepup": "step-up-sip-calculator", "lumpsum": "lumpsum-calculator",
              "lumptarget": "lumpsum-target-calculator", "goal": "goal-planner", "education": "children-education-planner",
-             "retire": "retirement-calculator", "swp": "swp-calculator"}
+             "retire": "retirement-calculator", "swp": "swp-calculator",
+             "emi": "emi-calculator", "fd": "fd-calculator"}
 
 
 def esc(t):
@@ -41,8 +44,10 @@ def esc(t):
 
 
 def header():
-    svc = "".join(f'<a href="/services/{s}/">{esc(n)}</a>' for s, n in SERVICES) + '<a href="/#nri">NRI Desk</a>'
-    calc = "".join(f'<a href="/calculators/{CALC_SLUG[c]}/">{n}</a>' for c, n in CALCS) + '<a href="/#risk-profiler">Risk Profiler</a>'
+    import market as M
+    dd = lambda label, items: (f'<div class="nav-dd"><button class="nav-link dd-toggle" type="button" aria-expanded="false">{label} <span class="caret">▾</span></button>'
+                               f'<div class="dd-menu">' + "".join(f'<a href="{u}">{t}</a>' for u, t in items) + '</div></div>')
+    calc = [(f"/calculators/{CALC_SLUG[c]}/", n) for c, n in CALCS]
     return f"""    <div class="topbar">
       <div class="wrap topbar-inner">
         <div class="topbar-contact">
@@ -59,27 +64,21 @@ def header():
           <span class="brand-mark">K</span>
           <span class="brand-text">
             <span class="brand-name">{SITE}</span>
-            <span class="brand-tag">AMFI-Registered Mutual Fund Distributor · ARN-373766</span>
+            <span class="brand-tag">Your Complete Financial Marketplace</span>
           </span>
         </a>
 
         <nav class="nav" id="primary-nav" aria-label="Primary">
-          <a href="/" class="nav-link">Home</a>
-          <a href="/about/" class="nav-link">About</a>
-          <a href="/investment-process/" class="nav-link">Our Process</a>
-          <div class="nav-dd">
-            <button class="nav-link dd-toggle" type="button" aria-expanded="false">Services <span class="caret">▾</span></button>
-            <div class="dd-menu">{svc}</div>
-          </div>
-          <div class="nav-dd">
-            <button class="nav-link dd-toggle" type="button" aria-expanded="false">Calculators <span class="caret">▾</span></button>
-            <div class="dd-menu">{calc}</div>
-          </div>
-          <a href="/#faq" class="nav-link">FAQs</a>
-          <a href="/#contact" class="nav-link">Contact</a>
+          {dd("Investments", M.INVEST_NAV)}
+          {dd("Loans", M.section_nav("loans"))}
+          {dd("Credit Cards", M.section_nav("credit-cards"))}
+          {dd("Insurance", M.section_nav("insurance"))}
+          <a href="/credit-score/" class="nav-link">Credit Score</a>
+          {dd("Calculators", calc)}
+          {dd("Portfolio &amp; Planning", M.PLAN_NAV)}
         </nav>
 
-        <a class="btn btn-accent header-cta" href="/#contact" data-interest="Portfolio consultation">Portfolio Consultation</a>
+        <a class="btn btn-accent header-cta" href="/portfolio-planning/#apply" data-interest="Portfolio consultation">Portfolio Consultation</a>
 
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
           <span></span><span></span><span></span>
@@ -91,10 +90,12 @@ def header():
 
 def footer():
     svc = "".join(f'<a href="/services/{s}/">{esc(n)}</a>' for s, n in SERVICES)
-    calc = "".join(f'<a href="/calculators/{CALC_SLUG[c]}/">{n}</a>' for c, n in CALCS[:6])
+    import market as M
+    calc = "".join(f'<a href="/calculators/{CALC_SLUG[c]}/">{n}</a>' for c, n in CALCS)
+    mk = lambda sec: "".join(f'<a href="{u}">{t}</a>' for u, t in M.section_nav(sec)[1:])
     return f"""
     <footer class="site-footer">
-      <div class="wrap footer-grid footer-grid-5">
+      <div class="wrap footer-grid footer-grid-6">
         <div>
           <a class="brand brand-light" href="/">
             <span class="brand-mark">K</span>
@@ -103,10 +104,13 @@ def footer():
               <span class="brand-tag">{REG}</span>
             </span>
           </a>
-          <p class="footer-about">Goal-based investing for resident and NRI families. Plan today, secure your tomorrow.</p>
+          <p class="footer-about">Your Complete Financial Marketplace. Compare. Choose. Grow. Investments, loans, credit cards, insurance and goal-based portfolio planning for resident and NRI families.</p>
         </div>
         <div>
           <h4>Quick Links</h4>
+          <a href="/portfolio-planning/">Portfolio &amp; Financial Planning</a>
+          <a href="/investments/">Investments</a>
+          <a href="/credit-score/">Credit Score</a>
           <a href="/about/">About</a>
           <a href="/investment-process/">Our Investment Process</a>
           <a href="/about/#philosophy">Intellect &amp; Integrity</a>
@@ -116,9 +120,18 @@ def footer():
           <a href="/#contact">Contact</a>
         </div>
         <div>
-          <h4>Services</h4>
+          <h4>Investments</h4>
           {svc}
+          <a href="/services/sip-investment/">SIP Investment</a>
+          <a href="/services/elss-tax-saving/">ELSS Tax Saving</a>
           <a href="/#nri">NRI Desk</a>
+        </div>
+        <div>
+          <h4>Loans &amp; Cards</h4>
+          {mk("loans")}
+          {mk("credit-cards")}
+          <h4 style="margin-top:1.2rem">Insurance</h4>
+          {mk("insurance")}
         </div>
         <div>
           <h4>Calculators</h4>
@@ -416,15 +429,16 @@ SVC = {
 
 
 def service_page(slug):
+    import market as M
     d = SVC[slug]
     cards = "".join(f'<article class="mini-card"><h3>{esc(t)}</h3><p>{p}</p></article>' for t, p in d["types"])
     modes = "".join(f'<article class="mode"><h4>{esc(t)}</h4><p>{p}</p></article>' for t, p in d["modes"])
     risks = "".join(f"<li>{r}</li>" for r in d["risks"])
     how = "".join(f"<li><span>{i+1:02d}</span>{h}</li>" for i, h in enumerate(d["how"]))
     ov = "".join(f'<p class="lede">{p}</p>' for p in d["overview"])
-    others = "".join(f'<a class="other-link" href="/services/{s}/">{esc(n)} →</a>' for s, n in SERVICES if s != slug)
+    others = "".join(f'<a class="other-link" href="/services/{s}/">{esc(n)} →</a>' for s, n in SERVICES + [("sip-investment", "SIP Investment"), ("elss-tax-saving", "ELSS Tax Saving")] if s != slug)
     main = f"""    <main>
-{page_hero(d['eyebrow'], esc(d['title']), d['lede'], ['Services', esc(d['title'])])}
+{page_hero(d['eyebrow'], esc(d['title']), d['lede'], ['<a href="/investments/">Investments</a>', esc(d['title'])])}
       <section class="section">
         <div class="wrap split split-top">
           <div>
@@ -479,6 +493,7 @@ def service_page(slug):
         </div>
       </section>
 
+{M.service_extras(slug)}
       <section class="section">
         <div class="wrap">
           <div class="section-head center">
@@ -505,6 +520,8 @@ CALC_INFO = {
     "education": "Plan for your child's higher education by projecting future costs and the SIP needed to fund them.",
     "retire": "Estimate the corpus you'll need at retirement and the monthly SIP to build it.",
     "swp": "See how long a corpus could last with fixed monthly withdrawals at an assumed return.",
+    "emi": "Work out the monthly EMI, total interest and total amount payable on a home, car, personal or business loan.",
+    "fd": "Calculate the maturity value and interest earned on a fixed deposit with quarterly compounding.",
 }
 
 
@@ -603,6 +620,29 @@ def about_page():
 
 
 # ---------------------------------------------------------------- Home
+TILES = [("Mutual Funds", "/services/mutual-funds/", "SIP from ₹100", "M4 26 L12 16 L18 21 L30 8"),
+         ("SIF", "/services/sif/", "From ₹10 lakh", "M6 28 V14 M14 28 V8 M22 28 V18 M30 28 V12"),
+         ("PMS", "/services/pms/", "From ₹50 lakh", "M6 30 H32 M10 26 V16 H16 V26 M20 26 V10 H26 V26"),
+         ("AIF", "/services/aif/", "From ₹1 crore", "M19 6 L32 30 H6 Z"),
+         ("Bonds &amp; FDs", "/services/bonds-fds/", "Fixed income", "M6 10 H32 V28 H6 Z M6 16 H32"),
+         ("Loans", "/loans/", "Personal, home, business", "M6 14 L19 6 L32 14 M9 14 V28 M16 14 V28 M22 14 V28 M29 14 V28 M6 30 H32"),
+         ("Credit Cards", "/credit-cards/", "Cashback, rewards, travel", "M5 10 H33 V28 H5 Z M5 16 H33 M9 23 H17"),
+         ("Insurance", "/insurance/", "Health, term, motor", "M19 5 L31 10 V18 C31 25 25 30 19 32 C13 30 7 25 7 18 V10 Z"),
+         ("Credit Score", "/credit-score/", "Check &amp; improve", "M6 28 A13 13 0 0 1 32 28 M19 28 L26 17"),
+         ("Calculators", "/calculators/sip-calculator/", "SIP, EMI, FD, goals", "M8 5 H30 V33 H8 Z M12 9 H26 V15 H12 Z M12 20 H15 M18 20 H21 M24 20 H26 M12 26 H15 M18 26 H21 M24 26 H26"),
+         ("Portfolio Planning", "/portfolio-planning/", "Goal-based plans", "M19 5 A14 14 0 1 0 33 19 H19 Z M23 3 A14 14 0 0 1 35 15 H23 Z")]
+MARKET_HERO = """      <section class="hero market-hero">
+        <div class="wrap">
+          <p class="eyebrow eyebrow-light">AMFI-Registered MFD · ARN-373766 · APMI-Registered PMS Distributor · APRN10835</p>
+          <h1>Kakani <span>Wealth</span></h1>
+          <p class="hero-sub">Your Complete Financial Marketplace</p>
+          <p class="market-tagline">Compare. Choose. Grow.</p>
+          <div class="tiles">""" + "".join(f'<a href="{u}"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="{d}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>{n}</b><span>{t}</span></a>' for n, u, t, d in TILES) + """</div>
+        </div>
+      </section>
+"""
+
+
 def home():
     main = open(os.path.join(ROOT, "src/home-main.html")).read()
     # founder card with photo + short bio
@@ -622,8 +662,14 @@ def home():
     main = main.replace('<p class="disclaimer">Calculators are for illustration only.',
                         '<div class="calc-links">' + "".join(f'<a href="/calculators/{CALC_SLUG[c]}/">{n}</a>' for c, n in CALCS) +
                         '</div>\n          <p class="disclaimer">Calculators are for illustration only.', 1)
-    write("index.html", page(f"{SITE} | AMFI-Registered Mutual Fund Distributor (ARN-373766)",
-                             "Kakani Wealth — Pritesh Kakani (Kakani Financial Services), AMFI-Registered Mutual Fund Distributor (ARN-373766, EUIN E717134), PMS Distributor (APRN10835), Ahilyanagar. Mutual funds, SIF, PMS, AIF, bonds and FDs for resident and NRI families.",
+    main = main.replace("<main>", "<main>\n" + MARKET_HERO, 1)
+    main = main.replace('<section class="hero">', '<section class="hero hero-plan" id="portfolio-planning">', 1)
+    main = main.replace('<p class="eyebrow eyebrow-light">AMFI-Registered MFD · ARN-373766 · APMI-Registered PMS Distributor · APRN10835</p>\n            <h1>Kakani <span>Wealth</span></h1>',
+                        '<p class="eyebrow eyebrow-light">Portfolio &amp; Financial Planning</p>\n            <h2 class="hero-h2">Goal-based portfolios, <span>monitored for you</span></h2>', 1)
+    main = main.replace('<a class="btn btn-ghost" href="#contact" data-interest="Portfolio consultation">Speak With Us</a>',
+                        '<a class="btn btn-ghost" href="/portfolio-planning/">Explore Planning Services</a>', 1)
+    write("index.html", page(f"{SITE} | Your Complete Financial Marketplace · AMFI-Registered MFD (ARN-373766)",
+                             "Kakani Wealth, your complete financial marketplace: compare investments, loans, credit cards and insurance, plus goal-based portfolio planning. Pritesh Kakani (Kakani Financial Services), AMFI-Registered Mutual Fund Distributor (ARN-373766, EUIN E717134), PMS Distributor (APRN10835), Ahilyanagar. Mutual funds, SIF, PMS, AIF, bonds and FDs for resident and NRI families.",
                              main))
 
 
@@ -703,6 +749,24 @@ def not_found():
     write("404.html", page(f"Page not found | {SITE}", "Page not found", main))
 
 
+def sitemap():
+    import datetime
+    urls = []
+    for dp, dn, fn in os.walk(ROOT):
+        if ".git" in dp or "/src" in dp:
+            continue
+        for f in fn:
+            if f == "index.html":
+                rel = os.path.relpath(os.path.join(dp, f), ROOT).replace("index.html", "")
+                urls.append("https://kakaniwealth.com/" + ("" if rel == "./" else rel))
+    today = datetime.date.today().isoformat()
+    xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
+        f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in sorted(urls)) + "</urlset>\n"
+    open(os.path.join(ROOT, "sitemap.xml"), "w").write(xml)
+    open(os.path.join(ROOT, "robots.txt"), "w").write("User-agent: *\nAllow: /\nSitemap: https://kakaniwealth.com/sitemap.xml\n")
+    print("wrote sitemap.xml with", len(urls), "urls")
+
+
 if __name__ == "__main__":
     home()
     about_page()
@@ -712,3 +776,6 @@ if __name__ == "__main__":
     for c, _ in CALCS:
         calc_page(c)
     not_found()
+    import market
+    market.build_all()
+    sitemap()
