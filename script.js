@@ -357,6 +357,7 @@
       const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
       let win = null;
       try { win = window.open(url, "_blank", "noopener"); } catch (err) { win = null; }
+      if (window.kwSaveLead) window.kwSaveLead({ ...Object.fromEntries(d.entries()), form: "contact", page: document.title.split(" | ")[0] });
       let out = cf.querySelector(".cf-out");
       if (!out) { out = document.createElement("p"); out.className = "cf-out"; cf.appendChild(out); }
       out.innerHTML = `<a class="btn btn-primary" href="${url}" target="_blank" rel="noopener noreferrer">${win ? "WhatsApp didn't open? Tap here" : "Open WhatsApp To Send →"}</a>`;
@@ -383,6 +384,7 @@
       const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
       let win = null;
       try { win = window.open(url, "_blank", "noopener"); } catch (err) { win = null; }
+      if (window.kwSaveLead) window.kwSaveLead({ ...Object.fromEntries(d.entries()), form: lf.dataset.kind, page: document.title.split(" | ")[0] });
       out.innerHTML = `<a class="btn btn-primary" href="${url}" target="_blank" rel="noopener noreferrer">${win ? "WhatsApp didn't open? Tap here" : "Open WhatsApp To Send →"}</a>`;
     });
   });

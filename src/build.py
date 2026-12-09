@@ -83,6 +83,7 @@ def header():
           {dd("Portfolio &amp; Planning", M.PLAN_NAV)}
         </nav>
 
+        <a class="nav-signin" href="/login/" hidden>Sign In</a>
         <a class="btn btn-accent header-cta" href="/portfolio-planning/#apply" data-interest="Portfolio consultation">Portfolio Consultation</a>
 
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
@@ -192,6 +193,8 @@ def page(title, desc, main, body_attr=""):
 {main}
 {footer()}
     <script src="/script.js"></script>
+    <script src="/assets/firebase-config.js"></script>
+    <script type="module" src="/assets/auth.js"></script>
   </body>
 </html>
 """
@@ -762,7 +765,7 @@ def sitemap():
     import datetime
     urls = []
     for dp, dn, fn in os.walk(ROOT):
-        if ".git" in dp or "/src" in dp:
+        if ".git" in dp or "/src" in dp or any(x in dp for x in ("/login", "/account", "/admin")):
             continue
         for f in fn:
             if f == "index.html":
@@ -787,4 +790,6 @@ if __name__ == "__main__":
     not_found()
     import market
     market.build_all()
+    import auth_pages
+    auth_pages.build_all()
     sitemap()

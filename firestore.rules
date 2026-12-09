@@ -1,0 +1,38 @@
+rules_version = '2';
+
+// Kakani Wealth Firestore rules. Publish in Firebase console > Firestore Database > Rules.
+// Replace REPLACE_WITH_ADMIN_UID with your own user ID (shown on /admin/ after you sign in).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.uid in ['REPLACE_WITH_ADMIN_UID']; }
+    function str(v, max) { return v is string && v.size() <= max; }
+
+    // One profile per signed-in user
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'email', 'phone', 'city', 'marketing', 'providers', 'createdAt', 'updatedAt'])
+        && str(request.resource.data.name, 100) && request.resource.data.name.size() > 0
+        && (!('email' in request.resource.data) || str(request.resource.data.email, 120))
+        && (!('phone' in request.resource.data) || str(request.resource.data.phone, 16))
+        && (!('city' in request.resource.data) || str(request.resource.data.city, 60));
+    }
+
+    // Enquiries from website forms (signed in or not)
+    match /leads/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'city', 'country', 'product', 'interest', 'amount', 'mode',
+            'loan_amount', 'tenure', 'employment', 'income', 'offer', 'existing_card', 'age', 'cover', 'purpose', 'time', 'note', 'form', 'page', 'uid', 'createdAt'])
+        && request.resource.data.size() <= 24
+        && str(request.resource.data.name, 100) && request.resource.data.name.size() > 0
+        && str(request.resource.data.phone, 20) && request.resource.data.phone.size() >= 10
+        && (!('note' in request.resource.data) || str(request.resource.data.note, 500))
+        && request.resource.data.createdAt == request.time
+        && (request.resource.data.uid == null || (signedIn() && request.resource.data.uid == request.auth.uid));
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+  }
+}

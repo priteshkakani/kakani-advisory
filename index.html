@@ -42,6 +42,7 @@
           <div class="nav-dd"><button class="nav-link dd-toggle" type="button" aria-expanded="false">Portfolio &amp; Planning <span class="caret">▾</span></button><div class="dd-menu"><a href="/portfolio-planning/">Portfolio &amp; Financial Planning</a><a href="/investment-process/">Our Investment Process</a><a href="/#risk-profiler">Risk Profiler</a><a href="/calculators/goal-planner/">Goal Planner</a><a href="/calculators/retirement-calculator/">Retirement Planning</a><a href="/calculators/children-education-planner/">Children's Education</a><a href="/#nri">NRI Desk</a><a href="/about/">About Pritesh Kakani</a><a href="/#contact">Contact Us</a></div></div>
         </nav>
 
+        <a class="nav-signin" href="/login/" hidden>Sign In</a>
         <a class="btn btn-accent header-cta" href="/portfolio-planning/#apply" data-interest="Portfolio consultation">Portfolio Consultation</a>
 
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
@@ -617,7 +618,7 @@
           <div class="policy-grid">
             <details class="policy" id="privacy">
               <summary>Privacy Policy</summary>
-              <p>This website has no database and stores no personal data. The contact form and risk profiler only prepare a WhatsApp message that you choose to send. Information you share with us for KYC or transactions is used only to process your investments, is shared only with AMCs, RTAs, KRAs and regulators as required by law, and is never sold.</p>
+              <p>When you submit an enquiry form, we store the details you enter (name, mobile, email, city and the product you asked about) so we can respond. If you create an account with Google or mobile OTP, we also store your profile and link your enquiries to it. This data is stored with Google Firebase, which may process it on servers outside India, and is protected by access rules so that only you and Kakani Financial Services can read it. We use it only to respond to you and to service your investments; KYC and transaction data is shared only with AMCs, RTAs, KRAs and regulators as required by law. We never sell personal data. You can update or delete your account from My Account, and ask us to erase your enquiries by writing to priteshkakani@outlook.com, in line with the Digital Personal Data Protection Act, 2023.</p>
             </details>
             <details class="policy" id="terms">
               <summary>Terms of Use</summary>
@@ -714,5 +715,7 @@
     </a>
 
     <script src="/script.js"></script>
+    <script src="/assets/firebase-config.js"></script>
+    <script type="module" src="/assets/auth.js"></script>
   </body>
 </html>
