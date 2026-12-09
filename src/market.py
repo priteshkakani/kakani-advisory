@@ -3,13 +3,15 @@
 Built by src/build.py. Content lives in data_invest.py, data_loans.py and data_other.py.
 """
 import html
+import re
 import build as B
 from data_invest import INVEST, INVEST_HUB
 from data_loans import LOANS, LOAN_HUB, LOAN_NOTE
 from data_other import CARDS, CARD_HUB, CARD_NOTE, INS, INS_HUB, INS_NOTE, SCORE
 import data_guides as DG
+import data_ins2 as DI
 
-GUIDES = DG.MF + DG.FD + DG.BONDS + DG.LOANG + DG.CARDG + DG.INSG + DG.SCOREG
+GUIDES = DG.MF + DG.FD + DG.BONDS + DG.LOANG + DG.CARDG + DG.INSG + DI.INS2 + DG.SCOREG
 
 E = html.escape
 BY = {p["slug"]: p for p in INVEST + LOANS + CARDS + INS + [SCORE]}
@@ -37,12 +39,14 @@ LABEL = {p["slug"]: p["name"] for p in list(BY.values()) + GUIDES}
 LABEL.update({"bonds": "Bonds in India", "bonds-in-india": "Bonds in India", "corporate-fd": "Corporate FDs", "insurance-hub": "All insurance",
               "calc-sip": "SIP Calculator", "calc-emi": "EMI Calculator", "calc-fd": "FD Calculator", "calc-rd": "RD Calculator",
               "business-loan-offers": "Business Loan Offers", "compare-fd-rates": "Compare FD Rates"})
+URL.update({"swp-calculator": "/calculators/swp-calculator/", "portfolio-planning": "/portfolio-planning/"})
+LABEL.update({"swp-calculator": "SWP calculator", "portfolio-planning": "Portfolio & financial planning"})
 GBY = {g["slug"]: g for g in GUIDES}
 
 SECTIONS = {
     "loans": dict(label="Loans", hub=LOAN_HUB, items=LOANS, guides=DG.LOANG, note=LOAN_NOTE, form="loan"),
     "credit-cards": dict(label="Credit Cards", hub=CARD_HUB, items=CARDS, guides=DG.CARDG, note=CARD_NOTE, form="card"),
-    "insurance": dict(label="Insurance", hub=INS_HUB, items=INS, guides=DG.INSG, note=INS_NOTE, form="insurance"),
+    "insurance": dict(label="Insurance", hub=INS_HUB, items=INS, guides=DG.INSG + DI.INS2, note=INS_NOTE, form="insurance"),
 }
 
 # ---------------------------------------------------------------- nav data used by build.header()
@@ -76,10 +80,20 @@ MEGA = {
         ("By Type", _l("lifetime-free-credit-cards", "secured-credit-cards", "business-credit-cards", "rupay-upi-credit-cards", "credit-score")),
     ],
     "Insurance": [
-        ("Health", [("/insurance/", "All Insurance")] + _l("health-insurance", "family-floater-health-insurance", "senior-citizen-health-insurance",
-                                                          "critical-illness-insurance", "super-top-up-health-insurance")),
-        ("Life &amp; Retirement", _l("term-insurance", "return-of-premium-term-insurance", "ulip-plans", "pension-plans", "personal-accident-insurance")),
-        ("Motor &amp; Others", _l("car-insurance", "two-wheeler-insurance", "travel-insurance", "home-insurance")),
+        ("Term Insurance", [("/insurance/", "All Insurance")] + _l("term-insurance", "1-crore-term-insurance", "return-of-premium-term-insurance",
+            "zero-cost-term-insurance", "term-insurance-for-women", "nri-term-insurance", "term-insurance-self-employed", "term-insurance-for-diabetics",
+            "term-insurance-riders", "home-loan-protection-insurance", "term-insurance-claim") + [("/calculators/term-insurance-calculator/", "Term Insurance Calculator")]),
+        ("Health Insurance", _l("health-insurance", "family-floater-health-insurance", "health-insurance-for-parents", "senior-citizen-health-insurance",
+            "1-crore-health-insurance", "super-top-up-health-insurance", "pre-existing-disease-health-insurance", "critical-illness-insurance", "cancer-insurance",
+            "maternity-health-insurance", "opd-health-insurance", "nri-health-insurance", "health-insurance-portability", "mediclaim-policy", "cashless-network-hospitals")),
+        ("Investment Plans", _l("ulip-plans", "guaranteed-return-plans", "child-savings-plans", "pension-plans", "annuity-plans", "tax-saving-insurance-plans",
+            "endowment-plans", "money-back-plans", "whole-life-insurance", "lic-policies", "nri-investment-plans")),
+        ("Car &amp; Bike", _l("car-insurance", "comprehensive-car-insurance", "third-party-car-insurance", "car-insurance-add-ons", "zero-depreciation-car-insurance",
+            "two-wheeler-insurance", "third-party-bike-insurance", "electric-vehicle-insurance", "commercial-vehicle-insurance", "no-claim-bonus", "check-vehicle-insurance-status")),
+        ("Business &amp; Others", _l("travel-insurance", "home-insurance", "personal-accident-insurance", "group-health-insurance", "shop-insurance", "fire-insurance",
+            "marine-insurance", "cyber-insurance", "professional-indemnity-insurance", "directors-officers-liability-insurance", "workmens-compensation-insurance",
+            "surety-bond-insurance", "pet-insurance", "solar-panel-insurance")),
+        ("Renew &amp; Claims", _l("renew-insurance-policy", "insurance-claim-guide", "insurance-ombudsman-grievance", "check-vehicle-insurance-status", "cashless-network-hospitals")),
     ],
     "Credit Score": [
         ("Credit Score", [("/credit-score/", "Credit Score Guide")] + _l("cibil-score", "experian-credit-score", "equifax-credit-score",
@@ -283,8 +297,26 @@ def product_page(p, sec_label, sec_url, note, out):
 
 
 # ---------------------------------------------------------------- hub page
+def _card(p, note, url_of):
+    return f'''<a class="mini-card link-card" href="{url_of(p)}">{'<span class="pill">Info only</span>' if (note or p.get("note")) else ''}<h3>{E(p["name"])}</h3><p>{E(p["lede"])}</p><p class="kv"><b>{E(p["facts"][0][0])}:</b> {E(p["facts"][0][1])}</p><span class="text-link">Explore →</span></a>'''
+
+
 def hub_page(sec, label, H, items, note, kind, url_of):
     cards = "".join(f'''<a class="mini-card link-card" href="{url_of(p)}">{'<span class="pill">Info only</span>' if (note or p.get("note")) else ''}<h3>{E(p["name"])}</h3><p>{E(p["lede"])}</p><p class="kv"><b>{E(p["facts"][0][0])}:</b> {E(p["facts"][0][1])}</p><span class="text-link">Explore →</span></a>''' for p in items)
+    grid = f'<div class="mini-grid card-grid">{cards}</div>'
+    if sec == "insurance":
+        by_url = {url_of(p): p for p in items}
+        parts, used = [], set()
+        for head, links in MEGA["Insurance"]:
+            ps = [by_url[u] for u, _ in links if u in by_url and u not in used]
+            used.update(url_of(p) for p in ps)
+            if ps:
+                parts.append(f'<h2 class="hub-group-h" id="{re.sub(r"[^a-z]+", "-", head.lower().replace("&amp;", "and")).strip("-")}">{head}</h2><div class="mini-grid card-grid">' + "".join(_card(p, note, url_of) for p in ps) + "</div>")
+        rest = [p for p in items if url_of(p) not in used]
+        if rest:
+            parts.append('<h2 class="hub-group-h">More</h2><div class="mini-grid card-grid">' + "".join(_card(p, note, url_of) for p in rest) + "</div>")
+        jump = "".join(f'<a class="chip-link" href="#{re.sub(r"[^a-z]+", "-", h.lower().replace("&amp;", "and")).strip("-")}">{h}</a>' for h, _ in MEGA["Insurance"])
+        grid = f'<nav class="hub-jump" aria-label="Jump to section">{jump}</nav>' + "".join(parts)
     intro = "".join(f'<p class="lede">{E(x)}</p>' for x in H["intro"])
     guide = "".join(f"<tr><td>{E(a)}</td><td><b>{E(b)}</b></td><td>{E(c)}</td></tr>" for a, b, c in H["guide"])
     main = f'''    <main>
@@ -292,7 +324,7 @@ def hub_page(sec, label, H, items, note, kind, url_of):
       <section class="section">
         <div class="wrap">
           {note_box(note)}
-          <div class="mini-grid card-grid">{cards}</div>
+          {grid}
         </div>
       </section>
 

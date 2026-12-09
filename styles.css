@@ -769,3 +769,15 @@ p { margin: 0; }
 @media (min-width: 1341px) and (max-width: 1440px) { .header-inner { gap: 1rem; } .nav { gap: .8rem; } .header-cta { padding: .6rem .95rem; } }
 .seg-grid > * { min-width: 0; }
 @media (max-width: 480px) { .seg { padding: 1.8rem 1.3rem; } .seg .btn { white-space: normal; text-align: center; } }
+/* insurance mega menu (6 columns) and grouped hub */
+@media (min-width: 1341px) {
+  .dd-menu.mega.cols-6 { grid-template-columns: repeat(6, 1fr); width: min(1300px, 100%); gap: 0 .9rem; padding: 1.2rem 1.2rem; }
+  .dd-menu.mega.cols-5 { grid-template-columns: repeat(5, 1fr); width: min(1240px, 100%); }
+  .dd-menu.mega.cols-6 a { font-size: .82rem; padding: .34rem .6rem; line-height: 1.3; }
+  .dd-menu.mega.cols-6 .mega-h { font-size: .92rem; padding: .3rem .6rem .45rem; }
+}
+.hub-group-h { font-size: 1.6rem; margin: 2.6rem 0 1.1rem; scroll-margin-top: 96px; }
+.hub-group-h:first-of-type { margin-top: 1.4rem; }
+.hub-jump { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.4rem 0 .4rem; }
+.chip-link { display: inline-block; padding: .45rem .95rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--navy); font-weight: 600; font-size: .88rem; text-decoration: none; }
+.chip-link:hover { border-color: var(--teal); color: var(--teal); }

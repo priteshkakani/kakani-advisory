@@ -117,7 +117,7 @@ dict(slug="secured-credit-cards", section="credit-cards", name="Secured credit c
 INS_HUB = dict(
     title="Insurance",
     h1="Insurance explained: protect your family, health and vehicles",
-    lede="Learn how health, term life, car and two-wheeler insurance work, how much cover you need and what to check before you buy.",
+    lede="Learn how term, health, investment, car, bike and business insurance work, how much cover you need, what to check before you buy, and how to renew and claim.",
     intro=[
         "Insurance is protection, not investment. Buy pure cover such as term and health plans first, and keep investing separate; this usually gives far more cover for the same premium than bundled plans.",
         "Since 22 September 2025, individual health and life insurance premiums are exempt from GST, which has made cover noticeably cheaper.",
