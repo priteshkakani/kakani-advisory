@@ -33,11 +33,12 @@ CALCS = [
     ("emi", "EMI Calculator"),
     ("fd", "FD Calculator"),
     ("rd", "RD Calculator"),
+    ("term", "Term Insurance Calculator"),
 ]
 CALC_SLUG = {"sip": "sip-calculator", "stepup": "step-up-sip-calculator", "lumpsum": "lumpsum-calculator",
              "lumptarget": "lumpsum-target-calculator", "goal": "goal-planner", "education": "children-education-planner",
              "retire": "retirement-calculator", "swp": "swp-calculator",
-             "emi": "emi-calculator", "fd": "fd-calculator", "rd": "rd-calculator"}
+             "emi": "emi-calculator", "fd": "fd-calculator", "rd": "rd-calculator", "term": "term-insurance-calculator"}
 
 
 def esc(t):
@@ -58,6 +59,8 @@ def header():
         <div class="topbar-contact">
           <a href="tel:+918618302179">📞 {PHONE}</a>
           <a href="mailto:{EMAIL}">✉ {EMAIL}</a>
+          <a href="/expert-call/">📅 Book Expert Call</a>
+          <a href="/service-requests/">🛠 Service &amp; Claims</a>
         </div>
         <p class="topbar-reg">{REG}</p>
       </div>
@@ -117,6 +120,10 @@ def footer():
           <a href="/portfolio-planning/">Portfolio &amp; Financial Planning</a>
           <a href="/investments/">Investments</a>
           <a href="/credit-score/">Credit Score</a>
+          <a href="/learn/">Learn: All Guides</a>
+          <a href="/expert-call/">Book An Expert Call</a>
+          <a href="/service-requests/">Service Requests &amp; Claims</a>
+          <a href="/partner/">Partner With Us</a>
           <a href="/about/">About</a>
           <a href="/investment-process/">Our Investment Process</a>
           <a href="/about/#philosophy">Intellect &amp; Integrity</a>
@@ -533,6 +540,7 @@ CALC_INFO = {
     "emi": "Work out the monthly EMI, total interest and total amount payable on a home, car, personal or business loan.",
     "fd": "Calculate the maturity value and interest earned on a fixed deposit with quarterly compounding.",
     "rd": "See what a fixed monthly recurring deposit grows to at maturity, with quarterly compounding.",
+    "term": "Estimate how much life cover your family needs, using your income, years to retirement, loans and existing cover (human life value method).",
 }
 
 
@@ -643,16 +651,27 @@ TILES = [("Mutual Funds", "/services/mutual-funds/", "SIP from ₹100", "M4 26 L
          ("Credit Score", "/credit-score/", "Check &amp; improve", "M6 28 A13 13 0 0 1 32 28 M19 28 L26 17"),
          ("Calculators", "/calculators/sip-calculator/", "SIP, EMI, FD, goals", "M8 5 H30 V33 H8 Z M12 9 H26 V15 H12 Z M12 20 H15 M18 20 H21 M24 20 H26 M12 26 H15 M18 26 H21 M24 26 H26"),
          ("Portfolio Planning", "/portfolio-planning/", "Goal-based plans", "M19 5 A14 14 0 1 0 33 19 H19 Z M23 3 A14 14 0 0 1 35 15 H23 Z")]
-MARKET_HERO = """      <section class="hero market-hero">
-        <div class="wrap">
-          <p class="eyebrow eyebrow-light">AMFI-Registered MFD · ARN-373766 · APMI-Registered PMS Distributor · APRN10835</p>
-          <h1>Kakani <span>Wealth</span></h1>
-          <p class="hero-sub">Your Complete Financial Marketplace</p>
-          <p class="market-tagline">Compare. Choose. Grow.</p>
-          <div class="tiles">""" + "".join(f'<a href="{u}"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="{d}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>{n}</b><span>{t}</span></a>' for n, u, t, d in TILES) + """</div>
+def market_hero():
+    import features as F
+    return f"""      <section class="hero market-hero">
+        <div class="wrap market-grid">
+          <div>
+            <p class="eyebrow eyebrow-light">AMFI-Registered MFD · ARN-373766 · APMI-Registered PMS Distributor · APRN10835</p>
+            <h1>Kakani <span>Wealth</span></h1>
+            <p class="hero-sub">Your Complete Financial Marketplace</p>
+            <p class="market-tagline">Compare. Choose. Grow.</p>
+            <ul class="hero-badges">
+              <li><b>✓</b> Mutual funds, FDs, bonds, PMS, AIF, SIF</li>
+              <li><b>✓</b> Loans, cards &amp; insurance guides</li>
+              <li><b>✓</b> Free expert call</li>
+              <li><b>✓</b> Service &amp; claims help</li>
+            </ul>
+            <div class="hero-actions" style="margin-top:1.6rem"><a class="btn btn-ghost" href="/expert-call/">Book A Free Expert Call</a></div>
+          </div>
+          {F.quote_box()}
         </div>
       </section>
-"""
+{F.TRUST}{F.how_it_works()}{F.explore_section()}"""
 
 
 def home():
@@ -674,12 +693,14 @@ def home():
     main = main.replace('<p class="disclaimer">Calculators are for illustration only.',
                         '<div class="calc-links">' + "".join(f'<a href="/calculators/{CALC_SLUG[c]}/">{n}</a>' for c, n in CALCS) +
                         '</div>\n          <p class="disclaimer">Calculators are for illustration only.', 1)
-    main = main.replace("<main>", "<main>\n" + MARKET_HERO, 1)
     main = main.replace('<section class="hero">', '<section class="hero hero-plan" id="portfolio-planning">', 1)
     main = main.replace('<p class="eyebrow eyebrow-light">AMFI-Registered MFD · ARN-373766 · APMI-Registered PMS Distributor · APRN10835</p>\n            <h1>Kakani <span>Wealth</span></h1>',
                         '<p class="eyebrow eyebrow-light">Portfolio &amp; Financial Planning</p>\n            <h2 class="hero-h2">Goal-based portfolios, <span>monitored for you</span></h2>', 1)
     main = main.replace('<a class="btn btn-ghost" href="#contact" data-interest="Portfolio consultation">Speak With Us</a>',
                         '<a class="btn btn-ghost" href="/portfolio-planning/">Explore Planning Services</a>', 1)
+    import features as F
+    main = main.replace("<main>", "<main>\n" + market_hero(), 1)
+    main = main.replace('<section class="section faq" id="faq">', F.home_extras() + '\n      <section class="section faq" id="faq">', 1)
     write("index.html", page(f"{SITE} | Your Complete Financial Marketplace · AMFI-Registered MFD (ARN-373766)",
                              "Kakani Wealth, your complete financial marketplace: compare investments, loans, credit cards and insurance, plus goal-based portfolio planning. Pritesh Kakani (Kakani Financial Services), AMFI-Registered Mutual Fund Distributor (ARN-373766, EUIN E717134), PMS Distributor (APRN10835), Ahilyanagar. Mutual funds, SIF, PMS, AIF, bonds and FDs for resident and NRI families.",
                              main))
@@ -792,4 +813,6 @@ if __name__ == "__main__":
     market.build_all()
     import auth_pages
     auth_pages.build_all()
+    import features
+    features.build_all()
     sitemap()

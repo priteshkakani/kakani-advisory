@@ -21,11 +21,24 @@ service cloud.firestore {
         && (!('city' in request.resource.data) || str(request.resource.data.city, 60));
     }
 
+    // Renewal and maturity reminders (My Account vault)
+    match /users/{uid}/reminders/{rid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['kind', 'title', 'provider', 'amount', 'due', 'note', 'createdAt'])
+        && str(request.resource.data.kind, 40) && str(request.resource.data.title, 100) && request.resource.data.title.size() > 0
+        && str(request.resource.data.due, 10)
+        && (!('provider' in request.resource.data) || str(request.resource.data.provider, 80))
+        && (!('amount' in request.resource.data) || str(request.resource.data.amount, 30))
+        && (!('note' in request.resource.data) || str(request.resource.data.note, 300));
+    }
+
     // Enquiries from website forms (signed in or not)
     match /leads/{id} {
       allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'city', 'country', 'product', 'interest', 'amount', 'mode',
-            'loan_amount', 'tenure', 'employment', 'income', 'offer', 'existing_card', 'age', 'cover', 'purpose', 'time', 'note', 'form', 'page', 'uid', 'createdAt'])
-        && request.resource.data.size() <= 24
+            'loan_amount', 'tenure', 'employment', 'income', 'offer', 'existing_card', 'age', 'cover', 'purpose', 'time', 'note', 'form', 'page', 'uid', 'createdAt',
+            'members', 'reg_no', 'topic', 'date', 'slot', 'language', 'request', 'folio', 'profession', 'arn'])
+        && request.resource.data.size() <= 30
         && str(request.resource.data.name, 100) && request.resource.data.name.size() > 0
         && str(request.resource.data.phone, 20) && request.resource.data.phone.size() >= 10
         && (!('note' in request.resource.data) || str(request.resource.data.note, 500))

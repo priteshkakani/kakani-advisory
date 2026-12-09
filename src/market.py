@@ -93,10 +93,12 @@ def section_nav(sec):
     return [(f"/{sec}/", f"All {s['label']}")] + [(URL[p["slug"]], E(p["name"])) for p in s["items"] + s["guides"]]
 
 
-PLAN_NAV = [("/portfolio-planning/", "Portfolio &amp; Financial Planning"), ("/investment-process/", "Our Investment Process"),
+PLAN_NAV = [("/portfolio-planning/", "Portfolio &amp; Financial Planning"), ("/expert-call/", "Book A Free Expert Call"),
+            ("/service-requests/", "Service Requests &amp; Claims"), ("/learn/", "Learn: All Guides"), ("/investment-process/", "Our Investment Process"),
             ("/#risk-profiler", "Risk Profiler"), ("/calculators/goal-planner/", "Goal Planner"),
             ("/calculators/retirement-calculator/", "Retirement Planning"), ("/calculators/children-education-planner/", "Children's Education"),
-            ("/#nri", "NRI Desk"), ("/about/", "About Pritesh Kakani"), ("/#contact", "Contact Us")]
+            ("/calculators/term-insurance-calculator/", "Term Cover Calculator"), ("/#nri", "NRI Desk"),
+            ("/partner/", "Partner With Us"), ("/about/", "About Pritesh Kakani"), ("/#contact", "Contact Us")]
 
 
 # ---------------------------------------------------------------- forms

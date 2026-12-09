@@ -109,6 +109,20 @@ def account_page():
               <div>
                 <h3>My enquiries</h3>
                 <div class="table-wrap" style="margin-top:1rem"><table class="mk-table"><thead><tr><th>Date</th><th>Product</th><th>Details</th><th>Page</th></tr></thead><tbody id="acct-enq"></tbody></table></div>
+                <div class="vault">
+                  <h3>My reminders</h3>
+                  <p class="small-note">Track insurance renewals, FD and bond maturities, loan EMIs and SIP reviews in one place. Items due within 30 days are highlighted.</p>
+                  <form id="rem-form" class="rem-form" novalidate>
+                    <select name="kind" aria-label="Type"><option>Insurance renewal</option><option>FD / bond maturity</option><option>Loan EMI / closure</option><option>SIP / portfolio review</option><option>Tax / KYC deadline</option><option>Other</option></select>
+                    <input name="rtitle" placeholder="e.g. Family health policy" maxlength="100" aria-label="Title" required />
+                    <input name="provider" placeholder="Insurer / bank / fund (optional)" maxlength="80" aria-label="Provider" />
+                    <input name="amount" placeholder="Amount (optional)" maxlength="30" aria-label="Amount" />
+                    <input name="due" type="date" aria-label="Due date" required />
+                    <button class="btn btn-accent" type="submit">Add Reminder</button>
+                  </form>
+                  <p class="small-note" id="rem-msg" aria-live="polite"></p>
+                  <ul class="rem-list" id="rem-list"></ul>
+                </div>
                 <div class="danger-zone">
                   <h3>Delete account</h3>
                   <p class="small-note">Removes your profile and sign-in. Enquiries already sent are kept for our records as required, and you can ask us to erase them.</p>

@@ -7,7 +7,8 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const PAGE = document.body.dataset.authPage || "";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const LEAD_KEYS = ["name", "phone", "email", "city", "country", "product", "interest", "amount", "mode", "loan_amount", "tenure", "employment",
-  "income", "offer", "existing_card", "age", "cover", "purpose", "time", "note", "form", "page"];
+  "income", "offer", "existing_card", "age", "cover", "purpose", "time", "note", "form", "page", "members", "reg_no", "topic", "date", "slot", "language",
+  "request", "folio", "profession", "arn"];
 
 window.kwSaveLead = async () => {};
 
@@ -178,6 +179,24 @@ async function start() {
         ? rows.map((r) => `<tr><td>${fmtDate(r.createdAt)}</td><td>${esc(r.product || r.interest || r.purpose || r.form || "Enquiry")}</td><td>${esc(r.offer || r.amount || r.loan_amount || r.cover || "")}</td><td>${esc(r.page || "")}</td></tr>`).join("")
         : '<tr><td colspan="4">No enquiries yet. Explore <a href="/investments/">investments</a>, <a href="/loans/">loans</a> or <a href="/insurance/">insurance</a> and send one.</td></tr>';
     } catch (e) { $("#acct-enq").innerHTML = '<tr><td colspan="4">Could not load enquiries.</td></tr>'; }
+    loadReminders();
+  }
+
+  const remCol = () => FS.collection(db, "users", user.uid, "reminders");
+  async function loadReminders() {
+    const list = $("#rem-list");
+    try {
+      const rows = (await FS.getDocs(remCol())).docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => a.due.localeCompare(b.due));
+      const now = new Date(); now.setHours(0, 0, 0, 0);
+      list.innerHTML = rows.length ? rows.map((r) => {
+        const days = Math.round((new Date(r.due + "T00:00:00") - now) / 86400000);
+        const cls = days < 0 ? "is-over" : days <= 30 ? "is-soon" : "";
+        const when = days < 0 ? `${-days} days overdue` : days === 0 ? "Due today" : `In ${days} days`;
+        const d = new Date(r.due + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+        return `<li class="rem ${cls}"><div><span class="rem-kind">${esc(r.kind)}</span><b>${esc(r.title)}</b><span class="small-note">${esc([r.provider, r.amount].filter(Boolean).join(" · "))}</span></div>
+          <div class="rem-when"><b>${d}</b><span>${when}</span></div><button type="button" class="link-btn rem-del" data-id="${esc(r.id)}" aria-label="Delete reminder">Remove</button></li>`;
+      }).join("") : '<li class="rem-empty">No reminders yet. Add your first renewal or maturity date above.</li>';
+    } catch (e) { list.innerHTML = '<li class="rem-empty">Could not load reminders.</li>'; }
   }
 
   if (PAGE === "account") {
@@ -192,12 +211,27 @@ async function start() {
         out.textContent = "Saved.";
       } catch (err) { out.textContent = niceError(err); }
     });
+    $("#rem-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = e.target, m = $("#rem-msg");
+      if (!f.rtitle.value.trim() || !f.due.value) { m.textContent = "Add a title and due date."; return; }
+      const rec = { kind: f.kind.value, title: f.rtitle.value.trim().slice(0, 100), due: f.due.value, createdAt: FS.serverTimestamp() };
+      if (f.provider.value.trim()) rec.provider = f.provider.value.trim().slice(0, 80);
+      if (f.amount.value.trim()) rec.amount = f.amount.value.trim().slice(0, 30);
+      try { await FS.addDoc(remCol(), rec); f.reset(); m.textContent = "Reminder added."; loadReminders(); } catch (err) { m.textContent = niceError(err); }
+    });
+    $("#rem-list").addEventListener("click", async (e) => {
+      const b = e.target.closest(".rem-del"); if (!b) return;
+      try { await FS.deleteDoc(FS.doc(db, "users", user.uid, "reminders", b.dataset.id)); loadReminders(); } catch (err) { $("#rem-msg").textContent = niceError(err); }
+    });
     $("#signout").addEventListener("click", async () => { await AU.signOut(auth); location.href = "/"; });
     $("#delete-ask").addEventListener("click", () => ($("#delete-confirm").hidden = false));
     $("#delete-cancel").addEventListener("click", () => ($("#delete-confirm").hidden = true));
     $("#delete-yes").addEventListener("click", async () => {
       const out = $("#delete-msg");
       try {
+        const rs = await FS.getDocs(remCol());
+        await Promise.all(rs.docs.map((d) => FS.deleteDoc(d.ref)));
         await FS.deleteDoc(FS.doc(db, "users", user.uid));
         await AU.deleteUser(user);
         location.href = "/?account=deleted";

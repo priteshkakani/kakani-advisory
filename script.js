@@ -217,6 +217,25 @@
         return { main: ["Maturity value", m], rows: [["Total deposited", dep], ["Interest earned", m - dep]], bar: [dep, m - dep], legend: ["Deposits", "Interest"] };
       },
     },
+    term: {
+      fields: [
+        { id: "age", label: "Your age", min: 18, max: 60, step: 1, value: 32, fmt: (v) => v + " yrs" },
+        { id: "rage", label: "Retirement age", min: 45, max: 70, step: 1, value: 60, fmt: (v) => v + " yrs" },
+        { id: "inc", label: "Annual income", min: 200000, max: 20000000, step: 100000, value: 1500000, fmt: inr },
+        { id: "own", label: "Your own expenses (% of income)", min: 10, max: 50, step: 5, value: 30, fmt: (v) => v + "%" },
+        { id: "loans", label: "Outstanding loans", min: 0, max: 50000000, step: 100000, value: 3000000, fmt: inr },
+        { id: "have", label: "Existing cover + savings", min: 0, max: 50000000, step: 100000, value: 1000000, fmt: inr },
+      ],
+      run: ({ age, rage, inc, own, loans, have }) => {
+        const yrs = Math.max(rage - age, 1), g = 0.06, d = 0.08, r = (1 + d) / (1 + g) - 1;
+        const net = inc * (1 - own / 100);
+        const pv = net * ((1 - Math.pow(1 + r, -yrs)) / r);
+        const need = Math.max(pv + loans - have, 0);
+        const round = Math.ceil(need / 2500000) * 2500000;
+        return { main: ["Suggested life cover", round], rows: [["Income replacement (present value)", pv], ["Add: outstanding loans", loans], ["Less: existing cover + savings", have],
+          ["Rule of thumb (10–15× income)", null, short(inc * 10) + " – " + short(inc * 15)], ["Years of income protected", null, yrs + " yrs"]] };
+      },
+    },
     fd: {
       fields: [
         { id: "amt", label: "Deposit amount", min: 5000, max: 50000000, step: 5000, value: 500000, fmt: inr },
@@ -265,7 +284,7 @@
     r.rows.forEach(([k, v, txt]) => {
       html += `<div class="res-row"><span>${k}</span><b>${txt || inr(v)}</b></div>`;
     });
-    html += active === "emi" ? `<a class="btn btn-accent" href="/loans/">Compare Loans</a>` : `<a class="btn btn-accent" href="/portfolio-planning/#apply">Plan This With Us</a>`;
+    html += active === "term" ? `<a class="btn btn-accent" href="/insurance/term-insurance/">Understand Term Insurance</a>` : active === "emi" ? `<a class="btn btn-accent" href="/loans/">Compare Loans</a>` : `<a class="btn btn-accent" href="/portfolio-planning/#apply">Plan This With Us</a>`;
     result.innerHTML = html;
   };
 
@@ -375,10 +394,12 @@
       if (!out) { out = document.createElement("p"); out.className = "cf-out"; lf.appendChild(out); }
       if (digits.length < 10) { out.textContent = "Please enter a valid mobile number."; return; }
       const label = { product: "Interested in", amount: "Amount", mode: "Mode", loan_amount: "Loan amount (₹)", tenure: "Tenure",
-        employment: "Employment", income: "Monthly income", offer: "Selected option", existing_card: "Existing credit card", age: "Age", cover: "Cover wanted", purpose: "Need" };
+        employment: "Employment", income: "Monthly income", offer: "Selected option", existing_card: "Existing credit card", age: "Age", cover: "Cover wanted", purpose: "Need",
+        members: "Cover for", reg_no: "Registration no.", topic: "Topic", date: "Preferred date", slot: "Time slot", language: "Language", request: "Request",
+        folio: "Folio / PAN (last 4)", profession: "Profession", arn: "ARN / registration", note: "Message" };
       const lines = ["Hi Pritesh, I have an enquiry from kakaniwealth.com.", "", `*Name:* ${v("name")}`, `*Mobile:* ${v("phone")}`];
       if (v("email")) lines.push(`*Email:* ${v("email")}`);
-      lines.push(`*City:* ${v("city")}`);
+      if (v("city")) lines.push(`*City:* ${v("city")}`);
       Object.keys(label).forEach((k) => { if (v(k)) lines.push(`*${label[k]}:* ${v(k)}`); });
       lines.push(`*Page:* ${document.title.split(" | ")[0]}`, "", "_Sent via kakaniwealth.com_");
       const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
@@ -440,6 +461,42 @@
     });
     if (window.innerWidth < 900) document.querySelectorAll(".flt-group").forEach((g) => g.removeAttribute("open"));
     render();
+  }
+
+  /* ---------- Home quote box tabs ---------- */
+  document.querySelectorAll(".quote-box").forEach((box) => {
+    box.querySelectorAll(".qtab").forEach((t) => t.addEventListener("click", () => {
+      box.querySelectorAll(".qtab").forEach((x) => { x.classList.toggle("is-on", x === t); x.setAttribute("aria-selected", String(x === t)); });
+      box.querySelectorAll(".quote-form").forEach((f) => (f.hidden = f.dataset.panel !== t.dataset.tab));
+    }));
+  });
+
+  /* ---------- Date fields: no past dates ---------- */
+  const today = new Date(); const iso = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  document.querySelectorAll(".date-min-today").forEach((d) => (d.min = iso));
+
+  /* ---------- Service request cards ---------- */
+  document.querySelectorAll(".req-card").forEach((c) => c.addEventListener("click", () => {
+    const sel = document.querySelector('#apply select[name="request"]');
+    if (sel) sel.value = c.dataset.req;
+    document.getElementById("apply").scrollIntoView({ behavior: "smooth" });
+  }));
+
+  /* ---------- Learn hub filter ---------- */
+  const lg = document.getElementById("learn-grid");
+  if (lg) {
+    const q = document.getElementById("learn-q"), cnt = document.getElementById("learn-count");
+    let cat = "All";
+    const run = () => {
+      const t = q.value.trim().toLowerCase(); let n = 0;
+      lg.querySelectorAll(".learn-card").forEach((c) => { const ok = (cat === "All" || c.dataset.cat === cat) && (!t || c.textContent.toLowerCase().includes(t)); c.hidden = !ok; if (ok) n++; });
+      cnt.textContent = n + (n === 1 ? " guide" : " guides");
+    };
+    document.querySelectorAll(".chip").forEach((ch) => ch.addEventListener("click", () => {
+      cat = ch.dataset.cat; document.querySelectorAll(".chip").forEach((x) => x.classList.toggle("is-on", x === ch)); run();
+    }));
+    q.addEventListener("input", run);
+    run();
   }
 
   /* ---------- Open policy panels from footer links ---------- */
