@@ -341,7 +341,7 @@ def fd_compare_page():
           <p class="info-note">Highest published card rates for deposits below ₹3 crore, compiled from public sources in {AS_OF}. Rates apply to specific tenures and change frequently; confirm on the bank's website before investing. Kakani Financial Services does not distribute bank FDs. This table is for comparison only.</p>
           <div class="fd-bar">
             <div class="chips" id="fd-type"><button type="button" class="chip is-on" data-type="">All banks</button><button type="button" class="chip" data-type="Small finance bank">Small finance banks</button><button type="button" class="chip" data-type="Private">Private banks</button><button type="button" class="chip" data-type="Public sector">Public sector</button></div>
-            <div class="seg" role="radiogroup" aria-label="Depositor type"><button type="button" class="seg-btn is-on" data-cit="general" role="radio" aria-checked="true">Regular</button><button type="button" class="seg-btn" data-cit="senior" role="radio" aria-checked="false">Senior citizen (60+)</button></div>
+            <div class="seg-toggle" role="radiogroup" aria-label="Depositor type"><button type="button" class="seg-btn is-on" data-cit="general" role="radio" aria-checked="true">Regular</button><button type="button" class="seg-btn" data-cit="senior" role="radio" aria-checked="false">Senior citizen (60+)</button></div>
           </div>
           <div class="fd-grid">
             <div class="fd-list" id="fd-list"></div>
@@ -452,3 +452,62 @@ def app_pages():
     </main>'''
     html = B.page(f"Offline | {B.SITE}", "You are offline.", off).replace("<title>", '<meta name="robots" content="noindex" />\n    <title>', 1)
     B.write("offline/index.html", html)
+
+
+# ---------------------------------------------------------------- Kakani Bot (FundzBot-style chat & transact)
+def bot_page():
+    acts = [("Start a SIP", "Pick a goal, horizon and amount. Get a suitable fund category and a growth illustration, then we set it up."),
+            ("Lump sum", "Invest a one-time amount, with an STP option to spread large equity investments over 6–12 months."),
+            ("Additional purchase", "Top up an existing folio in a few taps."),
+            ("Switch & STP", "Move money between schemes, at once or in instalments."),
+            ("Redemption & SWP", "Withdraw, or set up a regular payout. Money goes only to your registered bank account."),
+            ("FDs & bonds", "See the highest bank FD rates, then get help booking an FD or choosing bonds."),
+            ("SIP calculator", "Quick projections right inside the chat."),
+            ("Answers 24×7", "KYC, taxation, ELSS, exit loads, direct vs regular, NRI investing and more.")]
+    cards = "".join(f'<article class="mini-card"><h3>{t}</h3><p>{d}</p></article>' for t, d in acts)
+    safe = [("No login needed", "Start chatting straight away. Sign in only if you want your enquiries saved to My Account."),
+            ("No sensitive data in chat", "We never ask for PAN, Aadhaar, bank account numbers, OTPs or passwords in the chat."),
+            ("OTP-approved transactions", "Every transaction is sent to you as a secure link from the exchange platform. Nothing happens until you approve it with an OTP."),
+            ("Your money moves directly", "Payments go from your own bank account (UPI, net banking or mandate) to the fund house, bank or issuer. We never hold client money."),
+            ("A person checks every request", "A real person at Kakani Wealth reviews each request before anything is processed.")]
+    scards = "".join(f'<article class="mini-card"><h3>{t}</h3><p>{d}</p></article>' for t, d in safe)
+    faqs = [("Is Kakani Bot free?", "Yes. There is no charge for using the bot or for mutual fund services. As a mutual fund distributor we earn a trail commission from fund houses on regular plans, which we disclose on request."),
+            ("Does the bot give investment advice?", "No. It shares general information on fund categories based on your goal, horizon and comfort with risk. Kakani Wealth is an AMFI-registered mutual fund distributor, not a SEBI-registered investment adviser. Read the scheme documents before investing."),
+            ("How do I complete a transaction?", "Finish the chat and send your request to us on WhatsApp. We check your KYC, confirm the scheme with you and send a secure exchange transaction link. You approve it with an OTP and pay from your own bank account."),
+            ("I don't have KYC yet. Can I still start?", "Yes. Tell the bot what you'd like to do and we'll help you complete e-KYC online first, usually in a few minutes with your PAN and Aadhaar."),
+            ("Can I use it on my phone?", "Yes. The bot works on any phone or computer, and inside the Kakani Wealth app. Tap the chat button at the bottom right of any page."),
+            ("Who replies on WhatsApp?", "Pritesh Kakani and the Kakani Wealth team, usually within a few working hours, in English, Hindi or Marathi.")]
+    steps = [("Say hello", "Open the chat here or tap the chat button on any page."),
+             ("Tell us what you need", "Answer a few quick questions. The bot fills in the details for you."),
+             ("Approve and invest", "Send it to us on WhatsApp. We send a secure link, and you approve it with an OTP.")]
+    st = "".join(f'<li><span class="step-n">{i}</span><div><h3>{t}</h3><p>{d}</p></div></li>' for i, (t, d) in enumerate(steps, 1))
+    main = f'''    <main>
+{M.hero("Kakani Bot", "Invest, transact and get answers by chat", "Start a SIP, invest a lump sum, top up, switch, redeem or set up an STP or SWP in a simple guided chat, with a real person behind every request. No login needed.", [("Investments", "/investments/"), ("Kakani Bot", None)], "#chat", "Say Hello To Kakani Bot")}
+      <section class="section" id="chat">
+        <div class="wrap bot-layout">
+          <div class="bot-intro">
+            <p class="eyebrow">Chat &amp; transact</p>
+            <h2>Your mutual fund desk, in a chat</h2>
+            <p class="lede">Ask questions anytime, get a fund category that suits your goal, and send requests straight to our team on WhatsApp.</p>
+            <ol class="bot-steps">{st}</ol>
+            <p class="bot-note">{B.REG}. Mutual fund investments are subject to market risks, read all scheme related documents carefully.</p>
+          </div>
+          <div id="kwbot-inline" class="kwbot-inline" aria-label="Kakani Bot chat"></div>
+        </div>
+      </section>
+      <section class="section alt">
+        <div class="wrap">
+          <div class="section-head center"><p class="eyebrow">What you can do</p><h2>Everything you need, in one chat</h2></div>
+          <div class="mini-grid">{cards}</div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head center"><p class="eyebrow">Safe by design</p><h2>Convenient, without cutting corners</h2></div>
+          <div class="mini-grid">{scards}</div>
+        </div>
+      </section>
+{M.faq_block(faqs, "Kakani Bot: common questions")}
+    </main>'''
+    B.write("kakani-bot/index.html", B.page("Kakani Bot: Invest In Mutual Funds By Chat | Kakani Wealth",
+                                             "Chat with Kakani Bot to start a SIP, invest a lump sum, top up, switch, redeem, set up STP/SWP, compare FD rates and get mutual fund answers. No login needed.", main))

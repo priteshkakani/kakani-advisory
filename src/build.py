@@ -64,6 +64,7 @@ def header():
           <a href="mailto:{EMAIL}">✉ {EMAIL}</a>
           <a href="/expert-call/">📅 Book Expert Call</a>
           <a href="/service-requests/">🛠 Service &amp; Claims</a>
+          <a href="/kakani-bot/">💬 Kakani Bot</a>
           <a href="/app/">📱 Get The App</a>
         </div>
         <p class="topbar-reg">{REG}</p>
@@ -238,6 +239,7 @@ def page(title, desc, main, body_attr=""):
     <script src="/script.js"></script>
     <script src="/assets/firebase-config.js"></script>
     <script type="module" src="/assets/auth.js"></script>
+    <script src="/assets/bot.js" defer></script>
     <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {{}}));</script>
   </body>
 </html>
@@ -855,4 +857,5 @@ if __name__ == "__main__":
     import features
     features.build_all()
     features.app_pages()
+    features.bot_page()
     sitemap()

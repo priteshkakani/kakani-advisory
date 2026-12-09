@@ -52,7 +52,7 @@ def _l(*slugs):
 
 MEGA = {
     "Investments": [
-        ("Mutual Funds", [("/mutual-funds/", "All Mutual Funds"), ("/services/mutual-funds/", "Invest in Mutual Funds")] +
+        ("Mutual Funds", [("/mutual-funds/", "All Mutual Funds"), ("/services/mutual-funds/", "Invest in Mutual Funds"), ("/kakani-bot/", "Invest By Chat: Kakani Bot")] +
          _l("sip-investment", "daily-sip", "equity-mutual-funds", "debt-mutual-funds", "hybrid-mutual-funds", "large-cap-funds", "mid-cap-funds",
             "small-cap-funds", "index-funds-etfs", "elss-tax-saving", "how-to-choose-sip-funds")),
         ("Fixed Deposits", [("/fixed-deposits/", "All Fixed Deposits")] +
@@ -94,7 +94,7 @@ def section_nav(sec):
     return [(f"/{sec}/", f"All {s['label']}")] + [(URL[p["slug"]], E(p["name"])) for p in s["items"] + s["guides"]]
 
 
-PLAN_NAV = [("/portfolio-planning/", "Portfolio &amp; Financial Planning"), ("/expert-call/", "Book A Free Expert Call"),
+PLAN_NAV = [("/portfolio-planning/", "Portfolio &amp; Financial Planning"), ("/kakani-bot/", "Kakani Bot: Invest By Chat"), ("/expert-call/", "Book A Free Expert Call"),
             ("/service-requests/", "Service Requests &amp; Claims"), ("/learn/", "Learn: All Guides"), ("/investment-process/", "Our Investment Process"),
             ("/#risk-profiler", "Risk Profiler"), ("/calculators/goal-planner/", "Goal Planner"),
             ("/calculators/retirement-calculator/", "Retirement Planning"), ("/calculators/children-education-planner/", "Children's Education"),
