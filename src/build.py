@@ -275,6 +275,8 @@ def write(rel, html):
     html = html.replace("__PAGEURL__", url)
     import compliance
     import seo
+    import cards
+    html = cards.enhance(rel, html)
     html = compliance.apply(rel, html)
     html = seo.enhance(rel, html)
     path = os.path.join(ROOT, rel)
@@ -912,4 +914,6 @@ if __name__ == "__main__":
     nps.build_all()
     import local
     local.build_all()
+    import cards
+    cards.build_all()
     sitemap()

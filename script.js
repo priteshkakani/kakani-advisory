@@ -837,3 +837,64 @@ window.addEventListener("load", () => {
   const alt = document.getElementById("booking-alt");
   if (alt) alt.classList.add("booking-alt-secondary");
 });
+
+/* ---- Credit card explorer: filters, compare selection, compare table (information only) ---- */
+(function () {
+  var grid = document.getElementById("cc-grid");
+  var fCat = document.getElementById("cc-f-cat"), fIss = document.getElementById("cc-f-issuer"), fFee = document.getElementById("cc-f-fee");
+  var count = document.getElementById("cc-count");
+  var STALE = 60 * 864e5;
+  document.querySelectorAll("[data-checked]").forEach(function (el) {
+    var d = Date.parse(el.getAttribute("data-checked"));
+    if (d && Date.now() - d > STALE && !el.querySelector(".cc-stale")) {
+      var s = document.createElement("p"); s.className = "cc-stale"; s.textContent = "These details were checked more than 60 days ago. Please verify with the issuer.";
+      (el.querySelector(".cc-body") || el).appendChild(s);
+    }
+  });
+  function apply() {
+    if (!grid || !fCat) return;
+    var c = fCat.value, i = fIss.value, f = fFee.value, n = 0;
+    grid.querySelectorAll(".cc-tile").forEach(function (t) {
+      var ok = (!c || (" " + t.dataset.cats + " ").indexOf(" " + c + " ") > -1) && (!i || t.dataset.issuer === i) && (f === "" || +t.dataset.annual <= +f);
+      t.hidden = !ok; if (ok) n++;
+    });
+    if (count) count.textContent = n + (n === 1 ? " card" : " cards");
+  }
+  [fCat, fIss, fFee].forEach(function (s) { if (s) s.addEventListener("change", apply); });
+  if (fCat) { var q = new URLSearchParams(location.search); if (q.get("cat")) fCat.value = q.get("cat"); if (q.get("issuer")) fIss.value = q.get("issuer"); apply(); }
+
+  var bar = document.getElementById("cc-cmpbar"), go = document.getElementById("cc-cmp-go"), nEl = document.getElementById("cc-cmp-n");
+  function sel() { return Array.prototype.slice.call(document.querySelectorAll(".cc-cmp-box:checked")).map(function (b) { return b.value; }); }
+  document.addEventListener("change", function (e) {
+    if (!e.target.classList || !e.target.classList.contains("cc-cmp-box")) return;
+    var s = sel();
+    if (s.length > 3) { e.target.checked = false; s = sel(); }
+    if (bar) { bar.hidden = s.length === 0; nEl.textContent = s.length + " of 3 selected"; go.href = "/credit-cards/compare/?cards=" + s.join(","); }
+  });
+
+  var dataEl = document.getElementById("cc-data"), table = document.getElementById("cmp-table");
+  if (!dataEl || !table) return;
+  var cards = JSON.parse(dataEl.textContent), by = {};
+  cards.forEach(function (c) { by[c.slug] = c; });
+  var sels = document.querySelectorAll(".cmp-sel");
+  var pre = (new URLSearchParams(location.search).get("cards") || "").split(",").filter(function (s) { return by[s]; }).slice(0, 3);
+  pre.forEach(function (s, k) { sels[k].value = s; });
+  var inr = function (n) { return n === 0 ? "Free" : "₹" + n.toLocaleString("en-IN") + " + GST"; };
+  var rows = [["Issuer", "issuerName"], ["Network", "network"], ["Joining fee", function (c) { return inr(c.joining); }], ["Annual fee", function (c) { return inr(c.annual); }],
+    ["Fee waiver", "waiver"], ["Key benefit", "headline"], ["Lounge access", "lounge"], ["May suit", "best_for"],
+    ["Source", function (c) { return c.source + (c.verified ? "" : " (secondary)"); }], ["Checked", "checked"]];
+  function txt(v) { var d = document.createElement("div"); d.textContent = v; return d.innerHTML; }
+  function render() {
+    var chosen = Array.prototype.map.call(sels, function (s) { return by[s.value]; }).filter(Boolean);
+    var tb = table.tBodies[0];
+    if (!chosen.length) { tb.innerHTML = '<tr><td>Choose up to three cards above to compare them.</td></tr>'; return; }
+    var h = "<tr><th></th>" + chosen.map(function (c) { return '<th><a href="/credit-cards/cards/' + c.slug + '/">' + txt(c.name) + "</a></th>"; }).join("") + "</tr>";
+    rows.forEach(function (r) {
+      h += "<tr><th>" + r[0] + "</th>" + chosen.map(function (c) { return "<td>" + txt(typeof r[1] === "function" ? r[1](c) : c[r[1]]) + "</td>"; }).join("") + "</tr>";
+    });
+    tb.innerHTML = h;
+    history.replaceState(null, "", "?cards=" + chosen.map(function (c) { return c.slug; }).join(","));
+  }
+  sels.forEach(function (s) { s.addEventListener("change", render); });
+  render();
+})();

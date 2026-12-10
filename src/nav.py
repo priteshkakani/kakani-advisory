@@ -1,4 +1,4 @@
-"""Simplified primary navigation (7 items) and the calculators hub. Every other page stays reachable from
+"""Simplified primary navigation (8 items) and the calculators hub. Every other page stays reachable from
 its section hub's directory, so no URL is removed."""
 import build as B
 import market as M
@@ -28,11 +28,19 @@ NAV = [
         ("Motor, travel and more", [("/insurance/car-insurance/", "Car insurance"), ("/insurance/two-wheeler-insurance/", "Two-wheeler insurance"), ("/insurance/travel-insurance/", "Travel insurance"),
                                     ("/insurance/home-insurance/", "Home insurance"), ("/insurance/", "All insurance")]),
     ]),
-    ("Calculators &amp; Learning", [
+    ("Credit Cards", [
+        ("By category", [("/credit-cards/lifetime-free-credit-cards/", "Lifetime free"), ("/credit-cards/cashback-credit-cards/", "Cashback"), ("/credit-cards/rewards-credit-cards/", "Rewards"),
+                         ("/credit-cards/travel-credit-cards/", "Travel and lounge"), ("/credit-cards/fuel-credit-cards/", "Fuel"), ("/credit-cards/shopping-credit-cards/", "Shopping"),
+                         ("/credit-cards/rupay-upi-credit-cards/", "RuPay on UPI"), ("/credit-cards/premium-credit-cards/", "Premium")]),
+        ("By issuer", [("/credit-cards/issuer/hdfc-bank/", "HDFC Bank"), ("/credit-cards/issuer/sbi-card/", "SBI Card"), ("/credit-cards/issuer/axis-bank/", "Axis Bank"),
+                       ("/credit-cards/issuer/icici-bank/", "ICICI Bank"), ("/credit-cards/issuer/idfc-first-bank/", "IDFC FIRST Bank"), ("/credit-cards/issuer/american-express/", "American Express")]),
+        ("Tools", [("/credit-cards/#card-finder", "Card finder"), ("/credit-cards/compare/", "Compare cards"), ("/credit-cards/", "All credit cards"),
+                   ("/credit-cards/secured-credit-cards/", "Cards against an FD"), ("/credit-score/", "Credit score")]),
+    ]),
+    ("Learn", [
         ("Calculators", [("/calculators/sip-calculator/", "SIP calculator"), ("/calculators/lumpsum-calculator/", "Lump sum calculator"), ("/calculators/goal-planner/", "Goal planner"),
                          ("/calculators/emi-calculator/", "EMI calculator"), ("/calculators/income-tax-calculator/", "Income tax calculator"), ("/calculators/", "All calculators")]),
-        ("Learn", [("/learn/", "All guides"), ("/#risk-profiler", "Risk profiler"), ("/kakani-bot/", "Kakani Bot"), ("/credit-cards/", "Credit cards (information)"),
-                   ("/credit-score/", "Credit score (information)")]),
+        ("Learn", [("/learn/", "All guides"), ("/#risk-profiler", "Risk profiler"), ("/kakani-bot/", "Kakani Bot"), ("/credit-score/", "Credit score (information)")]),
     ]),
     ("About", [
         ("Kakani Wealth", [("/about/", "About Pritesh Kakani"), ("/investment-process/", "How we work"), ("/product-availability/", "What we offer"),
