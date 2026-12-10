@@ -1,0 +1,269 @@
+url,class,words,max_overlap,most_similar
+about/,High-quality informational content,586,0,
+account/,Private / utility (noindex),143,0,
+admin/,Private / utility (noindex),468,0,
+app/,High-quality informational content,308,0,
+bonds/bonds-in-india/,High-quality informational content,601,0.23,bonds/tax-free-bonds/
+bonds/capital-gain-bonds/,High-quality informational content,363,0.38,bonds/tax-free-bonds/
+bonds/corporate-bonds/,High-quality informational content,361,0.4,bonds/tax-free-bonds/
+bonds/floating-rate-bonds/,High-quality informational content,385,0.42,bonds/government-bonds/
+bonds/government-bonds/,High-quality informational content,375,0.43,bonds/sovereign-gold-bonds/
+bonds/how-to-invest-in-bonds/,High-quality informational content,369,0.26,bonds/
+bonds/,Product landing page,814,0.33,bonds/tax-free-bonds/
+bonds/sovereign-gold-bonds/,High-quality informational content,404,0.43,bonds/government-bonds/
+bonds/tax-free-bonds/,High-quality informational content,321,0.4,bonds/corporate-bonds/
+bonds/zero-coupon-bonds/,High-quality informational content,350,0.39,bonds/tax-free-bonds/
+calculators/bike-insurance-calculator/,High-quality informational content,128,0,
+calculators/car-insurance-calculator/,High-quality informational content,128,0,
+calculators/children-education-planner/,High-quality informational content,129,0,
+calculators/emi-calculator/,High-quality informational content,130,0,
+calculators/fd-calculator/,High-quality informational content,125,0,
+calculators/goal-planner/,High-quality informational content,133,0,
+calculators/health-insurance-calculator/,High-quality informational content,142,0,
+calculators/home-loan-insurance-calculator/,High-quality informational content,137,0,
+calculators/idv-calculator/,High-quality informational content,128,0,
+calculators/income-tax-calculator/,High-quality informational content,135,0,
+calculators/,High-quality informational content,464,0,
+calculators/loan-eligibility-calculator/,High-quality informational content,145,0,
+calculators/lumpsum-calculator/,High-quality informational content,126,0,
+calculators/lumpsum-target-calculator/,High-quality informational content,127,0,
+calculators/rd-calculator/,High-quality informational content,125,0,
+calculators/retirement-calculator/,High-quality informational content,125,0,
+calculators/sip-calculator/,High-quality informational content,128,0,
+calculators/step-up-sip-calculator/,High-quality informational content,128,0,
+calculators/swp-calculator/,High-quality informational content,126,0,
+calculators/term-insurance-calculator/,High-quality informational content,134,0,
+commission-disclosure/,Legal / disclosure,374,0,
+credit-cards/business-credit-cards/,Needs regulatory review (enquiry/information-only product),322,0.42,credit-cards/rupay-upi-credit-cards/
+credit-cards/cashback-credit-cards/,Needs regulatory review (enquiry/information-only product),469,0.3,credit-cards/travel-credit-cards/
+credit-cards/fuel-credit-cards/,Needs regulatory review (enquiry/information-only product),413,0.35,credit-cards/lifetime-free-credit-cards/
+credit-cards/,Needs regulatory review (enquiry/information-only product),682,0.33,credit-cards/business-credit-cards/
+credit-cards/lifetime-free-credit-cards/,Needs regulatory review (enquiry/information-only product),441,0.35,credit-cards/fuel-credit-cards/
+credit-cards/premium-credit-cards/,Needs regulatory review (enquiry/information-only product),340,0.41,credit-cards/business-credit-cards/
+credit-cards/rewards-credit-cards/,Needs regulatory review (enquiry/information-only product),446,0.32,credit-cards/fuel-credit-cards/
+credit-cards/rupay-upi-credit-cards/,Needs regulatory review (enquiry/information-only product),359,0.42,credit-cards/business-credit-cards/
+credit-cards/secured-credit-cards/,Needs regulatory review (enquiry/information-only product),449,0.3,credit-cards/fuel-credit-cards/
+credit-cards/shopping-credit-cards/,Needs regulatory review (enquiry/information-only product),333,0.41,credit-cards/business-credit-cards/
+credit-cards/travel-credit-cards/,Needs regulatory review (enquiry/information-only product),427,0.32,credit-cards/rewards-credit-cards/
+credit-score/cibil-score/,Needs regulatory review (enquiry/information-only product),307,0,
+credit-score/crif-high-mark-score/,Needs regulatory review (enquiry/information-only product),277,0,
+credit-score/equifax-credit-score/,Needs regulatory review (enquiry/information-only product),263,0,
+credit-score/experian-credit-score/,Needs regulatory review (enquiry/information-only product),265,0,
+credit-score/free-credit-report/,Needs regulatory review (enquiry/information-only product),314,0,
+credit-score/improve-credit-score/,Needs regulatory review (enquiry/information-only product),343,0,
+credit-score/,Needs regulatory review (enquiry/information-only product),525,0,
+dhamtari/,Location service page,320,0,
+expert-call/,Product landing page,165,0,
+fixed-deposits/compare-fd-rates/,High-quality informational content,674,0.19,fixed-deposits/small-finance-bank-fd/
+fixed-deposits/corporate-fd/,High-quality informational content,712,0.11,bonds/
+fixed-deposits/dicgc-fd-insurance/,High-quality informational content,489,0.4,fixed-deposits/post-office-fd/
+fixed-deposits/fd-interest-rates/,High-quality informational content,473,0.41,fixed-deposits/post-office-fd/
+fixed-deposits/fd-laddering/,High-quality informational content,354,0.4,fixed-deposits/post-office-fd/
+fixed-deposits/fd-vs-mutual-funds/,High-quality informational content,419,0.3,fixed-deposits/post-office-fd/
+fixed-deposits/fd-vs-rd/,High-quality informational content,409,0.4,fixed-deposits/post-office-fd/
+fixed-deposits/,Product landing page,896,0.15,fixed-deposits/small-finance-bank-fd/
+fixed-deposits/loan-against-fd/,High-quality informational content,371,0.4,fixed-deposits/post-office-fd/
+fixed-deposits/nri-fd/,High-quality informational content,373,0.4,fixed-deposits/post-office-fd/
+fixed-deposits/post-office-fd/,High-quality informational content,339,0.41,fixed-deposits/tax-saver-fd/
+fixed-deposits/recurring-deposit/,High-quality informational content,344,0.4,fixed-deposits/post-office-fd/
+fixed-deposits/senior-citizen-fd/,High-quality informational content,386,0.4,fixed-deposits/post-office-fd/
+fixed-deposits/small-finance-bank-fd/,High-quality informational content,379,0.4,fixed-deposits/post-office-fd/
+fixed-deposits/tax-saver-fd/,High-quality informational content,360,0.41,fixed-deposits/post-office-fd/
+,Product landing page,3731,0,
+insurance/1-crore-health-insurance/,Needs regulatory review (enquiry/information-only product),417,0.42,insurance/home-insurance/
+insurance/1-crore-term-insurance/,Needs regulatory review (enquiry/information-only product),455,0.41,insurance/home-insurance/
+insurance/annuity-plans/,Needs regulatory review (enquiry/information-only product),392,0.43,insurance/home-insurance/
+insurance/best-investment-plans/,Needs regulatory review (enquiry/information-only product),396,0.43,insurance/home-insurance/
+insurance/best-term-insurance-plan/,Needs regulatory review (enquiry/information-only product),409,0.41,insurance/home-insurance/
+insurance/cancer-insurance/,Needs regulatory review (enquiry/information-only product),389,0.42,insurance/home-insurance/
+insurance/capital-guarantee-plans/,Needs regulatory review (enquiry/information-only product),356,0.43,insurance/home-insurance/
+insurance/car-insurance-add-ons/,Needs regulatory review (enquiry/information-only product),460,0.41,insurance/car-insurance-companies/
+insurance/car-insurance-companies/,Needs regulatory review (enquiry/information-only product),357,0.41,insurance/third-party-car-insurance/
+insurance/car-insurance/,Needs regulatory review (enquiry/information-only product),467,0.41,insurance/two-wheeler-insurance/
+insurance/cashless-network-hospitals/,Needs regulatory review (enquiry/information-only product),418,0.42,insurance/travel-insurance/
+insurance/check-vehicle-insurance-status/,Needs regulatory review (enquiry/information-only product),385,0.41,insurance/motor-insurance/
+insurance/child-savings-plans/,Needs regulatory review (enquiry/information-only product),396,0.43,insurance/home-insurance/
+insurance/commercial-vehicle-insurance/,Needs regulatory review (enquiry/information-only product),345,0.41,insurance/electric-vehicle-insurance/
+insurance/comprehensive-car-insurance/,Needs regulatory review (enquiry/information-only product),360,0.42,insurance/motor-insurance/
+insurance/critical-illness-insurance/,Needs regulatory review (enquiry/information-only product),371,0.43,insurance/travel-insurance/
+insurance/cyber-insurance/,Needs regulatory review (enquiry/information-only product),371,0.43,insurance/travel-insurance/
+insurance/directors-officers-liability-insurance/,Needs regulatory review (enquiry/information-only product),353,0.43,insurance/home-insurance/
+insurance/electric-vehicle-insurance/,Needs regulatory review (enquiry/information-only product),366,0.41,insurance/motor-insurance/
+insurance/endowment-plans/,Needs regulatory review (enquiry/information-only product),378,0.43,insurance/home-insurance/
+insurance/family-floater-health-insurance/,Needs regulatory review (enquiry/information-only product),366,0.42,insurance/travel-insurance/
+insurance/fire-insurance/,Needs regulatory review (enquiry/information-only product),363,0.43,insurance/home-insurance/
+insurance/group-health-insurance/,Needs regulatory review (enquiry/information-only product),361,0.42,insurance/travel-insurance/
+insurance/guaranteed-return-plans/,Needs regulatory review (enquiry/information-only product),432,0.43,insurance/home-insurance/
+insurance/health-insurance-companies/,Needs regulatory review (enquiry/information-only product),426,0.42,insurance/travel-insurance/
+insurance/health-insurance-for-parents/,Needs regulatory review (enquiry/information-only product),406,0.43,insurance/senior-citizen-health-insurance/
+insurance/health-insurance-portability/,Needs regulatory review (enquiry/information-only product),426,0.42,insurance/travel-insurance/
+insurance/health-insurance/,Needs regulatory review (enquiry/information-only product),538,0.29,insurance/two-wheeler-insurance/
+insurance/home-insurance/,Needs regulatory review (enquiry/information-only product),325,0.44,insurance/home-loan-protection-insurance/
+insurance/home-loan-protection-insurance/,Needs regulatory review (enquiry/information-only product),406,0.44,insurance/home-insurance/
+insurance/,Product landing page,852,0.27,insurance/home-insurance/
+insurance/insurance-claim-guide/,Needs regulatory review (enquiry/information-only product),421,0.3,insurance/home-insurance/
+insurance/insurance-ombudsman-grievance/,Needs regulatory review (enquiry/information-only product),384,0.43,insurance/home-insurance/
+insurance/international-travel-insurance/,Needs regulatory review (enquiry/information-only product),360,0.46,insurance/travel-insurance/
+insurance/lic-policies/,Needs regulatory review (enquiry/information-only product),394,0.43,insurance/home-insurance/
+insurance/life-insurance/,Needs regulatory review (enquiry/information-only product),386,0.41,insurance/home-insurance/
+insurance/marine-insurance/,Needs regulatory review (enquiry/information-only product),369,0.43,insurance/home-insurance/
+insurance/maternity-health-insurance/,Needs regulatory review (enquiry/information-only product),393,0.42,insurance/home-insurance/
+insurance/mediclaim-policy/,Needs regulatory review (enquiry/information-only product),376,0.42,insurance/travel-insurance/
+insurance/money-back-plans/,Needs regulatory review (enquiry/information-only product),368,0.43,insurance/home-insurance/
+insurance/motor-insurance/,Needs regulatory review (enquiry/information-only product),350,0.42,insurance/comprehensive-car-insurance/
+insurance/no-claim-bonus/,Needs regulatory review (enquiry/information-only product),395,0.41,insurance/home-insurance/
+insurance/nri-health-insurance/,Needs regulatory review (enquiry/information-only product),401,0.42,insurance/travel-insurance/
+insurance/nri-investment-plans/,Needs regulatory review (enquiry/information-only product),414,0.43,insurance/home-insurance/
+insurance/nri-term-insurance/,Needs regulatory review (enquiry/information-only product),424,0.41,insurance/home-insurance/
+insurance/opd-health-insurance/,Needs regulatory review (enquiry/information-only product),365,0.42,insurance/travel-insurance/
+insurance/pay-as-you-drive-insurance/,Needs regulatory review (enquiry/information-only product),376,0.43,insurance/home-insurance/
+insurance/pension-plans/,Needs regulatory review (enquiry/information-only product),374,0.43,insurance/home-insurance/
+insurance/personal-accident-insurance/,Needs regulatory review (enquiry/information-only product),355,0.43,insurance/home-insurance/
+insurance/pet-insurance/,Needs regulatory review (enquiry/information-only product),348,0.43,insurance/travel-insurance/
+insurance/pre-existing-disease-health-insurance/,Needs regulatory review (enquiry/information-only product),423,0.42,insurance/travel-insurance/
+insurance/professional-indemnity-insurance/,Needs regulatory review (enquiry/information-only product),367,0.43,insurance/home-insurance/
+insurance/renew-insurance-policy/,Needs regulatory review (enquiry/information-only product),440,0.3,insurance/home-insurance/
+insurance/return-of-premium-term-insurance/,Needs regulatory review (enquiry/information-only product),374,0.41,insurance/zero-cost-term-insurance/
+insurance/schengen-travel-insurance/,Needs regulatory review (enquiry/information-only product),361,0.43,insurance/travel-insurance/
+insurance/senior-citizen-health-insurance/,Needs regulatory review (enquiry/information-only product),357,0.43,insurance/health-insurance-for-parents/
+insurance/shop-insurance/,Needs regulatory review (enquiry/information-only product),358,0.43,insurance/home-insurance/
+insurance/solar-panel-insurance/,Needs regulatory review (enquiry/information-only product),355,0.43,insurance/home-insurance/
+insurance/super-top-up-health-insurance/,Needs regulatory review (enquiry/information-only product),379,0.42,insurance/travel-insurance/
+insurance/surety-bond-insurance/,Needs regulatory review (enquiry/information-only product),361,0.43,insurance/home-insurance/
+insurance/tax-saving-insurance-plans/,Needs regulatory review (enquiry/information-only product),455,0.43,insurance/home-insurance/
+insurance/term-insurance-claim/,Needs regulatory review (enquiry/information-only product),442,0.28,insurance/return-of-premium-term-insurance/
+insurance/term-insurance-for-diabetics/,Needs regulatory review (enquiry/information-only product),405,0.41,insurance/home-insurance/
+insurance/term-insurance-for-hni/,Needs regulatory review (enquiry/information-only product),395,0.41,insurance/home-insurance/
+insurance/term-insurance-for-women/,Needs regulatory review (enquiry/information-only product),467,0.41,insurance/home-insurance/
+insurance/term-insurance-riders/,Needs regulatory review (enquiry/information-only product),412,0.41,insurance/travel-insurance/
+insurance/term-insurance-self-employed/,Needs regulatory review (enquiry/information-only product),428,0.41,insurance/home-insurance/
+insurance/term-insurance/,Needs regulatory review (enquiry/information-only product),500,0.29,insurance/two-wheeler-insurance/
+insurance/third-party-bike-insurance/,Needs regulatory review (enquiry/information-only product),363,0.43,insurance/third-party-car-insurance/
+insurance/third-party-car-insurance/,Needs regulatory review (enquiry/information-only product),385,0.43,insurance/third-party-bike-insurance/
+insurance/travel-insurance/,Needs regulatory review (enquiry/information-only product),327,0.46,insurance/international-travel-insurance/
+insurance/two-wheeler-insurance/,Needs regulatory review (enquiry/information-only product),414,0.41,insurance/car-insurance/
+insurance/ulip-plans/,Needs regulatory review (enquiry/information-only product),370,0.43,insurance/home-insurance/
+insurance/whole-life-insurance/,Needs regulatory review (enquiry/information-only product),389,0.41,insurance/home-insurance/
+insurance/workmens-compensation-insurance/,Needs regulatory review (enquiry/information-only product),366,0.43,insurance/travel-insurance/
+insurance/zero-cost-term-insurance/,Needs regulatory review (enquiry/information-only product),446,0.41,insurance/return-of-premium-term-insurance/
+insurance/zero-depreciation-car-insurance/,Needs regulatory review (enquiry/information-only product),374,0.41,insurance/home-insurance/
+investment-process/,High-quality informational content,431,0,
+investments/,Product landing page,693,0,
+kakani-bot/,High-quality informational content,667,0,
+learn/,High-quality informational content,6008,0,
+legal/bond-distribution/,Legal / disclosure,262,0,
+legal/consent-policy/,Legal / disclosure,291,0,
+legal/cookie-policy/,Legal / disclosure,236,0,
+legal/data-retention/,Legal / disclosure,206,0,
+legal/grievance-redressal/,Legal / disclosure,231,0,
+legal/,Legal / disclosure,377,0,
+legal/insurance-disclosure/,Legal / disclosure,175,0,
+legal/loan-distribution/,Legal / disclosure,176,0,
+legal/mutual-fund-distribution/,Legal / disclosure,225,0,
+legal/privacy-policy/,Legal / disclosure,703,0,
+legal/referral-partner-terms/,Legal / disclosure,253,0,
+legal/risk-disclosure/,Legal / disclosure,283,0,
+legal/terms/,Legal / disclosure,538,0,
+loans/1-crore-home-loan/,Thin or repetitive,462,0.81,loans/5-crore-home-loan/
+loans/10-lakh-personal-loan/,Thin or repetitive,424,0.83,loans/20-lakh-personal-loan/
+loans/2-crore-home-loan/,Thin or repetitive,462,0.81,loans/5-crore-home-loan/
+loans/20-lakh-home-loan/,Thin or repetitive,462,0.79,loans/40-lakh-home-loan/
+loans/20-lakh-personal-loan/,Thin or repetitive,424,0.83,loans/10-lakh-personal-loan/
+loans/30-lakh-personal-loan/,Thin or repetitive,424,0.83,loans/20-lakh-personal-loan/
+loans/40-lakh-home-loan/,Thin or repetitive,462,0.81,loans/60-lakh-home-loan/
+loans/40-lakh-personal-loan/,Thin or repetitive,424,0.83,loans/20-lakh-personal-loan/
+loans/5-crore-home-loan/,Thin or repetitive,462,0.81,loans/2-crore-home-loan/
+loans/5-lakh-personal-loan/,Thin or repetitive,424,0.83,loans/20-lakh-personal-loan/
+loans/50-lakh-personal-loan/,Thin or repetitive,424,0.83,loans/20-lakh-personal-loan/
+loans/60-lakh-home-loan/,Thin or repetitive,462,0.81,loans/40-lakh-home-loan/
+loans/business-loan-interest-rates/,Needs regulatory review (enquiry/information-only product),371,0.45,loans/loan-for-ca/
+loans/business-loan-low-cibil/,Needs regulatory review (enquiry/information-only product),369,0.45,loans/loan-for-ca/
+loans/business-loan-offers/,Needs regulatory review (enquiry/information-only product),305,0.32,loans/business-loan/
+loans/business-loan/,Needs regulatory review (enquiry/information-only product),525,0.32,loans/business-loan-offers/
+loans/car-loan/,Needs regulatory review (enquiry/information-only product),504,0.31,loans/two-wheeler-loan/
+loans/cgtmse-loan/,Needs regulatory review (enquiry/information-only product),364,0.46,loans/loan-for-ca/
+loans/commercial-vehicle-loan/,Needs regulatory review (enquiry/information-only product),408,0.45,loans/loan-for-ca/
+loans/consumer-durable-loan/,Needs regulatory review (enquiry/information-only product),348,0.44,loans/two-wheeler-loan/
+loans/dairy-farming-loan/,Needs regulatory review (enquiry/information-only product),357,0.46,loans/loan-for-ca/
+loans/debt-consolidation-loan/,Needs regulatory review (enquiry/information-only product),368,0.44,loans/two-wheeler-loan/
+loans/education-loan/,Needs regulatory review (enquiry/information-only product),516,0.3,loans/two-wheeler-loan/
+loans/flexi-loan/,Needs regulatory review (enquiry/information-only product),350,0.44,loans/two-wheeler-loan/
+loans/goat-farming-loan/,Needs regulatory review (enquiry/information-only product),345,0.45,loans/loan-for-ca/
+loans/gold-loan/,Needs regulatory review (enquiry/information-only product),500,0.29,loans/two-wheeler-loan/
+loans/home-construction-loan/,Needs regulatory review (enquiry/information-only product),357,0.46,loans/home-extension-loan/
+loans/home-extension-loan/,Needs regulatory review (enquiry/information-only product),317,0.48,loans/home-renovation-loan/
+loans/home-loan-balance-transfer/,Needs regulatory review (enquiry/information-only product),371,0.45,loans/home-extension-loan/
+loans/home-loan-for-self-employed/,Needs regulatory review (enquiry/information-only product),338,0.45,loans/home-extension-loan/
+loans/home-loan-for-women/,Needs regulatory review (enquiry/information-only product),359,0.45,loans/home-extension-loan/
+loans/home-loan-interest-rates/,Needs regulatory review (enquiry/information-only product),395,0.45,loans/home-extension-loan/
+loans/home-loan-low-cibil/,Needs regulatory review (enquiry/information-only product),365,0.45,loans/home-extension-loan/
+loans/home-loan/,Needs regulatory review (enquiry/information-only product),637,0.3,loans/home-extension-loan/
+loans/home-renovation-loan/,Needs regulatory review (enquiry/information-only product),343,0.48,loans/home-extension-loan/
+loans/,Product landing page,929,0.27,loans/loan-for-ca/
+loans/instant-personal-loan/,Needs regulatory review (enquiry/information-only product),411,0.44,loans/loan-for-ca/
+loans/letter-of-credit/,Needs regulatory review (enquiry/information-only product),340,0.45,loans/loan-for-ca/
+loans/loan-against-car/,Needs regulatory review (enquiry/information-only product),343,0.45,loans/two-wheeler-loan/
+loans/loan-against-mutual-funds/,Needs regulatory review (enquiry/information-only product),538,0.31,loans/loan-for-ca/
+loans/loan-against-property/,Needs regulatory review (enquiry/information-only product),532,0.3,loans/two-wheeler-loan/
+loans/loan-against-shares/,Needs regulatory review (enquiry/information-only product),371,0.45,loans/loan-for-ca/
+loans/loan-balance-transfer/,Needs regulatory review (enquiry/information-only product),367,0.45,loans/loan-for-ca/
+loans/loan-for-ca/,Needs regulatory review (enquiry/information-only product),311,0.46,loans/dairy-farming-loan/
+loans/loan-for-doctors/,Needs regulatory review (enquiry/information-only product),340,0.45,loans/loan-for-ca/
+loans/loan-for-senior-citizens/,Needs regulatory review (enquiry/information-only product),375,0.45,loans/loan-for-ca/
+loans/loan-for-students/,Needs regulatory review (enquiry/information-only product),361,0.45,loans/two-wheeler-loan/
+loans/loan-on-credit-card/,Needs regulatory review (enquiry/information-only product),376,0.45,loans/loan-for-ca/
+loans/machinery-loan/,Needs regulatory review (enquiry/information-only product),404,0.45,loans/loan-for-ca/
+loans/medical-loan/,Needs regulatory review (enquiry/information-only product),355,0.44,loans/two-wheeler-loan/
+loans/micro-loan/,Needs regulatory review (enquiry/information-only product),332,0.44,loans/two-wheeler-loan/
+loans/msme-loan/,Needs regulatory review (enquiry/information-only product),374,0.45,loans/loan-for-ca/
+loans/mudra-loan/,Needs regulatory review (enquiry/information-only product),369,0.45,loans/loan-for-ca/
+loans/nri-home-loan/,Needs regulatory review (enquiry/information-only product),357,0.44,loans/home-extension-loan/
+loans/overdraft-loan/,Needs regulatory review (enquiry/information-only product),375,0.44,loans/two-wheeler-loan/
+loans/personal-loan-app/,Needs regulatory review (enquiry/information-only product),409,0.44,loans/loan-for-ca/
+loans/personal-loan-for-salaried/,Needs regulatory review (enquiry/information-only product),370,0.44,loans/loan-for-ca/
+loans/personal-loan-for-self-employed/,Needs regulatory review (enquiry/information-only product),361,0.44,loans/two-wheeler-loan/
+loans/personal-loan-for-women/,Needs regulatory review (enquiry/information-only product),381,0.44,loans/loan-for-ca/
+loans/personal-loan-interest-rates/,Needs regulatory review (enquiry/information-only product),402,0.44,loans/loan-for-ca/
+loans/personal-loan-low-cibil-score/,Needs regulatory review (enquiry/information-only product),408,0.44,loans/loan-for-ca/
+loans/personal-loan/,Needs regulatory review (enquiry/information-only product),595,0.29,loans/loan-for-ca/
+loans/plot-loan/,Needs regulatory review (enquiry/information-only product),348,0.46,loans/home-extension-loan/
+loans/pmegp-loan/,Needs regulatory review (enquiry/information-only product),376,0.45,loans/loan-for-ca/
+loans/poultry-farm-loan/,Needs regulatory review (enquiry/information-only product),335,0.46,loans/loan-for-ca/
+loans/pre-approved-personal-loan/,Needs regulatory review (enquiry/information-only product),384,0.44,loans/loan-for-ca/
+loans/professional-loan/,Needs regulatory review (enquiry/information-only product),335,0.45,loans/loan-for-ca/
+loans/short-term-loan/,Needs regulatory review (enquiry/information-only product),346,0.45,loans/loan-for-ca/
+loans/small-business-loan/,Needs regulatory review (enquiry/information-only product),353,0.46,loans/loan-for-ca/
+loans/startup-loan/,Needs regulatory review (enquiry/information-only product),349,0.45,loans/loan-for-ca/
+loans/term-loan/,Needs regulatory review (enquiry/information-only product),371,0.45,loans/loan-for-ca/
+loans/top-up-home-loan/,Needs regulatory review (enquiry/information-only product),352,0.45,loans/home-extension-loan/
+loans/travel-loan/,Needs regulatory review (enquiry/information-only product),346,0.44,loans/two-wheeler-loan/
+loans/two-wheeler-loan/,Needs regulatory review (enquiry/information-only product),313,0.46,loans/used-car-loan/
+loans/used-car-loan/,Needs regulatory review (enquiry/information-only product),346,0.46,loans/two-wheeler-loan/
+loans/wedding-loan/,Needs regulatory review (enquiry/information-only product),336,0.44,loans/two-wheeler-loan/
+loans/working-capital-loan/,Needs regulatory review (enquiry/information-only product),342,0.45,loans/loan-for-ca/
+login/,Private / utility (noindex),130,0,
+mutual-funds/daily-sip/,High-quality informational content,374,0.31,mutual-funds/mid-cap-funds/
+mutual-funds/debt-mutual-funds/,High-quality informational content,440,0.3,mutual-funds/mid-cap-funds/
+mutual-funds/equity-mutual-funds/,High-quality informational content,438,0.31,mutual-funds/mid-cap-funds/
+mutual-funds/how-to-choose-sip-funds/,High-quality informational content,361,0.3,mutual-funds/mid-cap-funds/
+mutual-funds/hybrid-mutual-funds/,High-quality informational content,374,0.3,mutual-funds/mid-cap-funds/
+mutual-funds/index-funds-etfs/,High-quality informational content,335,0.3,mutual-funds/mid-cap-funds/
+mutual-funds/,Product landing page,764,0.25,mutual-funds/mid-cap-funds/
+mutual-funds/large-cap-funds/,High-quality informational content,344,0.31,mutual-funds/small-cap-funds/
+mutual-funds/mid-cap-funds/,High-quality informational content,289,0.33,mutual-funds/small-cap-funds/
+mutual-funds/small-cap-funds/,High-quality informational content,315,0.33,mutual-funds/mid-cap-funds/
+nps/,Product landing page,527,0,
+offline/,Private / utility (noindex),19,0,
+partner-portal/,Private / utility (noindex),70,0,
+partner/,High-quality informational content,187,0,
+portfolio-planning/,High-quality informational content,508,0,
+product-availability/,Legal / disclosure,545,0,
+raipur/,Location service page,296,0,
+service-requests/,High-quality informational content,498,0,
+services/aif/,Product landing page,981,0,
+services/bonds-fds/,Product landing page,786,0,
+services/elss-tax-saving/,Product landing page,465,0,
+services/mutual-funds/,Product landing page,1258,0,
+services/pms/,Product landing page,1076,0,
+services/sif/,Product landing page,1024,0,
+services/sip-investment/,Product landing page,608,0,

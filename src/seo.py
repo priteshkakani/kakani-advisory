@@ -16,7 +16,17 @@ def _text(s):
     return H.unescape(re.sub(r"<[^>]+>", "", s or "")).strip()
 
 
+THIN = re.compile(r"^loans/\d")  # amount-based loan pages: near-duplicates of each other (see docs/seo-page-classification.csv)
+
+
 def enhance(rel, html):
+    if THIN.match(rel) and 'name="robots"' not in html:
+        html = html.replace("<title>", '<meta name="robots" content="noindex, follow" />\n    <title>', 1)
+    dm = re.search(r'<meta name="description" content="([^"]*)"', html)
+    if dm and len(dm.group(1)) > 160:
+        d = dm.group(1)[:157].rsplit(" ", 1)[0].rstrip(",;:.") + "."
+        html = html.replace(dm.group(0), f'<meta name="description" content="{d}"', 1)
+        html = re.sub(r'(<meta property="og:description" content=")[^"]*(")', lambda m: m.group(1) + d + m.group(2), html, count=1)
     if rel.startswith(NOINDEX) and 'name="robots"' not in html:
         html = html.replace("<title>", '<meta name="robots" content="noindex, follow" />\n    <title>', 1)
     if rel == "index.html" or rel.startswith(NOINDEX):

@@ -872,7 +872,7 @@ def sitemap():
     import datetime
     urls = []
     for dp, dn, fn in os.walk(ROOT):
-        if ".git" in dp or "/src" in dp or any(x in dp for x in ("/login", "/account", "/admin", "/offline", "/partner-portal")):
+        if ".git" in dp or "/src" in dp or any(x in dp for x in ("/login", "/account", "/admin", "/offline", "/partner-portal")) or __import__("re").search(r"/loans/\d", dp):
             continue
         for f in fn:
             if f == "index.html":
