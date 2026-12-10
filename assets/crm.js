@@ -575,12 +575,15 @@ function bindAdmin() {
     }
     if (f.id === "crm-new-form") {
       e.preventDefault();
-      const fd = new FormData(f), A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let rnd = "";
+      const fd = new FormData(f);
+      if (fd.get("consent") !== "on" || !String(fd.get("consentDetails") || "").trim()) { toast("Confirm the customer's consent and record how and when it was given.", true); return; }
+      const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let rnd = "";
       crypto.getRandomValues(new Uint8Array(5)).forEach((x) => (rnd += A[x % A.length]));
       const leadId = `KW-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${rnd}`;
-      const res = await window.kwDB.saveLead({ name: fd.get("name"), phone: fd.get("phone"), email: fd.get("email"), city: fd.get("city"), product: fd.get("product"), note: fd.get("note"),
-        src: fd.get("src") || "offline", channel: "staff", form: "manual", page: "Added in CRM", leadId, consentVersion: "staff-recorded", createdBy: me.uid });
-      if (res.ok) { await audit("lead.create", leadId, "Added manually"); closeModal(); toast("Lead added: " + leadId); } else toast("Could not add lead. Check the mobile number and try again.", true);
+      const note = [String(fd.get("note") || "").trim(), "Contact consent recorded: " + String(fd.get("consentDetails")).trim()].filter(Boolean).join(" | ").slice(0, 500);
+      const res = await window.kwDB.saveLead({ name: fd.get("name"), phone: fd.get("phone"), email: fd.get("email"), city: fd.get("city"), product: fd.get("product"), note,
+        src: fd.get("src") || "offline", channel: "staff", form: "manual", page: "Added in CRM", leadId, consent: true, consentVersion: "staff-recorded", createdBy: me.uid });
+      if (res.ok) { await audit("lead.create", leadId, "Added manually; " + String(fd.get("consentDetails")).trim()); closeModal(); toast("Lead added: " + leadId); } else toast("Could not add lead. Check the mobile number and try again.", true);
     }
   });
   document.addEventListener("change", async (e) => {
@@ -600,8 +603,10 @@ function newLeadForm() {
     <label>Full name<input name="name" required maxlength="100"></label><label>Mobile<input name="phone" required pattern="[+0-9 ]{10,}"></label>
     <label>Email (optional)<input name="email" type="email"></label><label>City<input name="city" maxlength="60"></label>
     <label>Product<input name="product" maxlength="80" placeholder="e.g. Mutual funds / SIP"></label><label>Source<select name="src"><option value="offline">Walk-in / phone</option><option value="referral">Referral</option><option value="event">Event</option><option value="whatsapp">WhatsApp</option></select></label>
-    <label class="crm-wide">Note<input name="note" maxlength="500"></label>
-    <p class="small-note crm-wide">Only add people who agreed to be contacted. Record how they agreed in the lead's activity.</p>
+    <label class="crm-wide">Note<input name="note" maxlength="300"></label>
+    <label class="crm-wide">Consent details (how and when the customer agreed)<input name="consentDetails" required maxlength="180" placeholder="e.g. WhatsApp message, 10 Dec 2026"></label>
+    <label class="consent crm-wide"><input type="checkbox" name="consent" required> <span>I confirm the customer explicitly agreed to be contacted by Kakani Wealth. I have recorded how and when below.</span></label>
+    <p class="small-note crm-wide">Do not add a person unless consent has actually been obtained.</p>
     <div class="crm-wide"><button class="btn btn-accent" type="submit">Add lead</button></div></form>`);
 }
 function exportCsv() {
@@ -636,8 +641,9 @@ async function startPortal() {
     const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let rnd = "";
     crypto.getRandomValues(new Uint8Array(5)).forEach((x) => (rnd += A[x % A.length]));
     const leadId = `KW-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${rnd}`;
+    if (fd.get("consent") !== "on") { out.innerHTML = '<p class="cf-err">Confirm that the customer agreed to be contacted before submitting.</p>'; return; }
     const res = await window.kwDB.saveLead({ name: fd.get("name"), phone: fd.get("phone"), city: fd.get("city"), product: fd.get("product"), note: fd.get("note"),
-      src: "referral", form: "referral", page: "Partner portal", leadId, consentVersion: "referrer-2026-12-v1", referredBy: me.uid, referrerName: myName });
+      src: "referral", form: "referral", page: "Partner portal", leadId, consent: fd.get("consent") === "on", consentVersion: "referrer-2026-12-v1", referredBy: me.uid, referrerName: myName });
     if (res.ok) { f.reset(); out.innerHTML = `<p class="cf-ok">Referral submitted. Reference <b class="cf-ref">${leadId}</b>.</p>`; audit("referral.create", leadId, ""); load(); }
     else out.innerHTML = '<p class="cf-err">Could not submit. Check the mobile number and try again.</p>';
   });
