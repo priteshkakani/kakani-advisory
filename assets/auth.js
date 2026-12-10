@@ -323,7 +323,7 @@ async function applyProducts(FS, db) {
   } catch (e) {}
   if (!cfg) {
     try { const s = await FS.getDoc(FS.doc(db, "config", "products")); cfg = s.exists() ? s.data().items || {} : {}; sessionStorage.setItem("kw_products", JSON.stringify({ t: Date.now(), v: cfg })); }
-    catch (e) { return; }
+    catch (e) { cfg = {}; }
   }
   window.KW_PRODUCTS_LIVE = cfg;
   const live = (k) => {
