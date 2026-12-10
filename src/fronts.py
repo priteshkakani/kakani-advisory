@@ -70,7 +70,7 @@ def loans():
 
 
 FD_TILES = [
-    ("Compare FD Rates", "/fixed-deposits/compare-fd-rates/", "percent", "c5", "Dated reference snapshot"),
+    ("Compare FD Rates", "/fixed-deposits/compare-fd-rates/", "percent", "c5", "Dated snapshot"),
     ("Senior Citizen FD", "/fixed-deposits/senior-citizen-fd/", "senior", "c3", "Extra 0.25–0.75%"),
     ("Small Finance Bank FD", "/fixed-deposits/small-finance-bank-fd/", "bank", "c1", "Higher rates"),
     ("Corporate FD", "/fixed-deposits/corporate-fd/", "building", "c4", "Rated issuers"),
