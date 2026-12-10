@@ -23,7 +23,7 @@ def login_page():
           <div class="auth-side">
             <p class="eyebrow eyebrow-light">Kakani Wealth Account</p>
             <h1>Sign in to <span>Kakani Wealth</span></h1>
-            <p class="hero-lede">Your Complete Financial Marketplace. Compare. Choose. Grow.</p>
+            <p class="hero-lede">Your Money. Your Goals. Better Financial Decisions.</p>
             <ul class="auth-perks">
               <li><b>✓</b> Track every enquiry you send in one place</li>
               <li><b>✓</b> Forms pre-filled with your details</li>

@@ -108,13 +108,19 @@ async function start() {
   }
 
   if (PAGE === "login") {
+    AU.getRedirectResult(auth).catch((e) => msg(niceError(e)));
     let verifier = null;
     const getVerifier = () => (verifier ||= new AU.RecaptchaVerifier(auth, "send-otp", { size: "invisible" }));
 
     $("#google-btn").addEventListener("click", async () => {
       msg("");
       try { await AU.signInWithPopup(auth, new AU.GoogleAuthProvider()); }
-      catch (e) { if (e.code !== "auth/popup-closed-by-user") msg(niceError(e)); }
+      catch (e) {
+        if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") {
+          msg("Opening Google sign-in…");
+          try { await AU.signInWithRedirect(auth, new AU.GoogleAuthProvider()); } catch (e2) { msg(niceError(e2)); }
+        } else if (e.code !== "auth/popup-closed-by-user") msg(niceError(e));
+      }
     });
 
     $("#phone-form").addEventListener("submit", async (e) => {
