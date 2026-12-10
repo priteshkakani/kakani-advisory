@@ -1,6 +1,13 @@
 (() => {
   const WA_NUMBER = "918618302179";
 
+  // Correct legacy static form notes across pages until the next full site rebuild.
+  const oldLeadNote = "Your enquiry is saved securely first and you get a reference number. WhatsApp is optional.";
+  const accurateLeadNote = "We try to save your enquiry securely. A reference number is shown only after a successful save. If saving fails, use the WhatsApp option. WhatsApp is optional.";
+  document.querySelectorAll(".small-note").forEach((note) => {
+    if (note.innerHTML.includes(oldLeadNote)) note.innerHTML = note.innerHTML.replace(oldLeadNote, accurateLeadNote);
+  });
+
   /* ---------- Header & nav ---------- */
   const header = document.querySelector(".site-header");
   const nav = document.getElementById("primary-nav");
@@ -495,11 +502,12 @@
     if (v("email") && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("email"))) { out.innerHTML = '<p class="cf-err">Please check the email address, or leave it empty.</p>'; return; }
     const what = (v("product") || v("interest") || v("topic") || v("purpose") || v("request"));
     if (v("website")) { form.reset(); out.innerHTML = '<p class="cf-ok">Thank you. We have received your enquiry.</p>'; return; } // honeypot: bots fill hidden fields
+    if (!d.get("consent")) { out.innerHTML = '<p class="cf-err">Please tick the consent box before sending your enquiry.</p>'; return; }
     try { const last = +localStorage.getItem("kw_last_submit") || 0; if (Date.now() - last < 20000) { out.innerHTML = '<p class="cf-err">Please wait a few seconds before sending another enquiry.</p>'; return; } } catch (e) {}
     const ref = newLeadId();
     const rec = { ...Object.fromEntries(d.entries()), ...(window.kwSource ? window.kwSource() : {}), channel: "form", form: form.dataset.kind || form.id || "form",
-      page: document.title.split(" | ")[0], pkey: form.dataset.pkey || "", leadId: ref, consentVersion: CONSENT_VERSION, ...extra };
-    delete rec.website; delete rec.consent;
+      page: document.title.split(" | ")[0], pkey: form.dataset.pkey || "", leadId: ref, consent: d.get("consent") === "on", consentVersion: CONSENT_VERSION, ...extra };
+    delete rec.website;
     if (form.querySelector('[name="partner_consent"]')) { rec.partnerConsent = !!d.get("partner_consent"); delete rec.partner_consent; }
     const label = btn ? btn.textContent : ""; if (btn) { btn.disabled = true; btn.textContent = "Saving…"; }
     const db = await waitDB();
@@ -521,7 +529,17 @@
         <div class="cf-actions"><a class="btn btn-primary" href="${waLink(ref, escH(name), what)}" target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></div></div>`;
       return;
     }
-    try { const q = JSON.parse(localStorage.getItem("kw_pending") || "[]"); q.push(rec); localStorage.setItem("kw_pending", JSON.stringify(q.slice(-5))); } catch (e) {}
+    try {
+      const now = Date.now(), ttl = 7 * 24 * 60 * 60 * 1000;
+      const raw = JSON.parse(localStorage.getItem("kw_pending") || "[]");
+      const q = (Array.isArray(raw) ? raw : []).map((item) => {
+        if (item && item.record && Number.isFinite(Number(item.queuedAt))) return { queuedAt: Number(item.queuedAt), record: item.record };
+        const m = /^KW-(\d{2})(\d{2})(\d{2})-/.exec(String(item && item.leadId || ""));
+        return m ? { queuedAt: Date.UTC(2000 + Number(m[1]), Number(m[2]) - 1, Number(m[3])), record: item } : null;
+      }).filter((item) => item && item.record && item.queuedAt > 0 && item.queuedAt <= now && now - item.queuedAt <= ttl);
+      q.push({ queuedAt: now, record: rec });
+      localStorage.setItem("kw_pending", JSON.stringify(q.slice(-5)));
+    } catch (e) {}
     out.innerHTML = `<div class="cf-err"><b>We couldn't save your enquiry online just now</b> (connection problem). It is kept on this device and will be sent automatically next time you open our site. To reach us now, send it on WhatsApp.
       <div class="cf-actions"><a class="btn btn-primary" href="${waLink(ref, escH(name), what)}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></div></div>`;
   };

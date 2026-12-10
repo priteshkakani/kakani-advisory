@@ -139,7 +139,7 @@ BOND_TERMS = f'''      <section class="section bond-terms" id="bond-risks">
           </tbody></table></div>
           <h3 class="sub-h">For every bond, the platform should show you</h3>
           <ul class="checks"><li>Issuer and ISIN</li><li>Credit rating, rating agency and rating date</li><li>Coupon, payment frequency and maturity date</li><li>YTM and the date it was calculated</li><li>Minimum investment</li><li>Secured or unsecured, and seniority</li><li>Call or put dates, if any</li><li>Available quantity or liquidity</li><li>Offer document or information memorandum</li></ul>
-          <p class="info-note">Kakani Wealth does not publish live bond inventory, prices or yields. Current offers, with the details above, are shown on our SEBI-registered online bond platform partner at the time you invest. Reviewed {BOND_REVIEWED}. Sources: SEBI framework for Online Bond Platform Providers; rating-agency rating scales.</p>
+          <p class="info-note">Kakani Wealth does not publish live bond inventory, prices or yields. No bond transaction is offered through Kakani Wealth at present; if an authorised platform arrangement becomes active, these details will be shown on that platform before you invest. Reviewed {BOND_REVIEWED}. Sources: SEBI framework for Online Bond Platform Providers; rating-agency rating scales.</p>
         </div>
       </section>
 '''

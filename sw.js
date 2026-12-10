@@ -1,6 +1,6 @@
 // Kakani Wealth service worker: makes the site installable and usable offline.
 // Bump VERSION whenever styles.css / script.js / assets change so users get fresh files.
-const VERSION = "kw-v15";
+const VERSION = "kw-v19";
 const CORE = [
   "/", "/offline/", "/styles.css", "/script.js", "/manifest.webmanifest",
   "/assets/firebase-config.js", "/assets/auth.js", "/assets/bot.js",
@@ -30,10 +30,12 @@ self.addEventListener("fetch", (e) => {
     );
     return;
   }
-  // Static files: cache first, refresh in background
+  // Static files: cache first, refresh in background. Force a fresh request for JS bundles
+  // so security and availability fixes are not hidden behind a still-fresh browser HTTP cache.
   e.respondWith(
     caches.match(req).then((hit) => {
-      const net = fetch(req).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); } return res; }).catch(() => hit || caches.match(req, { ignoreSearch: true }));
+      const refresh = url.pathname === "/script.js" || url.pathname === "/assets/auth.js";
+      const net = fetch(req, refresh ? { cache: "reload" } : {}).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); } return res; }).catch(() => hit || caches.match(req, { ignoreSearch: true }));
       return hit || net;
     })
   );

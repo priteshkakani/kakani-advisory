@@ -341,14 +341,14 @@ def fd_compare_page():
     st = "".join(f'<li class="hiw-step"><span class="hiw-no">{i+1}</span><h3>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(steps))
     faqs = [("Which deposits pay the most?", f"In secondary-source data compiled in {AS_OF}, small finance banks published the highest card rates, and the Post Office 5-year Time Deposit paid 7.5% for October–December 2026. Rates change often, so verify with the issuer before investing."),
             ("Are small finance bank FDs safe?", "They are RBI-regulated scheduled banks, and deposits are insured by DICGC up to ₹5 lakh per depositor per bank, like any other bank."),
-            ("Can Kakani Wealth book a bank FD for me?", "No. Bank and Post Office deposits are opened directly with the bank or India Post. Rated corporate FDs and bonds are available through our SEBI-registered online bond platform partner, where you place and pay for the investment yourself."),
+            ("Can Kakani Wealth book a bank FD for me?", "No. Bank and Post Office deposits are opened directly with the bank or India Post. Kakani Wealth provides comparison information only. Bonds and corporate FDs are information and enquiry only on this website; no transaction partner is currently identified."),
             ("Are corporate FDs insured like bank FDs?", "No. Corporate FDs are not covered by DICGC deposit insurance; repayment depends on the issuing company. Check the credit rating and terms."),
             ("What is the difference between cumulative and payout FDs?", "Cumulative FDs reinvest interest and pay everything at maturity, so they earn more. Payout FDs pay interest monthly or quarterly for regular income.")]
     main = f'''    <main>
-{M.hero("Fixed Deposits", "Compare deposit rates: banks and Post Office", "Regular and senior citizen rates for public, private and small finance banks and Post Office Time Deposits, each with its source and the date it was checked.", [("Fixed Deposits", "/fixed-deposits/"), ("Compare FD Rates", None)], "#rates", "Compare Rates")}
+{M.hero("Fixed Deposits", "Compare deposit rates: banks and Post Office", "Indicative regular and senior citizen rates for banks and Post Office Time Deposits, each with its source and check date. Not live quotes; confirm with the issuer before booking.", [("Fixed Deposits", "/fixed-deposits/"), ("Compare FD Rates", None)], "#rates", "Compare Rates")}
       <section class="section fd-sec" id="rates">
         <div class="wrap">
-          <p class="info-note">Each rate shows its source, the date it was checked and whether it was verified with the issuer. A rate older than 45 days, or past its validity date, is replaced by "Please verify with the issuer". DICGC insures bank deposits (including small finance banks) up to ₹5 lakh per depositor per bank; Post Office deposits are Government small savings schemes; corporate FDs carry no deposit insurance. Kakani Financial Services does not distribute bank or Post Office deposits. This table is for comparison only.</p>
+          <p class="info-note">These are not live quotes or a live feed. Each rate shows its source, the date it was checked and whether it was verified with the issuer. A rate older than 45 days, or past its validity date, is replaced by "Please verify with the issuer". DICGC insures bank deposits (including small finance banks) up to ₹5 lakh per depositor per bank; Post Office deposits are Government small savings schemes; corporate FDs carry no deposit insurance. Kakani Financial Services does not distribute bank or Post Office deposits. This table is for comparison only.</p>
           <div class="fd-bar">
             <div class="chips" id="fd-type"><button type="button" class="chip is-on" data-type="">All</button><button type="button" class="chip" data-type="Small finance bank">Small finance banks</button><button type="button" class="chip" data-type="Private bank">Private banks</button><button type="button" class="chip" data-type="Public sector bank">Public sector</button><button type="button" class="chip" data-type="Post Office">Post Office</button></div>
             <div class="seg-toggle" role="radiogroup" aria-label="Depositor type"><button type="button" class="seg-btn is-on" data-cit="general" role="radio" aria-checked="true">Regular</button><button type="button" class="seg-btn" data-cit="senior" role="radio" aria-checked="false">Senior citizen (60+)</button></div>
@@ -363,7 +363,7 @@ def fd_compare_page():
               <label>Tenure <output id="fc-yrs-o"></output><input type="range" id="fc-yrs" min="1" max="10" step="1" value="3" /></label>
               <label>Interest payout<select id="fc-pay"><option value="cum">Cumulative (at maturity)</option><option value="m">Monthly payout</option><option value="q">Quarterly payout</option></select></label>
               <div class="fc-out" id="fc-out" aria-live="polite"></div>
-              <p class="fc-warn" id="fc-warn" hidden>Amounts above ₹5 lakh per bank (including interest) are not fully covered by DICGC. Consider splitting across banks.</p>
+              <p class="fc-warn" id="fc-warn" hidden>Illustrative calculator only: the selected rate is a highest reported rate for specific tenure(s), not a quote for every tenure. Confirm the rate and maturity calculation with the bank. Amounts above ₹5 lakh per depositor per bank (including interest) are not fully covered by DICGC.</p>
               <a class="btn btn-accent" href="#apply" style="width:100%">Get Help Choosing</a>
             </aside>
           </div>
@@ -380,7 +380,7 @@ def fd_compare_page():
       <section class="section process" id="apply">
         <div class="wrap split split-top">
           <div><p class="eyebrow eyebrow-light">Talk To Us</p><h2>Want higher fixed income?</h2>
-            <p class="lede" style="color:#cfdbe6">We'll compare bank FDs, rated corporate FDs, bonds and debt funds for your amount, tenure and tax bracket, and help you invest in the products we distribute.</p>
+            <p class="lede" style="color:#cfdbe6">Bank FDs are booked directly with the bank. We can explain the differences between bank deposits, corporate FDs, bonds and debt funds; transaction routes for any non-bank product will be confirmed only where an authorised arrangement is active and disclosed.</p>
             <p style="margin-top:1rem"><a class="text-link" style="color:var(--accent)" href="/fixed-deposits/dicgc-fd-insurance/">How DICGC insurance protects your FD →</a></p></div>
           {M.lead_form("invest", "Corporate fixed deposits", "Fixed income enquiry")}
         </div>
@@ -432,7 +432,7 @@ def app_pages():
           <div class="phone-mock" aria-hidden="true">
             <div class="phone-screen">
               <div class="pm-bar"><img src="/assets/icons/icon-192.png" alt="" width="28" height="28" /><b>Kakani Wealth</b></div>
-              <div class="pm-card"><span>Compare FD rates</span><b>up to 8.25%</b></div>
+              <div class="pm-card"><span>FD rate snapshot</span><b>Check by tenure</b></div>
               <div class="pm-card"><span>SIP calculator</span><b>₹10,000 × 15 yrs</b></div>
               <div class="pm-card"><span>My reminders</span><b>Health policy · in 12 days</b></div>
               <div class="pm-grid"><i>MF</i><i>FD</i><i>Bonds</i><i>Loans</i><i>Insurance</i><i>Score</i></div>
@@ -473,7 +473,7 @@ def bot_page():
             ("Additional purchase", "Top up an existing folio in a few taps."),
             ("Switch & STP", "Move money between schemes, at once or in instalments."),
             ("Redemption & SWP", "Withdraw, or set up a regular payout. Money goes only to your registered bank account."),
-            ("FDs & bonds", "Compare published deposit rates with sources, and learn about bonds through our partner platform."),
+            ("FDs & bonds", "Compare reported deposit rates with sources, and learn how bonds work (information only)."),
             ("SIP calculator", "Quick projections right inside the chat."),
             ("Answers 24×7", "KYC, taxation, ELSS, exit loads, direct vs regular, NRI investing and more.")]
     cards = "".join(f'<article class="mini-card"><h3>{t}</h3><p>{d}</p></article>' for t, d in acts)

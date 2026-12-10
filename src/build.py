@@ -746,9 +746,8 @@ def market_hero():
               <div><p class="fh-label">Founded by</p><p class="fh-name">Pritesh Kakani</p><p class="fh-cred">IIT Kharagpur · B.Tech + M.Tech</p><p class="fh-cred">AMFI-Registered Mutual Fund Distributor</p></div></div>
             <dl class="fh-status">
               <div><dt><span class="dot-st st-on"></span>We distribute</dt><dd>Mutual funds (ARN) · PMS (APRN)</dd></div>
-              <div><dt><span class="dot-st st-partner"></span>Via an authorised partner</dt><dd>Bonds · Corporate FDs (SEBI-registered OBPP)</dd></div>
               <div><dt><span class="dot-st st-soon"></span>Coming soon</dt><dd>SIF · AIF · NPS</dd></div>
-              <div><dt><span class="dot-st st-info"></span>Enquiry or information only</dt><dd>Loans · Insurance · Bank &amp; Post Office FDs · Credit cards</dd></div>
+              <div><dt><span class="dot-st st-info"></span>Enquiry or information only</dt><dd>Bonds · Corporate FDs · Loans · Insurance · Bank &amp; Post Office FDs · Credit cards</dd></div>
             </dl>
             <a class="fh-link" href="/product-availability/">See exactly what we offer →</a>
           </aside>

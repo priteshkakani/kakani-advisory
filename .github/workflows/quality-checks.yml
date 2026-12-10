@@ -1,0 +1,87 @@
+name: Site build, Firestore rules and browser E2E
+
+on:
+  push:
+    branches:
+      - main
+      - improve/trust-and-lead-flow-dec-2026
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kakani-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile Python source and regenerate static pages
+        run: |
+          python -m compileall -q src
+          python src/build.py
+      - name: Validate generated pages and disclosures
+        run: |
+          python tests/build-checks.py
+          python tests/test_site.py
+      - name: Check JavaScript syntax
+        run: |
+          node --check script.js
+          node --check assets/crm.js
+          node --check assets/bot.js
+          node --check tests/browser-e2e.mjs
+          node --check tests/firestore-rules.mjs
+          node --check tests/rules/rules.test.mjs
+          node --check assets/auth.js
+          node --check assets/analytics.js
+      - name: Commit generated HTML when a source push changes it
+        if: github.event_name == 'push' && github.ref_name != 'main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- '*.html' sitemap.xml robots.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "Regenerate static site from source [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+      - name: Set up Java for Firestore emulator
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install test dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start static site server
+        run: |
+          python -m http.server 4173 --bind 127.0.0.1 >/tmp/kakani-http.log 2>&1 &
+          echo $! >/tmp/kakani-http.pid
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
+          cat /tmp/kakani-http.log
+          exit 1
+      - name: Test Firestore security rules and browser-to-Firestore lead submission
+        run: npx firebase-tools emulators:exec --only firestore --project demo-kakaniwealth "node tests/firestore-rules.mjs && node --test tests/rules/rules.test.mjs && node tests/browser-e2e.mjs"
+      - name: Browser tests with simulated Firebase (forms, CRM roles, statuses, layout)
+        run: |
+          pip install playwright==1.47.0
+          python -m playwright install chromium
+          python tests/e2e/test_e2e.py

@@ -54,8 +54,8 @@ FACTS = {
         "Default, rating downgrade, interest-rate and liquidity risk (see the full list below).",
         "Listed bonds can be sold on the exchange, but many trade rarely; holding to maturity avoids price risk but not default risk.",
         "Interest is generally taxed at your slab rate; gains depend on the bond type. Tax-free and 54EC bonds have specific rules.",
-        "We may receive a fee from the bond platform or issuer, disclosed before you invest.",
-        "Bonds are bought on a SEBI-registered online bond platform partner, where you see each bond's details, place the order and pay. Kakani Wealth never holds your money."]),
+        "No bond transaction is offered through Kakani Wealth at present, so we receive no fee. Any future fee would be disclosed before you invest.",
+        "Information and enquiry only. Listed bonds are bought through a SEBI-registered Online Bond Platform Provider or a stockbroker, and government securities through RBI Retail Direct. Kakani Wealth never holds your money."]),
     "cfd": ("fixed-deposits/corporate-fd/", "Corporate FDs at a glance", [
         "Deposits with companies (mostly NBFCs and housing finance companies) for a fixed term at a stated rate.",
         "Investors seeking a higher rate than bank FDs who accept issuer credit risk.",
@@ -63,8 +63,8 @@ FACTS = {
         "No DICGC deposit insurance. Repayment depends entirely on the company; check the credit rating and the issuer's track record.",
         "Premature withdrawal is restricted (usually not in the first 3 months) and reduces interest.",
         "Interest is taxed at your slab rate; TDS may apply.",
-        "We may receive a fee from the platform or issuer, disclosed before you invest.",
-        "Available through a SEBI-registered online bond platform partner, where you apply and pay the issuer directly."]),
+        "No corporate FD is offered through Kakani Wealth at present, so we receive no fee.",
+        "Information and interest registration only. Corporate FDs are applied for directly with the issuer or an authorised platform."]),
 }
 
 ROLES = [

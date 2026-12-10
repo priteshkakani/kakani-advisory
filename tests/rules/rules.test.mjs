@@ -1,4 +1,4 @@
-// Firestore security rules tests. Run with: cd tests/rules && npm install && npm test (needs Java 11+).
+// Firestore security rules tests (role coverage). Run inside the Firestore emulator: npx firebase-tools emulators:exec --only firestore --project demo-kakaniwealth "node --test tests/rules/rules.test.mjs"
 import { test, before, beforeEach, after } from "node:test";
 import { readFileSync } from "node:fs";
 import { initializeTestEnvironment, assertSucceeds, assertFails } from "@firebase/rules-unit-testing";
@@ -7,7 +7,7 @@ import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, 
 const OWNER = "mlWrkruqWTdJG5NnkAsHwpdRCvH3";
 let env;
 before(async () => {
-  env = await initializeTestEnvironment({ projectId: "demo-kakani", firestore: { rules: readFileSync(new URL("../../firestore.rules", import.meta.url), "utf8"), host: "127.0.0.1", port: 8080 } });
+  env = await initializeTestEnvironment({ projectId: "demo-kakaniwealth", firestore: { rules: readFileSync(new URL("../../firestore.rules", import.meta.url), "utf8"), host: "127.0.0.1", port: 8080 } });
 });
 after(async () => { await env.cleanup(); });
 beforeEach(async () => {
