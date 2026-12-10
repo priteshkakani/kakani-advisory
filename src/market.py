@@ -41,7 +41,7 @@ LABEL.update({"bonds": "Bonds in India", "bonds-in-india": "Bonds in India", "co
               "calc-sip": "SIP Calculator", "calc-emi": "EMI Calculator", "calc-fd": "FD Calculator", "calc-rd": "RD Calculator",
               "business-loan-offers": "Business Loan Offers", "compare-fd-rates": "Compare FD Rates"})
 URL.update({"swp-calculator": "/calculators/swp-calculator/", "portfolio-planning": "/portfolio-planning/"})
-LABEL.update({"swp-calculator": "SWP calculator", "portfolio-planning": "Portfolio & financial planning"})
+LABEL.update({"swp-calculator": "SWP calculator", "portfolio-planning": "Goal-based investing"})
 GBY = {g["slug"]: g for g in GUIDES}
 
 SECTIONS = {
@@ -66,8 +66,8 @@ MEGA = {
         ("Bonds", [("/bonds/", "All Bonds")] +
          _l("bonds-in-india", "corporate-bonds", "government-bonds", "tax-free-bonds", "floating-rate-bonds", "capital-gain-bonds",
             "zero-coupon-bonds", "sovereign-gold-bonds", "how-to-invest-in-bonds")),
-        ("Wealth &amp; HNI", [("/services/sif/", "Specialised Investment Funds (SIF)"), ("/services/pms/", "Portfolio Management Services"),
-                              ("/services/aif/", "Alternative Investment Funds"), ("/portfolio-planning/", "Portfolio &amp; Financial Planning"),
+        ("Wealth &amp; HNI", [("/services/sif/", "Specialised Investment Funds (SIF) · Coming soon"), ("/services/pms/", "Portfolio Management Services"),
+                              ("/services/aif/", "Alternative Investment Funds · Coming soon"), ("/portfolio-planning/", "Goal-Based Investing"),
                               ("/#nri", "NRI Desk"), ("/investments/", "All Investments")]),
     ],
     "Loans": [(h, [(u, l) for l, u in links]) for h, _, links in DL.LOAN_DIRECTORY],
@@ -90,7 +90,7 @@ def section_nav(sec):
     return [(f"/{sec}/", f"All {s['label']}")] + [(URL[p["slug"]], E(p["name"])) for p in s["items"] + s["guides"]]
 
 
-PLAN_NAV = [("/portfolio-planning/", "Portfolio &amp; Financial Planning"), ("/kakani-bot/", "Kakani Bot: Invest By Chat"), ("/expert-call/", "Book A Free Expert Call"),
+PLAN_NAV = [("/portfolio-planning/", "Goal-Based Investing"), ("/kakani-bot/", "Kakani Bot: Invest By Chat"), ("/expert-call/", "Talk to Pritesh (Free Call)"), ("/product-availability/", "What We Offer"), ("/commission-disclosure/", "Commission Disclosure"),
             ("/service-requests/", "Service Requests &amp; Claims"), ("/learn/", "Learn: All Guides"), ("/investment-process/", "Our Investment Process"),
             ("/#risk-profiler", "Risk Profiler"), ("/calculators/goal-planner/", "Goal Planner"),
             ("/calculators/retirement-calculator/", "Retirement Planning"), ("/calculators/children-education-planner/", "Children's Education"),
@@ -140,7 +140,7 @@ def lead_form(kind, chosen=None, title="Send an enquiry"):
             {base}{spec}
             <label class="consent"><input type="checkbox" name="consent" required /> <span>I agree to be contacted by Kakani Financial Services by call, WhatsApp, SMS or email about this enquiry.</span></label>
             <button class="btn btn-accent" type="submit">Send On WhatsApp</button>
-            <p class="small-note">Opens WhatsApp with your details filled in. We never ask for OTPs, passwords or card numbers.</p>
+            <p class="small-note">Opens WhatsApp with your details filled in.<span class="kw-db-note"> A copy is saved to our secure enquiry records.</span> We never ask for OTPs, passwords or card numbers.</p>
           </form>'''
 
 
@@ -353,55 +353,55 @@ def service_extras(slug):
 # ---------------------------------------------------------------- portfolio planning page
 def planning_page():
     offers = [
-        ("Goal-based financial plan", "Every goal (home, children's education, retirement, a business) is costed for inflation and mapped to a time horizon, a monthly SIP and a suitable asset mix.", "/calculators/goal-planner/"),
-        ("Portfolio review", "Share your CAS statement and get a review of overlap, category mix, costs, risk and underperformers, with clear next steps.", "/#contact"),
-        ("Retirement planning", "Estimate the corpus you need, build it with SIPs and step-ups, then plan an income using SWPs and debt funds.", "/calculators/retirement-calculator/"),
-        ("Children's education", "Project future fees at education inflation and start a dedicated portfolio years in advance.", "/calculators/children-education-planner/"),
-        ("Risk profiling", "A structured questionnaire to match your portfolio to your real comfort with ups and downs.", "/#risk-profiler"),
+        ("Goal calculators", "Cost a goal (home, education, retirement) for inflation and see the monthly SIP it may need, using assumed returns.", "/calculators/goal-planner/"),
+        ("Mutual fund SIPs &amp; lump sums", "Start SIPs, lump sums, STPs and SWPs online, on your instruction, after KYC.", "/services/mutual-funds/"),
+        ("Holdings statement walkthrough", "Share your CAS and we'll explain what you hold: categories, overlap, costs, and how direct plans compare. You decide any change.", "/#contact"),
+        ("Retirement &amp; education calculators", "Estimate a corpus and an income using SWPs, with clearly stated assumptions.", "/calculators/retirement-calculator/"),
+        ("Risk profile questionnaire", "An indicative self-assessment of your comfort with ups and downs, completed during onboarding.", "/#risk-profiler"),
         ("NRI investing", "Investing in Indian mutual funds through NRE/NRO accounts, with FEMA and tax points explained.", "/#nri"),
-        ("HNI solutions", "SIF from ₹10 lakh, PMS from ₹50 lakh and AIF from ₹1 crore, compared on strategy, fees and risk.", "/services/pms/"),
-        ("Ongoing monitoring", "Quarterly reviews and rebalancing so the portfolio stays aligned with your goals.", "/investment-process/"),
+        ("PMS, bonds &amp; corporate FDs", "PMS from ₹50 lakh, bonds and rated corporate FDs, with risks and costs explained. SIF and AIF are coming soon.", "/services/pms/"),
+        ("Servicing", "Nominations, bank and address updates, statements, SIP changes and redemptions.", "/service-requests/"),
     ]
     cards = "".join(f'<a class="mini-card link-card" href="{u}"><h3>{t}</h3><p>{d}</p><span class="text-link">Learn more →</span></a>' for t, d, u in offers)
-    stages = [("01", "Discover", "Your goals, income, existing investments, horizon and risk comfort."),
-              ("02", "Design", "A written plan per goal: asset allocation, schemes, SIP amounts and costs."),
-              ("03", "Implement", "Paperless KYC, SIP mandates and lump sums, executed only with your approval."),
-              ("04", "Review", "Quarterly reviews, rebalancing and updates when your life changes.")]
+    stages = [("01", "Understand", "Your stated goals, time horizon, existing investments and comfort with risk."),
+              ("02", "Explain", "Information on schemes that match your stated requirements and eligibility: risks, costs, the commission we receive and direct-plan alternatives."),
+              ("03", "Transact", "Paperless KYC, SIP mandates and lump sums, placed only on your instruction and authorised by you."),
+              ("04", "Service", "Statements, changes and redemptions, and periodic check-ins when your requirements change.")]
     st = "".join(f'<li class="stage"><span class="stage-no">{n}</span><div><h3>{t}</h3><p>{d}</p></div></li>' for n, t, d in stages)
-    faqs = [("Is there a fee for the financial plan?", "No. As a mutual fund and PMS distributor, we are paid commission by product manufacturers, which is disclosed upfront. We do not charge a separate advisory fee and are not a SEBI-registered investment adviser."),
-            ("What do I need for a portfolio review?", "Your Consolidated Account Statement (CAS) from CAMS/KFintech or NSDL/CDSL, plus a list of goals and any other investments such as FDs, PPF, EPF and insurance."),
-            ("Can you manage investments I already hold elsewhere?", "We can review them and, if you choose, transfer servicing to us for mutual funds. You decide every change."),
+    faqs = [("Do you charge a fee?", "No separate fee. As a mutual fund and PMS distributor, we receive commission from product manufacturers on regular plans; see our commission disclosure. Direct plans, with no distributor commission, are available from AMCs. We are not a SEBI-registered investment adviser, and any guidance is incidental to distribution."),
+            ("What do I need to share for a holdings walkthrough?", "Your Consolidated Account Statement (CAS) from CAMS/KFintech or NSDL/CDSL."),
+            ("Can you service investments I already hold elsewhere?", "Mutual fund holdings can be moved to our ARN for servicing if you choose. You decide every change."),
             ("Do you work with clients outside Ahilyanagar?", "Yes. Most meetings happen on video, with clients across India and NRIs abroad.")]
     main = f'''    <main>
-{hero("Portfolio &amp; Financial Planning", "Portfolio &amp; financial planning,<br />built around your goals", "Goal-based plans, portfolio reviews and ongoing monitoring for families, professionals, business owners and NRIs, from an AMFI-Registered Mutual Fund Distributor (ARN-373766).", [("Portfolio &amp; Financial Planning", None)], "#apply", "Book A Portfolio Consultation")}
+{hero("Goal-Based Investing", "Invest for your goals,<br />with clear information", "Goal calculators, mutual fund SIPs and servicing for families, professionals, business owners and NRIs, from an AMFI-Registered Mutual Fund Distributor (ARN-373766). Any guidance is incidental to distribution.", [("Goal-Based Investing", None)], "#apply", "Start a ₹5,000 monthly SIP")}
       <section class="section">
         <div class="wrap">
-          <div class="section-head center"><p class="eyebrow">What We Do</p><h2>Planning services</h2>
-          <p class="lede">The marketplace helps you compare products. Planning decides which products you need, how much, and for which goal.</p></div>
+          <div class="section-head center"><p class="eyebrow">What We Help With</p><h2>From goal to first SIP</h2>
+          <p class="lede">Use the calculators to size a goal, then invest through mutual funds with information on risks and costs at every step.</p></div>
           <div class="mini-grid card-grid">{cards}</div>
         </div>
       </section>
       <section class="section alt">
         <div class="wrap">
-          <div class="section-head center"><p class="eyebrow">How It Works</p><h2>Four steps from goals to a monitored portfolio</h2></div>
+          <div class="section-head center"><p class="eyebrow">How It Works</p><h2>Four steps, on your instruction</h2></div>
           <ol class="stages stages-4">{st}</ol>
-          <p style="text-align:center;margin-top:2rem"><a class="btn btn-primary" href="/investment-process/">See our full investment process</a></p>
+          <p style="text-align:center;margin-top:2rem"><a class="btn btn-primary" href="/investment-process/">See our full process</a></p>
         </div>
       </section>
       <section class="section process" id="apply">
         <div class="wrap split split-top">
           <div>
             <p class="eyebrow eyebrow-light">Get Started</p>
-            <h2>Book a portfolio consultation</h2>
-            <p class="lede" style="color:#cfdbe6">A no-obligation call, in person in Ahilyanagar or on video from anywhere in India or abroad.</p>
+            <h2>Start a ₹5,000 monthly SIP</h2>
+            <p class="lede" style="color:#cfdbe6">Tell us your goal. Pritesh will explain suitable scheme information and help you complete KYC, in person in Ahilyanagar or on video.</p>
           </div>
-          {lead_form("plan", "Portfolio review", "Book a consultation")}
+          {lead_form("plan", "Mutual Funds / SIP", "Start my SIP")}
         </div>
       </section>
 {faq_block(faqs)}
 {B.disclaimer()}
     </main>'''
-    B.write("portfolio-planning/index.html", B.page(f"Portfolio &amp; Financial Planning | {B.SITE}", "Goal-based financial planning, portfolio reviews, retirement and education planning from Kakani Wealth, AMFI-Registered MFD (ARN-373766).", main))
+    B.write("portfolio-planning/index.html", B.page(f"Goal-Based Investing with Mutual Funds | {B.SITE}", "Goal calculators, mutual fund SIPs and servicing from Kakani Wealth, AMFI-Registered Mutual Fund Distributor (ARN-373766).", main))
 
 
 # ---------------------------------------------------------------- guide page
@@ -477,7 +477,7 @@ HUB_OF = {"mutual-funds": ("/mutual-funds/", "Mutual Funds"), "fixed-deposits": 
 MF_HUB = dict(h1="Mutual funds: compare categories and start investing",
     lede="Equity, debt, hybrid and index funds explained, with SEBI category rules, taxation and a checklist for choosing SIP funds.",
     intro=["Mutual funds are the simplest way to build a diversified portfolio from ₹100 a month. Start by matching the fund category to your goal's time horizon, then choose consistent, reasonably priced schemes within that category.",
-           "Kakani Wealth is an AMFI-registered mutual fund distributor (ARN-373766). We help you shortlist schemes, set up SIPs and review your portfolio."],
+           "Kakani Wealth is an AMFI-registered mutual fund distributor (ARN-373766). We share scheme information, set up SIPs on your instruction and service your investments."],
     guide=[("Emergency fund", "Liquid or overnight funds", "Low volatility, quick redemption."), ("1–3 year goal", "Short-duration debt or arbitrage funds", "Stability with modest returns."),
            ("3–5 year goal", "Hybrid / balanced advantage funds", "Some growth with a cushion."), ("5+ year goal", "Flexi, large, mid and small cap funds", "Time to ride out volatility.")],
     faqs=INVEST_HUB["faqs"][:3])

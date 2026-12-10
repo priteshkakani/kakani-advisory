@@ -43,13 +43,14 @@ CALCS = [
     ("car", "Car Insurance Calculator"),
     ("bike", "Bike Insurance Calculator"),
     ("tax", "Income Tax Calculator"),
+    ("elig", "Loan Eligibility Calculator"),
 ]
 CALC_SLUG = {"sip": "sip-calculator", "stepup": "step-up-sip-calculator", "lumpsum": "lumpsum-calculator",
              "lumptarget": "lumpsum-target-calculator", "goal": "goal-planner", "education": "children-education-planner",
              "retire": "retirement-calculator", "swp": "swp-calculator",
              "emi": "emi-calculator", "fd": "fd-calculator", "rd": "rd-calculator", "term": "term-insurance-calculator",
              "health": "health-insurance-calculator", "homeloanins": "home-loan-insurance-calculator", "idv": "idv-calculator",
-             "car": "car-insurance-calculator", "bike": "bike-insurance-calculator", "tax": "income-tax-calculator"}
+             "car": "car-insurance-calculator", "bike": "bike-insurance-calculator", "tax": "income-tax-calculator", "elig": "loan-eligibility-calculator"}
 
 
 def esc(t):
@@ -70,7 +71,7 @@ def header():
         <div class="topbar-contact">
           <a href="tel:+918618302179">📞 {PHONE}</a>
           <a href="mailto:{EMAIL}">✉ {EMAIL}</a>
-          <a href="/expert-call/">📅 Book Expert Call</a>
+          <a href="/expert-call/">📅 Talk to Pritesh</a>
           <a href="/service-requests/">🛠 Service &amp; Claims</a>
           <a href="/kakani-bot/">💬 Kakani Bot</a>
           <a href="/app/">📱 Get The App</a>
@@ -85,7 +86,7 @@ def header():
           <span class="brand-mark">K</span>
           <span class="brand-text">
             <span class="brand-name">{SITE}</span>
-            <span class="brand-tag">Your Complete Financial Marketplace</span>
+            <span class="brand-tag">Your Financial Distribution Partner</span>
           </span>
         </a>
 
@@ -96,11 +97,11 @@ def header():
           {mega("Insurance")}
           {dd("Credit Score", M.MEGA["Credit Score"][0][1])}
           {dd("Calculators", calc)}
-          {dd("Portfolio &amp; Planning", M.PLAN_NAV)}
+          {dd("Goals &amp; Tools", M.PLAN_NAV)}
         </nav>
 
         <a class="nav-signin" href="/login/" hidden>Sign In</a>
-        <a class="btn btn-accent header-cta" href="/portfolio-planning/#apply" data-interest="Portfolio consultation">Portfolio Consultation</a>
+        <a class="btn btn-accent header-cta" href="/expert-call/">Talk to Pritesh</a>
 
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
           <span></span><span></span><span></span>
@@ -126,7 +127,7 @@ def footer():
               <span class="brand-tag">{REG}</span>
             </span>
           </a>
-          <p class="footer-about">Your Complete Financial Marketplace. Compare. Choose. Grow. Investments, loans, credit cards, insurance and goal-based portfolio planning for resident and NRI families.</p>
+          <p class="footer-about">Your financial distribution partner. Mutual funds, PMS, bonds and corporate FDs through an AMFI-Registered Mutual Fund Distributor, plus information on loans, insurance and cards, with transparent disclosures and personal assistance.</p>
           <div class="social">
             <a href="https://www.linkedin.com/company/144237225/" target="_blank" rel="noopener noreferrer" aria-label="Kakani Wealth on LinkedIn"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zM9.5 9.75h3.8v1.5h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1v5.46h-4v-4.84c0-1.16-.02-2.64-1.6-2.64-1.62 0-1.86 1.26-1.86 2.56v4.92h-4z"/></svg></a>
             <a href="https://www.instagram.com/kakaniwealth/" target="_blank" rel="noopener noreferrer" aria-label="Kakani Wealth on Instagram"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2.2c3.2 0 3.6 0 4.8.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.15 3.23-1.66 4.77-4.92 4.92-1.27.06-1.64.07-4.8.07s-3.6-.01-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85C2.38 3.92 3.9 2.38 7.15 2.23 8.42 2.17 8.8 2.2 12 2.2zm0 4.86a4.94 4.94 0 1 0 0 9.88 4.94 4.94 0 0 0 0-9.88zm0 8.15a3.2 3.2 0 1 1 0-6.42 3.2 3.2 0 0 1 0 6.42zm5.13-9.5a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3z"/></svg></a>
@@ -135,11 +136,13 @@ def footer():
         </div>
         <div>
           <h4>Quick Links</h4>
-          <a href="/portfolio-planning/">Portfolio &amp; Financial Planning</a>
+          <a href="/portfolio-planning/">Goal-Based Investing</a>
+          <a href="/product-availability/">What We Offer</a>
+          <a href="/commission-disclosure/">Commission Disclosure</a>
           <a href="/investments/">Investments</a>
           <a href="/credit-score/">Credit Score</a>
           <a href="/learn/">Learn: All Guides</a>
-          <a href="/expert-call/">Book An Expert Call</a>
+          <a href="/expert-call/">Talk to Pritesh</a>
           <a href="/service-requests/">Service Requests &amp; Claims</a>
           <a href="/partner/">Partner With Us</a>
           <a href="/app/">Get The App</a>
@@ -232,7 +235,7 @@ def page(title, desc, main, body_attr=""):
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Kakani Wealth: Your Complete Financial Marketplace. Compare. Choose. Grow." />
+    <meta property="og:image:alt" content="Kakani Wealth: Your Financial Distribution Partner" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="{title}" />
     <meta name="twitter:description" content="{desc}" />
@@ -242,7 +245,7 @@ def page(title, desc, main, body_attr=""):
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/styles.css?v={_v('styles.css')}" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <script type="application/ld+json">{{"@context":"https://schema.org","@type":"FinancialService","name":"Kakani Wealth","legalName":"Kakani Financial Services","url":"https://kakaniwealth.com/","logo":"https://kakaniwealth.com/assets/icons/icon-512.png","image":"https://kakaniwealth.com/assets/og-image.jpg","slogan":"Your Complete Financial Marketplace. Compare. Choose. Grow.","telephone":"+91-8618302179","email":"priteshkakani@outlook.com","founder":{{"@type":"Person","name":"Pritesh Kakani"}},"address":{{"@type":"PostalAddress","addressLocality":"Ahilyanagar","addressRegion":"Maharashtra","addressCountry":"IN"}},"sameAs":["https://www.linkedin.com/company/144237225/","https://www.instagram.com/kakaniwealth/"]}}</script>
+    <script type="application/ld+json">{{"@context":"https://schema.org","@type":"FinancialService","name":"Kakani Wealth","legalName":"Kakani Financial Services","url":"https://kakaniwealth.com/","logo":"https://kakaniwealth.com/assets/icons/icon-512.png","image":"https://kakaniwealth.com/assets/og-image.jpg","slogan":"Your Money. Your Goals. Better Financial Decisions.","telephone":"+91-8618302179","email":"priteshkakani@outlook.com","founder":{{"@type":"Person","name":"Pritesh Kakani"}},"address":{{"@type":"PostalAddress","addressLocality":"Ahilyanagar","addressRegion":"Maharashtra","addressCountry":"IN"}},"sameAs":["https://www.linkedin.com/company/144237225/","https://www.instagram.com/kakaniwealth/"]}}</script>
     <meta name="theme-color" content="#0b2540" />
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png" />
     <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
@@ -268,6 +271,8 @@ def page(title, desc, main, body_attr=""):
 def write(rel, html):
     url = "https://kakaniwealth.com/" + ("" if rel in ("index.html",) else rel.replace("index.html", ""))
     html = html.replace("__PAGEURL__", url)
+    import compliance
+    html = compliance.apply(rel, html)
     path = os.path.join(ROOT, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
@@ -284,7 +289,7 @@ def page_hero(eyebrow, h1, lede, crumbs):
           <h1>{h1}</h1>
           <p class="hero-lede">{lede}</p>
           <div class="hero-actions">
-            <a class="btn btn-accent" href="/#contact" data-interest="Portfolio consultation">Book A Portfolio Consultation</a>
+            <a class="btn btn-accent" href="/#contact" data-interest="Talk to Pritesh">Book A Portfolio Consultation</a>
             <a class="btn btn-ghost" href="{WA}" target="_blank" rel="noopener noreferrer">Chat On WhatsApp</a>
           </div>
         </div>
@@ -296,7 +301,7 @@ def cta_band(text="Have questions about whether this suits you?"):
     return f"""      <section class="closing">
         <div class="wrap closing-inner">
           <h2>{text}</h2>
-          <a class="btn btn-accent" href="/#contact" data-interest="Portfolio consultation">Book A Portfolio Consultation</a>
+          <a class="btn btn-accent" href="/#contact" data-interest="Talk to Pritesh">Book A Portfolio Consultation</a>
         </div>
       </section>
 """
@@ -325,19 +330,19 @@ INTELLECT_INTEGRITY = """      <section class="section ii" id="philosophy">
             <article class="ii-card">
               <div class="ii-head"><span class="ii-icon">🧠</span><h3>Intellect</h3></div>
               <ul>
-                <li><b>Portfolio over products.</b> How your overall portfolio is built (allocation, diversification and goal mapping) matters more than picking any single scheme.</li>
-                <li><b>Active monitoring, not "buy and forget".</b> Portfolios are reviewed and rebalanced as markets, schemes and your life change.</li>
-                <li><b>Tracking as a discipline.</b> We use a structured, data-driven review process, shaped by an engineering background and 9+ years in the markets.</li>
-                <li><b>Risk management first.</b> Protecting the downside comes before chasing returns: credit quality, concentration and liquidity are checked before anything else.</li>
+                <li><b>Requirements before products.</b> We start from what you tell us: your goals, time horizon, liquidity needs and comfort with risk.</li>
+                <li><b>Clear information.</b> Riskometer, costs, exit loads, taxation and past volatility explained in plain language before you invest.</li>
+                <li><b>Process discipline.</b> A structured, checklist-driven way of working, shaped by 8 years of software engineering and 9+ years in the markets.</li>
+                <li><b>Risk awareness first.</b> Credit quality, concentration and liquidity are discussed before returns.</li>
               </ul>
             </article>
             <article class="ii-card ii-card-dark">
               <div class="ii-head"><span class="ii-icon">🤝</span><h3>Integrity</h3></div>
               <ul>
-                <li><b>Client first.</b> Every suggestion has to serve your interest and suit your goals and risk profile.</li>
-                <li><b>No sales targets.</b> We have no product-pushing incentives. If a product doesn't fit you, we won't suggest it.</li>
-                <li><b>Skin in the game.</b> We only suggest products we understand and would be comfortable recommending to our own family.</li>
-                <li><b>Full disclosure.</b> Commissions, costs, risks and direct-plan alternatives are always shared upfront.</li>
+                <li><b>Transparent distribution. Your requirements come first.</b> We disclose the commissions we receive and explain the costs, risks and direct-plan alternatives. Our recommendations and product discussions are based on your stated requirements and eligibility. <a href="/commission-disclosure/">Commission disclosure →</a></li>
+                <li><b>Honest about fit.</b> If a product doesn't match your stated requirements, we'll tell you, even if it means no transaction.</li>
+                <li><b>No guarantees, tips or hype.</b> We never promise returns or share stock tips.</li>
+                <li><b>Your instruction, your approval.</b> Every transaction is placed only on your instruction and authorised by you with an OTP.</li>
               </ul>
             </article>
           </div>
@@ -377,8 +382,8 @@ SVC = {
         risks=["Market risk: equity NAVs move with stock prices.", "Interest-rate and credit risk in debt funds.",
                "Every scheme carries a SEBI riskometer from Low to Very High. Check it before investing.",
                "Exit loads and expense ratios vary by scheme."],
-        how=["Understand your goals, time horizon and risk profile", "Shortlist suitable categories and schemes, with commission disclosure",
-             "Complete KYC and set up SIPs online", "Review the portfolio at least twice a year and rebalance if needed"],
+        how=["Understand your stated goals, time horizon and risk profile", "Explain scheme information, risks, costs and the commission we receive",
+             "Complete KYC and set up SIPs online on your instruction", "Service your investments and check in when your requirements change"],
         extra="",
     ),
     "sif": dict(
@@ -606,6 +611,7 @@ CALC_INFO = {
     "idv": "Calculate your vehicle's Insured Declared Value (IDV) using the standard depreciation schedule for motor insurance in India.",
     "car": "Estimate your car's IDV, your no-claim bonus discount, and the gap a return-to-invoice add-on would cover.",
     "bike": "Estimate your two-wheeler's IDV, your no-claim bonus discount, and the gap a return-to-invoice add-on would cover.",
+    "elig": "Estimate how much you may be able to borrow from your take-home income, existing EMIs, interest rate and tenure, using the common rule that total EMIs stay within about half of net income.",
     "tax": "Compare your income tax under the new and old regimes for tax year 2026–27 (FY 2026–27) and see which one saves you more.",
 }
 
@@ -636,7 +642,7 @@ def calc_page(key):
           <div class="other-grid">{others}</div>
         </div>
       </section>
-{cta_band("Want a plan built around these numbers?")}
+{cta_band("Want to start investing towards this goal?")}
 {disclaimer()}
     </main>"""
     write(f"calculators/{CALC_SLUG[key]}/index.html",
@@ -653,15 +659,15 @@ BIO_CARD = """<div class="founder-card founder-photo-card">
               <li><b>EUIN</b><span>E717134</span></li>
               <li><b>APRN (PMS)</b><span>APRN10835</span></li>
               <li><b>Education</b><span>B.Tech + M.Tech, IIT Kharagpur</span></li>
-              <li><b>Certification</b><span>NISM Series V-A</span></li>
-              <li><b>Market experience</b><span>9+ years, stocks &amp; commodities</span></li>
+              <li><b>Certifications</b><span>NISM V-A (MF), NISM XXI-A (PMS), NISM VIII (equity derivatives), NISM XVI (commodity derivatives)</span></li>
+              <li><b>Experience</b><span>8 years software engineering (2014–2022); 9+ years in stock &amp; commodity markets</span></li>
               <li><b>Base</b><span>Ahilyanagar, Maharashtra</span></li>
             </ul>
           </div>"""
 
 BIO_TEXT = """<p class="lede">Pritesh Kakani is the founder of Kakani Wealth (registered business name: Kakani Financial Services) and an AMFI-Registered Mutual Fund Distributor (ARN-373766, EUIN E717134) and an APMI-Registered PMS Distributor (APRN10835). He holds a B.Tech and an M.Tech in Electronics from IIT Kharagpur (2014).</p>
-            <p class="lede">Before moving into financial services, he spent a decade as a software engineer, rising to Senior Software Engineer at companies including UnitedHealth Group, Nutanix, Qolsys, Vedantu and e-Zest Solutions. Alongside his engineering career, he has spent 9+ years actively following and participating in Indian stock and commodity markets. That background shapes how he works: structured, data-driven and process-first.</p>
-            <p class="lede">Today he helps resident and NRI families invest through mutual funds and other financial products, starting from their goals, their risk profile and their time horizon, with full transparency on costs and commissions. He is based in Ahilyanagar, Maharashtra, and works with clients across India and abroad.</p>"""
+            <p class="lede">Before moving into financial services, he spent 8 years (2014–2022) as a software engineer, rising to Senior Software Engineer at companies including UnitedHealth Group, Nutanix, Qolsys, Vedantu and e-Zest Solutions. Alongside his engineering career, he has spent 9+ years actively following and participating in Indian stock and commodity markets. That background shapes how he works: structured, data-driven and process-first.</p>
+            <p class="lede">He started Kakani Wealth to give families a distributor who explains products clearly and discloses costs openly. Today he helps resident and NRI investors with mutual funds (SIPs, lump sums, STP/SWP), PMS, bonds and rated corporate FDs: explaining products, completing KYC and transactions on their instruction, and servicing their investments. Loans, insurance and credit cards are covered on the website for information only. He is based in Ahilyanagar, Maharashtra, and works with clients across India and abroad.</p>"""
 
 
 def about_page():
@@ -680,6 +686,7 @@ def about_page():
           <div>
             <p class="eyebrow">Pritesh Kakani</p>
             <h2>Engineer by training. Distributor by choice.</h2>
+            <p class="founder-help"><b>What I can help you with:</b> starting or reviewing mutual fund SIPs and lump sums, PMS (₹50 lakh+), bonds and rated corporate FDs, KYC, nominations and servicing. <b>Not offered yet:</b> SIF, AIF and bank FDs (coming soon); loans, insurance and cards (information only).</p>
             {BIO_TEXT}
             <div class="vm-grid">
               <div class="vm"><h4>Our Vision</h4><p>To be a trusted mutual fund distributor that makes a lasting, positive difference to the financial lives of the families we serve.</p></div>
@@ -687,13 +694,13 @@ def about_page():
             </div>
             <h3 class="sub-h">Our principles</h3>
             <ul class="checks">
-              <li>Goals and risk profile first, product second</li>
+              <li>Your stated requirements first, product second</li>
               <li>Full disclosure of commissions, and of direct-plan alternatives</li>
               <li>No return guarantees, tips or hype</li>
               <li>Diversification across categories and fund houses</li>
-              <li>Regular reviews and responsive service</li>
+              <li>Responsive servicing, on your instruction</li>
             </ul>
-            <a class="btn btn-primary" href="/#contact" data-interest="Portfolio consultation">Book A Portfolio Consultation</a>
+            <a class="btn btn-primary" href="/expert-call/">Talk to Pritesh</a>
           </div>
         </div>
       </section>
@@ -716,27 +723,33 @@ TILES = [("Mutual Funds", "/services/mutual-funds/", "SIP from ₹100", "M4 26 L
          ("Insurance", "/insurance/", "Health, term, motor", "M19 5 L31 10 V18 C31 25 25 30 19 32 C13 30 7 25 7 18 V10 Z"),
          ("Credit Score", "/credit-score/", "Check &amp; improve", "M6 28 A13 13 0 0 1 32 28 M19 28 L26 17"),
          ("Calculators", "/calculators/sip-calculator/", "SIP, EMI, FD, goals", "M8 5 H30 V33 H8 Z M12 9 H26 V15 H12 Z M12 20 H15 M18 20 H21 M24 20 H26 M12 26 H15 M18 26 H21 M24 26 H26"),
-         ("Portfolio Planning", "/portfolio-planning/", "Goal-based plans", "M19 5 A14 14 0 1 0 33 19 H19 Z M23 3 A14 14 0 0 1 35 15 H23 Z")]
+         ("Goal-Based Investing", "/portfolio-planning/", "Calculators &amp; SIPs", "M19 5 A14 14 0 1 0 33 19 H19 Z M23 3 A14 14 0 0 1 35 15 H23 Z")]
 def market_hero():
     import features as F
-    return f"""      <section class="hero market-hero">
-        <div class="wrap market-grid">
-          <div>
-            <p class="eyebrow eyebrow-light">AMFI-Registered MFD · ARN-373766 · APMI-Registered PMS Distributor · APRN10835</p>
-            <h1>Kakani <span>Wealth</span></h1>
-            <p class="hero-sub">Your Complete Financial Marketplace</p>
-            <p class="market-tagline">Compare. Choose. Grow.</p>
-            <ul class="hero-badges">
-              <li><b>✓</b> Mutual funds, FDs, bonds, PMS, AIF, SIF</li>
-              <li><b>✓</b> Loans, cards &amp; insurance guides</li>
-              <li><b>✓</b> Free expert call</li>
-              <li><b>✓</b> Service &amp; claims help</li>
-            </ul>
-            <div class="hero-actions" style="margin-top:1.6rem"><a class="btn btn-ghost" href="/expert-call/">Book A Free Expert Call</a><a class="btn btn-ghost" href="/app/">📱 Get The App</a></div>
+    return f"""      <section class="hero kwh-hero">
+        <div class="wrap kwh-grid">
+          <div class="kwh-copy">
+            <div class="kwh-brand"><span class="tb-name">KAKANI WEALTH</span><span class="tb-role">Your Financial Distribution Partner</span></div>
+            <p class="tb-products">Mutual Funds · Bonds · Fixed Deposits · Loans · Insurance</p>
+            <h1>Your Money. Your Goals.<br /><span>Better Financial Decisions.</span></h1>
+            <p class="hero-sub">Mutual funds, fixed-income products and financial services, with transparent information and personal assistance.</p>
+            <div class="hero-actions"><a class="btn btn-accent" href="/investments/">Explore Investments</a><a class="btn btn-light" href="/expert-call/">Talk to Pritesh</a></div>
+            <p class="kwh-promise"><b>Our promise:</b> transparent financial products, clear disclosures and personal assistance.</p>
+            <p class="amfi-tagline">AMFI-Registered Mutual Fund Distributor · ARN-373766 · EUIN E717134 · APMI-Registered PMS Distributor · APRN10835</p>
           </div>
-          {F.quote_box()}
+          <aside class="founder-hero-card">
+            <div class="fh-top"><img src="/assets/pritesh-kakani.jpg" alt="Pritesh Kakani" width="96" height="128" />
+              <div><p class="fh-label">Founded by</p><p class="fh-name">Pritesh Kakani</p><p class="fh-cred">IIT Kharagpur · B.Tech + M.Tech</p><p class="fh-cred">AMFI-Registered Mutual Fund Distributor</p></div></div>
+            <dl class="fh-status">
+              <div><dt><span class="dot-st st-on"></span>Available now</dt><dd>Mutual funds · PMS · Bonds · Corporate FDs</dd></div>
+              <div><dt><span class="dot-st st-soon"></span>Coming soon</dt><dd>SIF · AIF · Bank FDs</dd></div>
+              <div><dt><span class="dot-st st-info"></span>Information only</dt><dd>Loans · Insurance · Credit cards</dd></div>
+            </dl>
+            <a class="fh-link" href="/product-availability/">See exactly what we offer →</a>
+          </aside>
         </div>
       </section>
+      <section class="section quote-sec"><div class="wrap"><div class="section-head center"><p class="eyebrow">Get Started</p><h2>What would you like to do today?</h2></div>{F.quote_box()}</div></section>
 {F.TRUST}{F.how_it_works()}{F.explore_section()}"""
 
 
@@ -761,16 +774,16 @@ def home():
                         '</div>\n          <p class="disclaimer">Calculators are for illustration only.', 1)
     main = main.replace('<section class="hero">', '<section class="hero hero-plan" id="portfolio-planning">', 1)
     main = main.replace('<p class="eyebrow eyebrow-light">AMFI-Registered MFD · ARN-373766 · APMI-Registered PMS Distributor · APRN10835</p>\n            <h1>Kakani <span>Wealth</span></h1>',
-                        '<p class="eyebrow eyebrow-light">Portfolio &amp; Financial Planning</p>\n            <h2 class="hero-h2">Goal-based portfolios, <span>monitored for you</span></h2>', 1)
-    main = main.replace('<a class="btn btn-ghost" href="#contact" data-interest="Portfolio consultation">Speak With Us</a>',
-                        '<a class="btn btn-ghost" href="/portfolio-planning/">Explore Planning Services</a>', 1)
+                        '<p class="eyebrow eyebrow-light">Goal-Based Investing</p>\n            <h2 class="hero-h2">Invest for your goals, <span>with clear information</span></h2>', 1)
+    main = main.replace('<a class="btn btn-ghost" href="#contact" data-interest="Talk to Pritesh">Speak With Us</a>',
+                        '<a class="btn btn-ghost" href="/portfolio-planning/">Explore goal-based investing</a>', 1)
     import features as F
     main = main.replace("<main>", "<main>\n" + market_hero(), 1)
     main = main.replace('<section class="section faq" id="faq">', F.home_extras() + '\n      <section class="section faq" id="faq">', 1)
     import fronts
     main = main.replace('      <section class="section compliance" id="disclosures">', fronts.quick_links() + '      <section class="section compliance" id="disclosures">', 1)
-    write("index.html", page(f"Compare &amp; Invest in Mutual Funds, FDs, Bonds &amp; More | {SITE}",
-                             "Your Complete Financial Marketplace. Compare. Choose. Grow. Mutual funds, FDs, bonds, PMS, AIF and SIF, plus loans, credit cards and insurance guides, free calculators and expert help from an AMFI-registered distributor (ARN-373766).",
+    write("index.html", page(f"Kakani Wealth: Your Financial Distribution Partner | Mutual Funds, Bonds, FDs",
+                             "Your Money. Your Goals. Better Financial Decisions. Mutual funds, PMS, bonds and corporate FDs through an AMFI-Registered Mutual Fund Distributor (ARN-373766), with transparent information and personal assistance.",
                              main))
 
 
@@ -778,26 +791,26 @@ def home():
 def process_page():
     stages = [
         ("01", "Initial Meeting", "We discuss your goals, income, existing investments, time horizon and risk tolerance, complete a formal risk profile, and outline an initial strategy for each goal."),
-        ("02", "Implementation", "Investments are matched to your risk profile and objectives. We share the suggested allocation and schemes with reasons, costs and commission, and execute only after your approval."),
-        ("03", "Ongoing Support", "We monitor your portfolio continuously and review it formally every quarter against your objectives, suggesting rebalancing whenever it drifts or your life changes."),
+        ("02", "Implementation", "We share information on schemes that match your stated requirements and eligibility, with risks, costs and the commission we receive, and place transactions only on your instruction."),
+        ("03", "Ongoing Servicing", "Statements, nominations, address and bank updates, SIP changes and redemptions. We check in periodically and whenever you tell us your requirements have changed."),
     ]
     onboarding = [
         ("Document Submission", "Share basic documents: PAN, Aadhaar, a photograph and bank proof. NRIs also share a passport and overseas address proof."),
         ("KYC Validation", "Your documents are verified and KYC is completed with a KYC Registration Agency (KRA), plus the FATCA declaration where applicable."),
         ("Platform Onboarding", "You're registered on an exchange mutual fund transaction platform (NSE / BSE) so investments can be placed online."),
-        ("Fund Selection", "Schemes are evaluated against your objectives, time horizon and risk profile. You approve the final shortlist."),
+        ("Scheme Information", "We explain the schemes you are considering: category, riskometer, costs and exit loads. You decide what to invest in."),
         ("SIP Setup", "Systematic Investment Plans are registered with an auto-debit mandate (e-NACH), so investing becomes automatic."),
         ("Lump Sum Setup", "One-time investments are executed directly, or through an STP if staggered entry suits you better."),
         ("Portfolio Access & Login", "You receive online access to your holdings, plus your Consolidated Account Statement (CAS) from CAMS / KFintech."),
-        ("Track Anytime", "View your portfolio online whenever you like. We guide you through it, with quarterly reviews and ongoing monitoring in between."),
+        ("Track Anytime", "View your holdings online whenever you like through your CAS and platform login. We help with service requests whenever you need."),
     ]
     principles = [
         ("Discipline over timing", "Consistent SIPs and staying invested matter more than predicting markets."),
         ("Goals first", "Every rupee is mapped to a goal, a horizon and a suitable risk level."),
         ("Transparency", "Clear reasoning, costs, commissions and direct-plan alternatives are always disclosed."),
-        ("Your approval", "You approve every strategy and transaction, and you can track your portfolio anytime."),
+        ("Your approval", "Every transaction is placed on your instruction and authorised by you."),
         ("Diversification", "Spread across asset classes, fund houses and, where suitable, global markets."),
-        ("Continuous review", "Ongoing monitoring with formal quarterly reviews."),
+        ("Responsive servicing", "Help with statements, changes and redemptions whenever you need it."),
     ]
     st = "".join(f'<li class="stage"><span class="stage-no">{n}</span><div><h3>{t}</h3><p>{d}</p></div></li>' for n, t, d in stages)
     ob = "".join(f'<li><span class="ob-no">{i+1}</span><h4>{t}</h4><p>{d}</p></li>' for i, (t, d) in enumerate(onboarding))
@@ -835,7 +848,7 @@ def process_page():
           <blockquote class="pull-quote">Investing takes time. Consistency and discipline are what keep investors focused on their long-term goals.</blockquote>
         </div>
       </section>
-{cta_band("Ready to get your portfolio reviewed?")}
+{cta_band("Ready to start your first SIP?")}
 {disclaimer()}
     </main>"""
     write("investment-process/index.html", page(f"Our Investment Process | {SITE}", "How Kakani Wealth works: an initial meeting, implementation and ongoing support, plus 8-step paperless onboarding.", main))

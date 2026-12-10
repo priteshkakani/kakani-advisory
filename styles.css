@@ -864,3 +864,51 @@ p { margin: 0; }
 .ql-links a:not(:last-child)::after { content: "|"; color: #c9d1d8; margin-left: .55rem; }
 .ql-links a:hover { color: var(--teal); }
 .ql-all { display: inline-block; margin-top: 1.2rem; font-weight: 700; color: var(--teal); text-decoration: none; }
+
+/* ================= Trust hero (home) ================= */
+.kwh-hero { padding: 3.4rem 0 3.6rem; }
+.kwh-grid { display: grid; grid-template-columns: 1.35fr .9fr; gap: 3rem; align-items: center; text-align: left; }
+.kwh-brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1rem; margin-bottom: .5rem; }
+.tb-name { font-family: var(--serif); font-weight: 700; letter-spacing: .14em; color: var(--accent); font-size: 1.05rem; }
+.tb-role { color: #cfdbe6; font-size: .95rem; padding-left: 1rem; border-left: 1px solid rgba(255,255,255,.25); }
+.tb-products { color: #9fd4cf; font-weight: 600; font-size: .92rem; letter-spacing: .02em; margin: 0 0 1.2rem; }
+.kwh-copy h1 { font-size: clamp(2.1rem, 4.2vw, 3.3rem); line-height: 1.12; margin: 0 0 1rem; }
+.kwh-copy h1 span { color: var(--accent); }
+.kwh-promise { margin: 1.4rem 0 .8rem; color: #e3ecf3; font-size: .98rem; }
+.kwh-promise b { color: #fff; }
+.amfi-tagline { display: inline-block; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); color: #fff; font-weight: 600; font-size: .85rem; padding: .55rem .9rem; border-radius: 10px; margin: .4rem 0 0; }
+.founder-hero-card { background: #fff; color: var(--ink); border-radius: 22px; padding: 1.6rem; box-shadow: 0 24px 60px rgba(0,0,0,.25); }
+.fh-top { display: flex; gap: 1rem; align-items: center; padding-bottom: 1.1rem; border-bottom: 1px solid var(--line); }
+.fh-top img { width: 84px; height: 108px; object-fit: cover; border-radius: 14px; flex: none; }
+.fh-label { margin: 0; font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); }
+.fh-name { margin: .1rem 0 .3rem; font-family: var(--serif); font-size: 1.35rem; font-weight: 700; color: var(--navy); }
+.fh-cred { margin: 0; font-size: .85rem; color: var(--ink-soft); }
+.fh-status { margin: 1rem 0 .6rem; display: grid; gap: .75rem; }
+.fh-status dt { font-weight: 700; color: var(--navy); font-size: .9rem; display: flex; align-items: center; gap: .45rem; }
+.fh-status dd { margin: .15rem 0 0 1.15rem; color: var(--ink-soft); font-size: .9rem; }
+.dot-st { width: .6rem; height: .6rem; border-radius: 50%; display: inline-block; }
+.st-on { background: #1a9e5f; } .st-soon { background: #e0a020; } .st-info { background: #8a97a3; }
+.fh-link { font-weight: 700; color: var(--teal); text-decoration: none; font-size: .92rem; }
+.quote-sec { padding-top: 3rem; }
+@media (max-width: 960px) { .kwh-grid { grid-template-columns: 1fr; gap: 2rem; } .tb-role { border-left: 0; padding-left: 0; } }
+
+/* ================= Availability ribbon + badges ================= */
+.avail { border-bottom: 1px solid var(--line); font-size: .86rem; }
+.avail-inner { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .9rem; padding-top: .65rem; padding-bottom: .65rem; }
+.avail-pill { font-weight: 700; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; padding: .25rem .65rem; border-radius: 999px; }
+.avail-who { font-weight: 700; color: var(--navy); }
+.avail-text { color: var(--ink-soft); flex: 1 1 420px; }
+.avail-link { font-weight: 700; color: var(--teal); text-decoration: none; white-space: nowrap; }
+.avail-available { background: #eef8f2; } .avail-available .avail-pill { background: #1a9e5f; color: #fff; }
+.avail-soon { background: #fff7e6; } .avail-soon .avail-pill { background: #e0a020; color: #fff; }
+.avail-info { background: #f1f4f7; } .avail-info .avail-pill { background: #5f6d7a; color: #fff; }
+.st-badge { display: inline-block; font-weight: 700; font-size: .75rem; padding: .22rem .6rem; border-radius: 999px; white-space: nowrap; }
+.sb-available { background: #e3f5ea; color: #137a49; } .sb-soon { background: #fff1d6; color: #9a6a06; } .sb-info { background: #eceff2; color: #4b5864; }
+.founder-help { background: #f3f8f8; border-left: 3px solid var(--teal); padding: .9rem 1rem; border-radius: 8px; color: var(--ink); }
+.kw-db-note { display: none; } .kw-db-on .kw-db-note { display: inline; }
+.kwh-copy, .founder-hero-card { text-align: left; }
+.kwh-copy h1 span { font-size: inherit; display: inline; }
+.kwh-copy .hero-sub { font-family: var(--sans); font-size: 1.12rem; line-height: 1.6; color: #d9e4ec; max-width: 38rem; margin: 0 0 1.6rem; }
+.kwh-copy .hero-actions { justify-content: flex-start; }
+.kwh-promise b { display: inline; font-family: var(--sans); font-size: inherit; }
+.tb-name { font-size: 1rem; }

@@ -27,7 +27,7 @@ def login_page():
             <ul class="auth-perks">
               <li><b>✓</b> Track every enquiry you send in one place</li>
               <li><b>✓</b> Forms pre-filled with your details</li>
-              <li><b>✓</b> Faster portfolio consultations and reviews</li>
+              <li><b>✓</b> Faster service requests and enquiry updates</li>
               <li><b>✓</b> Your data stays private and is never sold</li>
             </ul>
           </div>

@@ -17,6 +17,7 @@ if (!CFG || !CFG.apiKey) {
   const n = $("#auth-unconfigured");
   if (n) n.hidden = false;
 } else {
+  document.documentElement.classList.add("kw-db-on");
   start().catch((e) => {
     console.error(e);
     const n = $("#auth-error");

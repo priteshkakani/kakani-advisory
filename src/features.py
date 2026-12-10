@@ -53,7 +53,7 @@ def quote_box():
             <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ()-]{{10,}}" autocomplete="tel" /></label>
             {spec}</div>
             <label class="consent"><input type="checkbox" name="consent" required checked /> <span>I agree to be contacted about this enquiry.</span></label>
-            <div class="q-actions"><button class="btn btn-accent" type="submit">Get Free Expert Help</button><a class="text-link" href="{link}">Compare {E(n)} →</a></div>
+            <div class="q-actions"><button class="btn btn-accent" type="submit">Send to Pritesh</button><a class="text-link" href="{link}">Compare {E(n)} →</a></div>
             {note}
           </form>'''
     return f'''<div class="quote-box">
@@ -66,8 +66,8 @@ def quote_box():
 # ---------------------------------------------------------------- home sections
 def how_it_works():
     steps = [("Compare", "Explore 100+ guides, compare products side by side and use free calculators, with no sign-up needed.", "/learn/", "Start learning"),
-             ("Apply with expert help", "Book a free call. We shortlist suitable options, explain costs and risks, and complete paperless KYC with you.", "/expert-call/", "Book an expert call"),
-             ("Track, review & get service", "Track enquiries and renewal reminders in My Account, get quarterly reviews, and raise service requests anytime.", "/service-requests/", "Raise a request")]
+             ("Invest with personal assistance", "Talk to Pritesh. Get product information, costs and risks explained, and complete paperless KYC on your instruction.", "/expert-call/", "Talk to Pritesh"),
+             ("Get servicing", "Raise service requests anytime: statements, nominations, bank or address changes, SIP changes and redemptions.", "/service-requests/", "Raise a request")]
     cards = "".join(f'<li class="hiw-step"><span class="hiw-no">{i+1}</span><h3>{t}</h3><p>{d}</p><a class="text-link" href="{u}">{c} →</a></li>' for i, (t, d, u, c) in enumerate(steps))
     return f'''      <section class="section hiw">
         <div class="wrap">
@@ -132,12 +132,12 @@ def home_extras():
         <div class="wrap expert-inner">
           <div><p class="eyebrow eyebrow-light">Free · No Obligation</p><h2>Talk to an expert before you decide</h2>
             <p class="lede">Book a 20-minute call in English, Hindi or Marathi. Pick a time that suits you.</p></div>
-          <div class="expert-actions"><a class="btn btn-accent" href="/expert-call/">Book An Expert Call</a><a class="btn btn-ghost" href="/service-requests/">Service &amp; Claims Help</a></div>
+          <div class="expert-actions"><a class="btn btn-accent" href="/expert-call/">Talk to Pritesh</a><a class="btn btn-ghost" href="/service-requests/">Service &amp; Claims Help</a></div>
         </div>
       </section>
       <section class="section partner-band">
         <div class="wrap expert-inner">
-          <div><p class="eyebrow">Partner Programme</p><h2>CA, tax consultant or distributor? Partner with us.</h2>
+          <div><p class="eyebrow">Partner Programme</p><h2>CA, tax professional or distributor? Become a Kakani Wealth distribution partner.</h2>
             <p class="lede">Offer your clients mutual funds, PMS, AIF, SIF, bonds and FDs with our research and back-office support.</p></div>
           <div class="expert-actions"><a class="btn btn-primary" href="/partner/">Become A Partner</a></div>
         </div>
@@ -167,7 +167,7 @@ def expert_call_page():
               '<div class="form-row">' + _sel("language", "Language", ["English", "Hindi", "Marathi"]) + _sel("mode", "Call type", ["Phone call", "WhatsApp video", "Google Meet", "In person (Ahilyanagar)"]) + "</div>" +
               '<label><span>What would you like to discuss? <span class="opt">(optional)</span></span><textarea name="note" rows="3" maxlength="500"></textarea></label>')
     expect = [("Understand you", "Your goals, timelines, existing investments and comfort with risk."), ("Clear options", "Suitable product categories with costs, lock-ins, taxation and risks explained."),
-              ("No pressure", "No sales targets. If something doesn't suit you, we'll say so."), ("Written summary", "A short WhatsApp summary of what we discussed and next steps.")]
+              ("Your requirements first", "If a product doesn't match what you've told us, we'll say so."), ("Written summary", "A short WhatsApp summary of what we discussed and next steps.")]
     cards = "".join(f'<article class="mini-card"><h3>{t}</h3><p>{d}</p></article>' for t, d in expect)
     main = f'''    <main>
 {M.hero("Free Expert Call", "Book a free call with an expert", "A 20-minute, no-obligation conversation about investments, planning, loans or insurance, at a time that suits you.", [("Book An Expert Call", None)], "#apply", "Choose A Slot")}
@@ -268,15 +268,15 @@ def learn_page():
 def partner_page():
     who = [("Chartered accountants & tax consultants", "Offer clients investment options alongside tax planning, with our research and execution support."),
            ("Mutual fund distributors (ARN holders)", "Access PMS, AIF, SIF and bond offerings and back-office help for your clients."),
-           ("Insurance advisors & bank professionals", "Expand into investments. We help you get NISM-certified and registered."),
+           ("Insurance agents & bank professionals", "Expand into investments. We help you get NISM-certified and registered."),
            ("HR teams & associations", "Financial wellness sessions and investing workshops for members and employees.")]
     cards = "".join(f'<article class="mini-card"><h3>{t}</h3><p>{d}</p></article>' for t, d in who)
-    perks = ["Research-backed product shortlists for your clients", "Paperless onboarding and KYC support", "Portfolio review reports you can share", "Training for NISM certification and ARN registration", "Co-branded investor-awareness sessions"]
-    fields = ('<div class="form-row">' + _sel("profession", "I am a", ["Chartered accountant", "Tax consultant", "Mutual fund distributor (ARN)", "Insurance advisor", "Bank / finance professional", "HR / association", "Other"], True) +
+    perks = ["Product information and comparison support for your clients", "Paperless onboarding and KYC support", "Holding statements and servicing support", "Training for NISM certification and ARN registration", "Co-branded investor-awareness sessions"]
+    fields = ('<div class="form-row">' + _sel("profession", "I am a", ["Chartered accountant", "Tax consultant", "Mutual fund distributor (ARN)", "Insurance agent", "Bank / finance professional", "HR / association", "Other"], True) +
               _inp("city", "City", "text", 'required') + "</div>" + _inp("arn", '<span>ARN / registration number <span class="opt">(if any)</span></span>', "text", 'maxlength="20"') +
               '<label><span>Message <span class="opt">(optional)</span></span><textarea name="note" rows="3" maxlength="500"></textarea></label>')
     main = f'''    <main>
-{M.hero("Partner Programme", "Partner with Kakani Wealth", "For CAs, tax consultants, distributors and advisors who want to offer clients more, backed by research and service support.", [("Partner With Us", None)], "#apply", "Apply To Partner")}
+{M.hero("Partner Programme", "Partner with Kakani Wealth", "For CAs, tax professionals, distributors and insurance agents who want to offer clients mutual funds, with onboarding and service support.", [("Partner With Us", None)], "#apply", "Apply To Partner")}
       <section class="section">
         <div class="wrap">
           <div class="section-head center"><p class="eyebrow">Who Can Partner</p><h2>Built for professionals who advise clients</h2></div>
@@ -293,7 +293,7 @@ def partner_page():
       </section>
 {B.disclaimer()}
     </main>'''
-    B.write("partner/index.html", B.page(f"Partner Programme | {B.SITE}", "Partner with Kakani Wealth: for CAs, tax consultants, distributors and advisors.", main))
+    B.write("partner/index.html", B.page(f"Partner Programme | {B.SITE}", "Become a Kakani Wealth distribution partner: for CAs, tax professionals, distributors and insurance agents.", main))
 
 
 def build_all():
@@ -388,6 +388,8 @@ _old_build_all = build_all
 def build_all():
     _old_build_all()
     fd_compare_page()
+    import disclosures
+    disclosures.build_all()
 
 
 # ---------------------------------------------------------------- Mobile app (installable web app + store links)
@@ -395,8 +397,8 @@ def app_pages():
     feats = [("Home-screen app", "Opens full screen from its own icon, without the browser bar, on Android and iPhone."),
              ("Works offline", "Calculators and pages you've opened stay available without internet."),
              ("FD rates & calculators", "Compare FD rates and run SIP, EMI, FD, RD and goal calculators on the go."),
-             ("Quick shortcuts", "Long-press the icon on Android for FD rates, SIP calculator, expert call and My Account."),
-             ("Your account", "Enquiries and renewal reminders in My Account, once you sign in."),
+             ("Quick shortcuts", "Long-press the icon on Android for FD rates, the SIP calculator and a call with Pritesh."),
+             ("Your account (coming soon)", "Saved enquiries and renewal reminders, once account sign-in launches."),
              ("Always up to date", "Updates itself automatically. Nothing to download from a store.")]
     cards = "".join(f'<article class="mini-card"><h3>{t}</h3><p>{d}</p></article>' for t, d in feats)
     stores = ""
@@ -465,7 +467,7 @@ def bot_page():
             ("SIP calculator", "Quick projections right inside the chat."),
             ("Answers 24×7", "KYC, taxation, ELSS, exit loads, direct vs regular, NRI investing and more.")]
     cards = "".join(f'<article class="mini-card"><h3>{t}</h3><p>{d}</p></article>' for t, d in acts)
-    safe = [("No login needed", "Start chatting straight away. Sign in only if you want your enquiries saved to My Account."),
+    safe = [("No login needed", "Start chatting straight away. Your request is sent to Pritesh on WhatsApp."),
             ("No sensitive data in chat", "We never ask for PAN, Aadhaar, bank account numbers, OTPs or passwords in the chat."),
             ("OTP-approved transactions", "Every transaction is sent to you as a secure link from the exchange platform. Nothing happens until you approve it with an OTP."),
             ("Your money moves directly", "Payments go from your own bank account (UPI, net banking or mandate) to the fund house, bank or issuer. We never hold client money."),

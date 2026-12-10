@@ -331,6 +331,20 @@
       ],
       run: (v) => motorCalc(v, 60),
     },
+    elig: {
+      fields: [
+        { id: "inc", label: "Net monthly income (take-home)", min: 15000, max: 1000000, step: 5000, value: 80000, fmt: inr },
+        { id: "emis", label: "Existing EMIs per month", min: 0, max: 500000, step: 1000, value: 0, fmt: inr },
+        { id: "rate", label: "Interest rate (p.a.)", min: 7, max: 24, step: 0.25, value: 11, fmt: (v) => v.toFixed(2) + "%" },
+        { id: "yrs", label: "Tenure", min: 1, max: 30, step: 1, value: 5, fmt: (v) => v + " yrs" },
+      ],
+      run: ({ inc, emis, rate, yrs }) => {
+        const foir = 0.5, maxEmi = Math.max(inc * foir - emis, 0), r = rate / 1200, n = yrs * 12, f = Math.pow(1 + r, n);
+        const loan = maxEmi * (f - 1) / (r * f);
+        return { main: ["Estimated loan you may be eligible for", loan], rows: [["Affordable new EMI", maxEmi], ["EMIs as share of income (after loan)", null, Math.round(((emis + maxEmi) / inc) * 100) + "%"],
+          ["Total interest over tenure", maxEmi * n - loan], ["Note", null, "Indicative only. Lenders also check credit score, employer and documents."]] };
+      },
+    },
     tax: {
       fields: [
         { id: "inc", label: "Gross annual income (salary)", min: 300000, max: 10000000, step: 50000, value: 1500000, fmt: inr },
@@ -384,7 +398,7 @@
     const CTA = { term: ["/insurance/term-insurance/", "Understand Term Insurance"], emi: ["/loans/", "Compare Loans"], health: ["/insurance/health-insurance/", "Explore Health Insurance"],
       homeloanins: ["/insurance/home-loan-protection-insurance/", "Home Loan Protection Guide"], idv: ["/insurance/car-insurance/", "Explore Car Insurance"],
       car: ["/insurance/car-insurance-add-ons/", "See Car Insurance Add-ons"], bike: ["/insurance/two-wheeler-insurance/", "Explore Bike Insurance"],
-      tax: ["/services/elss-tax-saving/", "Save Tax With ELSS"] }[active] || ["/portfolio-planning/#apply", "Plan This With Us"];
+      tax: ["/services/elss-tax-saving/", "Start a ₹5,000 monthly ELSS SIP"], elig: ["/loans/", "Explore loan guides"] }[active] || ["/portfolio-planning/#apply", "Plan This With Us"];
     html += `<a class="btn btn-accent" href="${CTA[0]}">${CTA[1]}</a>`;
     result.innerHTML = html;
   };
