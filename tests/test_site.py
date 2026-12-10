@@ -18,7 +18,10 @@ for dp, _, fn in os.walk(ROOT):
         continue
     for f in fn:
         if f.endswith(".html"):
-            pages[os.path.relpath(os.path.join(dp, f), ROOT)] = open(os.path.join(dp, f), encoding="utf-8").read()
+            _h = open(os.path.join(dp, f), encoding="utf-8").read()
+            if 'http-equiv="refresh"' in _h:  # redirect stubs for retired URLs
+                continue
+            pages[os.path.relpath(os.path.join(dp, f), ROOT)] = _h
 check(len(pages) > 250, f"expected 250+ pages, found {len(pages)}")
 
 # 1. internal links

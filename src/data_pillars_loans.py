@@ -103,7 +103,7 @@ RBI caps the loan-to-value (LTV) ratio, so you need a down payment:
 | Up to ₹30 lakh | 90% | 10% |
 | ₹30 lakh – ₹75 lakh | 80% | 20% |
 | Above ₹75 lakh | 75% | 25% |
-Stamp duty and registration are usually not funded, so budget for them separately (in Maharashtra, stamp duty is typically 5–7% of the agreement value depending on location, plus registration).
+Stamp duty and registration are usually not funded, so budget for them separately (stamp duty is set by each state, commonly around 5–7% of the property value, plus registration charges).
 """),
    ("Eligibility", """
 Lenders size the loan so that all EMIs stay within about 50–60% of net monthly income (FOIR), and the loan ends before retirement or age 65–70.

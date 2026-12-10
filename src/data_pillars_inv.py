@@ -432,42 +432,37 @@ The best card is the one that matches where you already spend and that you pay i
   faqs=[("Which credit card is best?", "There is no single best card. The right card matches your biggest spending categories and has a fee you can justify or waive. Use our compare tool."),
         ("Does Kakani Wealth issue or recommend credit cards?", "No. We publish information with sources and dates. Apply directly with the issuer after reading its terms.")])
 
-# =========================================================================================== AHILYANAGAR (local, long-tail)
-LOCAL_INTRO = "Kakani Wealth is based in Savedi, Ahilyanagar (Ahmednagar), Maharashtra. Meetings in person can be arranged in Ahilyanagar by appointment; we also work by phone, WhatsApp and video call."
-P("ahilyanagar/index.html", standalone=True, eyebrow="Ahilyanagar (Ahmednagar)", h1="Mutual fund distributor in Ahilyanagar (Ahmednagar)",
-  lede="Mutual funds, SIPs and PMS from an AMFI-Registered Mutual Fund Distributor based in Savedi, Ahilyanagar, plus plain-language help with insurance and loan questions.",
-  crumbs=[("Ahilyanagar", None)], form="invest", interest="Mutual Funds", form_h="Enquiry from Ahilyanagar",
-  title="Mutual Fund Distributor in Ahilyanagar (Ahmednagar) | SIP, PMS | Kakani Wealth",
-  desc="AMFI-Registered Mutual Fund Distributor (ARN-373766) in Savedi, Ahilyanagar (Ahmednagar): SIPs, mutual funds, PMS, goal planning; meet in person or by video call.",
-  h2="Investing from Ahilyanagar with Kakani Wealth",
-  facts=[("Address", "Savedi, Ahilyanagar 414003"), ("AMFI ARN", "ARN-373766"), ("APMI APRN", "APRN10835 (PMS)"), ("Meetings", "In person by appointment, phone, video")],
-  related=[("Mutual funds", "/mutual-funds/"), ("SIP", "/services/sip-investment/"), ("Health insurance guide", "/insurance/health-insurance/"), ("Business loan guide", "/loans/business-loan/"), ("Home loan guide", "/loans/home-loan/"), ("PPF", "/investments/ppf/")],
+# =========================================================================================== PAN-INDIA (online)
+P("invest-online/index.html", standalone=True, eyebrow="Across India", h1="Invest in mutual funds online from anywhere in India",
+  lede="Mutual funds, SIPs and PMS through an AMFI-Registered Mutual Fund Distributor, done fully online: KYC, SIP set-up, reviews and service, wherever you live in India or abroad.",
+  crumbs=[("Invest online", None)], form="invest", interest="Mutual Funds", form_h="Send an enquiry",
+  title="Online Mutual Fund Distributor in India: SIP, PMS, NRI | Kakani Wealth",
+  desc="Invest in mutual funds and SIPs online from any city in India or abroad with an AMFI-Registered Mutual Fund Distributor (ARN-373766). Paperless KYC, video meetings.",
+  h2="How investing with us works, wherever you are",
+  facts=[("AMFI ARN", "ARN-373766"), ("APMI APRN", "APRN10835 (PMS)"), ("Serves", "All of India + NRIs"), ("Meetings", "Phone, WhatsApp, video")],
+  related=[("Mutual funds", "/mutual-funds/"), ("SIP", "/services/sip-investment/"), ("PMS", "/services/pms/"), ("NRI investing", "/#nri"), ("PPF", "/investments/ppf/"), ("How we are paid", "/commission-disclosure/")],
   tabs=[
-   ("Overview", LOCAL_INTRO + """
-Ahilyanagar district's economy is broad: the MIDC industrial area and its suppliers, sugar and dairy cooperatives, traders and transporters, doctors and professionals, government and defence families, and many households with members working in Pune, Mumbai or abroad. Each has different cash flows and goals, and that shapes how money should be invested.
+   ("Overview", """
+You don't need a local office to invest well. KYC, SIP registration, switches, redemptions and portfolio reviews are all done online, and every transaction is approved by you with an OTP and paid from your own bank account directly to the fund house. Your money never passes through us.
+We work with salaried professionals, business owners, doctors, retirees and NRIs across India's metros, smaller cities and towns.
 """),
    ("How we help", """
 | Need | What we do |
-| Start SIPs for children's education or retirement | Goal-based plan with clear amounts and dates |
-| Park seasonal income (agriculture, sugar cane payments, business) | Liquid or arbitrage funds for short-term parking, SIPs sized for lean months |
+| Start SIPs for education, a house or retirement | Goal-based plan with clear amounts and dates |
+| Irregular or seasonal income (business, farming, professional practice) | Liquid or arbitrage funds to park money, SIPs sized for lean months |
 | Large investments (₹50 lakh+) | PMS options explained with costs and risks |
 | Review an existing portfolio | Overlap, cost and risk check |
-| NRIs with family in Ahilyanagar | Investing from NRE/NRO accounts |
+| NRIs | Investing from NRE/NRO accounts, FATCA and KYC help |
 | Insurance or loan questions | Plain-language explanation; we do not sell insurance or arrange loans |
-"""),
-   ("Local tips", """
-- **Health insurance**: for major surgery many families in the district go to Pune. Check that your insurer's cashless network covers hospitals both in Ahilyanagar and in Pune. Read our [health insurance guide](/insurance/health-insurance/).
-- **Business loans**: Mudra (up to ₹20 lakh) and CGTMSE-backed loans suit many small units in the district; keep GST returns and ITRs up to date. See [business loans](/loans/business-loan/).
-- **Dairy and allied activities**: Mudra covers dairy, poultry and fisheries; see [dairy farming loans](/loans/dairy-farming-loan/).
-- **Stamp duty on property**: budget for Maharashtra stamp duty and registration separately from the home loan.
 """),
    ("How to start", """
 1. Send an enquiry below, WhatsApp +91 86183 02179, or book a call.
 2. We discuss your goals, time frame and risk comfort, and explain costs including our commission.
-3. KYC and investments are done online and approved by you; money goes directly from your bank to the fund house.
+3. KYC and investments are done online and approved by you.
+4. We review your portfolio with you at least once a year.
 > """ + MFD + """
 """),
   ],
-  faqs=[("Is there a mutual fund distributor in Savedi, Ahilyanagar?", "Yes. Kakani Wealth (Pritesh Kakani, ARN-373766) is based in Savedi, Ahilyanagar. Meetings are by appointment."),
-        ("Is Ahilyanagar the same as Ahmednagar?", "Yes. The city and district were renamed Ahilyanagar; many people still search for Ahmednagar."),
-        ("Can I invest without visiting an office?", "Yes. KYC, SIP registration and transactions are fully online and approved by you.")])
+  faqs=[("Can I invest with you if I live in another state?", "Yes. We work with investors across India and NRIs abroad. Everything is online and approved by you."),
+        ("Do I need to visit an office?", "No. KYC, SIP registration and transactions are paperless."),
+        ("How are you paid?", "As a mutual fund distributor we receive commission from fund houses on regular plans. See How we are paid.")])

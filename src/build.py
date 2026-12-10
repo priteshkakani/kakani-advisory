@@ -146,8 +146,6 @@ def footer():
           <a href="/#risk-profiler">Risk Profiler</a>
           <a href="/#faq">FAQs</a>
           <a href="/legal/">Legal &amp; Disclosures</a>
-          <a href="/raipur/">Serving Raipur</a>
-          <a href="/dhamtari/">Serving Dhamtari</a>
           <a href="/#contact">Contact</a>
         </div>
         <div>
@@ -245,7 +243,7 @@ def page(title, desc, main, body_attr=""):
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/styles.css?v={_v('styles.css')}" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <script type="application/ld+json">{{"@context":"https://schema.org","@type":"FinancialService","name":"Kakani Wealth","legalName":"Kakani Financial Services","url":"https://kakaniwealth.com/","logo":"https://kakaniwealth.com/assets/icons/icon-512.png","image":"https://kakaniwealth.com/assets/og-image.jpg","slogan":"Your Money. Your Goals. Better Financial Decisions.","telephone":"+91-8618302179","email":"priteshkakani@outlook.com","founder":{{"@type":"Person","name":"Pritesh Kakani"}},"address":{{"@type":"PostalAddress","addressLocality":"Ahilyanagar","addressRegion":"Maharashtra","addressCountry":"IN"}},"sameAs":["https://www.linkedin.com/company/144237225/","https://www.instagram.com/kakaniwealth/"]}}</script>
+    <script type="application/ld+json">{{"@context":"https://schema.org","@type":"FinancialService","name":"Kakani Wealth","legalName":"Kakani Financial Services","url":"https://kakaniwealth.com/","logo":"https://kakaniwealth.com/assets/icons/icon-512.png","image":"https://kakaniwealth.com/assets/og-image.jpg","slogan":"Your Money. Your Goals. Better Financial Decisions.","telephone":"+91-8618302179","email":"priteshkakani@outlook.com","founder":{{"@type":"Person","name":"Pritesh Kakani"}},"address":{{"@type":"PostalAddress","addressLocality":"Ahilyanagar","addressRegion":"Maharashtra","addressCountry":"IN"}},"areaServed":{{"@type":"Country","name":"India"}},"sameAs":["https://www.linkedin.com/company/144237225/","https://www.instagram.com/kakaniwealth/"]}}</script>
     <meta name="theme-color" content="#0b2540" />
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png" />
     <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
@@ -670,7 +668,7 @@ BIO_CARD = """<div class="founder-card founder-photo-card">
               <li><b>Education</b><span>B.Tech + M.Tech, IIT Kharagpur</span></li>
               <li><b>Certifications</b><span>NISM V-A (MF), NISM XXI-A (PMS), NISM VIII (equity derivatives), NISM XVI (commodity derivatives)</span></li>
               <li><b>Experience</b><span>8 years software engineering (2014–2022); 9+ years in stock &amp; commodity markets</span></li>
-              <li><b>Base</b><span>Ahilyanagar, Maharashtra</span></li>
+              <li><b>Serves</b><span>Investors across India and NRIs, online</span></li>
             </ul>
           </div>"""
 
@@ -880,6 +878,8 @@ def sitemap():
             continue
         for f in fn:
             if f == "index.html":
+                if 'name="robots" content="noindex' in open(os.path.join(dp, f)).read():
+                    continue
                 rel = os.path.relpath(os.path.join(dp, f), ROOT).replace("index.html", "")
                 urls.append("https://kakaniwealth.com/" + ("" if rel == "./" else rel))
     today = datetime.date.today().isoformat()

@@ -390,7 +390,7 @@ def planning_page():
     faqs = [("Do you charge a fee?", "No separate fee. As a mutual fund and PMS distributor, we receive commission from product manufacturers on regular plans; see our commission disclosure. Direct plans, with no distributor commission, are available from AMCs. We are not a SEBI-registered investment adviser, and any guidance is incidental to distribution."),
             ("What do I need to share for a holdings walkthrough?", "Your Consolidated Account Statement (CAS) from CAMS/KFintech or NSDL/CDSL."),
             ("Can you service investments I already hold elsewhere?", "Mutual fund holdings can be moved to our ARN for servicing if you choose. You decide every change."),
-            ("Do you work with clients outside Ahilyanagar?", "Yes. Most meetings happen on video, with clients across India and NRIs abroad.")]
+            ("Do you work with clients in my city?", "Yes. We work with investors across India and NRIs abroad. Meetings happen by phone, WhatsApp or video call.")]
     main = f'''    <main>
 {hero("Goal-Based Investing", "Invest for your goals,<br />with clear information", "Goal calculators, mutual fund SIPs and servicing for families, professionals, business owners and NRIs, from an AMFI-Registered Mutual Fund Distributor (ARN-373766). Any guidance is incidental to distribution.", [("Goal-Based Investing", None)], "#apply", "Start a ₹5,000 monthly SIP")}
       <section class="section">
@@ -412,7 +412,7 @@ def planning_page():
           <div>
             <p class="eyebrow eyebrow-light">Get Started</p>
             <h2>Start a ₹5,000 monthly SIP</h2>
-            <p class="lede" style="color:#cfdbe6">Tell us your goal. Pritesh will explain suitable scheme information and help you complete KYC, in person in Ahilyanagar or on video.</p>
+            <p class="lede" style="color:#cfdbe6">Tell us your goal. Pritesh will explain suitable scheme information and help you complete KYC online, wherever you are in India.</p>
           </div>
           {lead_form("plan", "Mutual Funds / SIP", "Start my SIP")}
         </div>

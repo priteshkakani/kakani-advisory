@@ -83,11 +83,11 @@ After 5 continuous years of cover, the insurer **cannot reject a claim for non-d
    ("How much cover", """
 There is no single right number, but these benchmarks help:
 | Situation | Starting point |
-| Single person, tier-2 city (e.g. Ahilyanagar, Nashik) | ₹10 lakh |
+| Single person, tier-2 or tier-3 city | ₹10 lakh |
 | Family of four, tier-2 city | ₹15–25 lakh floater |
-| Family in a metro, or treatment likely in Pune / Mumbai | ₹25–50 lakh |
+| Family in a metro, or treatment likely in a metro | ₹25–50 lakh |
 | Parents 60+ | ₹10–15 lakh each, or base + super top-up |
-Think about where you would be treated for something serious. Many families in smaller cities travel to Pune or Mumbai for complex surgery, where costs are higher. Check that the insurer's cashless network includes hospitals in both your city and the nearest metro.
+Think about where you would be treated for something serious. Many families in smaller cities travel to the nearest metro for complex surgery, where costs are higher. Check that the insurer's cashless network includes hospitals in both your city and the metro you would travel to.
 ## Ways to get high cover without a high premium
 1. Take a moderate base plan with a single-room-no-cap clause.
 2. Add a super top-up with the deductible equal to the base cover.

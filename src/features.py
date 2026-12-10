@@ -165,7 +165,7 @@ def expert_call_page():
     fields = (_sel("topic", "Topic", ["Start a SIP / mutual funds", "Review my mutual fund holdings", "Investing for retirement", "Investing for children's education", "PMS (₹50 lakh+)", "Bonds / corporate FDs", "SIF / AIF (register interest)",
                                       "NRI investing", "Tax saving", "Loans", "Insurance (information)", "Other"], True) +
               '<div class="form-row"><label>Preferred date<input name="date" type="date" required class="date-min-today" /></label>' + _sel("slot", "Time slot", slots, True) + "</div>" +
-              '<div class="form-row">' + _sel("language", "Language", ["English", "Hindi", "Marathi"]) + _sel("mode", "Call type", ["Phone call", "WhatsApp video", "Google Meet", "In person (Ahilyanagar)"]) + "</div>" +
+              '<div class="form-row">' + _sel("language", "Language", ["English", "Hindi", "Marathi"]) + _sel("mode", "Call type", ["Phone call", "WhatsApp video", "Google Meet", "In person (by appointment)"]) + "</div>" +
               '<label><span>What would you like to discuss? <span class="opt">(optional)</span></span><textarea name="note" rows="3" maxlength="500"></textarea></label>')
     expect = [("Understand you", "Your goals, timelines, existing investments and comfort with risk."), ("Clear information", "Product categories with costs, lock-ins, taxation and risks explained, plus the commission we receive."),
               ("Your requirements first", "If a product doesn't match what you've told us, we'll say so."), ("Written summary", "A short WhatsApp summary of what we discussed and next steps.")]

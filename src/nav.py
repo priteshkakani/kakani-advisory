@@ -50,7 +50,7 @@ NAV = [
     ]),
     ("Contact", [
         ("Get in touch", [("/expert-call/", "Book a consultation"), ("/#contact", "Send an enquiry"), ("/service-requests/", "Service requests and claims"), ("/review/", "Review us on Google"),
-                          ("https://wa.me/918618302179", "WhatsApp +91 86183 02179"), ("/ahilyanagar/", "Serving Ahilyanagar"), ("/raipur/", "Serving Raipur"), ("/dhamtari/", "Serving Dhamtari")]),
+                          ("https://wa.me/918618302179", "WhatsApp +91 86183 02179"), ("/invest-online/", "Invest online from anywhere in India")]),
     ]),
 ]
 
