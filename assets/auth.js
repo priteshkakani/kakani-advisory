@@ -33,6 +33,16 @@ async function start() {
   const auth = AU.getAuth(app);
   auth.languageCode = "en";
   const db = FS.getFirestore(app);
+  // Explicitly opt into emulators only from loopback hosts; production config never enables this.
+  if (CFG.useEmulators === true && ["localhost", "127.0.0.1"].includes(location.hostname)) {
+    const emulators = CFG.emulators || {};
+    if (emulators.firestore && emulators.firestore.host && Number(emulators.firestore.port)) {
+      FS.connectFirestoreEmulator(db, emulators.firestore.host, Number(emulators.firestore.port));
+    }
+    if (emulators.auth && emulators.auth.host && Number(emulators.auth.port)) {
+      AU.connectAuthEmulator(auth, `http://${emulators.auth.host}:${Number(emulators.auth.port)}`, { disableWarnings: true });
+    }
+  }
   let user = null, profile = null;
 
   const nextUrl = () => {
