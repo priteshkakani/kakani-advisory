@@ -339,15 +339,15 @@ def fd_compare_page():
              ("Complete KYC with the bank", "Most banks now open FDs online with Aadhaar-based video KYC, without opening a savings account in many cases."),
              ("Receive your FD receipt", "The bank issues the receipt directly to you. Interest and maturity are paid into your own bank account.")]
     st = "".join(f'<li class="hiw-step"><span class="hiw-no">{i+1}</span><h3>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(steps))
-    faqs = [("Which bank gives the highest FD rate?", f"As of {AS_OF}, small finance banks in this table offer the highest rates, around 7.4%–8.25% for regular depositors. Large banks offer about 6.4%–6.6%. Rates change often, so confirm on the bank's website."),
+    faqs = [("Which bank gives the highest FD rate?", f"In this {AS_OF} reference snapshot, Suryoday Small Finance Bank is listed at 8.25% for regular depositors on a 5-year tenure. This is not a live quote; senior-citizen rates and other banks' rates apply to different tenures and conditions. Confirm the exact rate and eligibility on the issuer's official website before booking."),
             ("Are small finance bank FDs safe?", "They are RBI-regulated scheduled banks, and deposits are insured by DICGC up to ₹5 lakh per depositor per bank, like any other bank."),
-            ("Can Kakani Wealth book a bank FD for me?", "Bank FDs are booked directly with the bank. We help you compare and choose, and we can invest for you in rated corporate FDs and bonds."),
+            ("Can Kakani Wealth book a bank FD for me?", "No. Bank FDs are booked directly with the bank. Kakani Wealth provides comparison information only and does not book bank FDs."),
             ("What is the difference between cumulative and payout FDs?", "Cumulative FDs reinvest interest and pay everything at maturity, so they earn more. Payout FDs pay interest monthly or quarterly for regular income.")]
     main = f'''    <main>
-{M.hero("Fixed Deposits", "Compare FD rates across banks", f"Highest FD rates for regular and senior citizens across public, private and small finance banks, updated {AS_OF}. Calculate your maturity amount in one click.", [("Fixed Deposits", "/fixed-deposits/"), ("Compare FD Rates", None)], "#rates", "Compare Rates")}
+{M.hero("Fixed Deposits", "Compare FD rates across banks", f"Indicative FD rates for regular and senior citizens across public, private and small finance banks, compiled {AS_OF}. Figures are not live quotes; confirm current issuer terms before booking.", [("Fixed Deposits", "/fixed-deposits/"), ("Compare FD Rates", None)], "#rates", "Compare Rates")}
       <section class="section fd-sec" id="rates">
         <div class="wrap">
-          <p class="info-note">Highest published card rates for deposits below ₹3 crore, compiled from public sources in {AS_OF}. Rates apply to specific tenures and change frequently; confirm on the bank's website before investing. Kakani Financial Services does not distribute bank FDs. This table is for comparison only.</p>
+          <p class="info-note">Indicative rates reported by third-party public sources for deposits below ₹3 crore, compiled {AS_OF}. This is not a live feed or an issuer-confirmed rate card. Tenure, deposit size, customer category and special conditions affect the actual rate. Confirm directly with the bank before booking. Kakani Financial Services does not distribute bank FDs; this table is for education and comparison only.</p>
           <div class="fd-bar">
             <div class="chips" id="fd-type"><button type="button" class="chip is-on" data-type="">All banks</button><button type="button" class="chip" data-type="Small finance bank">Small finance banks</button><button type="button" class="chip" data-type="Private">Private banks</button><button type="button" class="chip" data-type="Public sector">Public sector</button></div>
             <div class="seg-toggle" role="radiogroup" aria-label="Depositor type"><button type="button" class="seg-btn is-on" data-cit="general" role="radio" aria-checked="true">Regular</button><button type="button" class="seg-btn" data-cit="senior" role="radio" aria-checked="false">Senior citizen (60+)</button></div>
@@ -362,7 +362,7 @@ def fd_compare_page():
               <label>Tenure <output id="fc-yrs-o"></output><input type="range" id="fc-yrs" min="1" max="10" step="1" value="3" /></label>
               <label>Interest payout<select id="fc-pay"><option value="cum">Cumulative (at maturity)</option><option value="m">Monthly payout</option><option value="q">Quarterly payout</option></select></label>
               <div class="fc-out" id="fc-out" aria-live="polite"></div>
-              <p class="fc-warn" id="fc-warn" hidden>Amounts above ₹5 lakh per bank (including interest) are not fully covered by DICGC. Consider splitting across banks.</p>
+              <p class="fc-warn" id="fc-warn" hidden>Illustrative calculator only: the selected rate is a highest reported rate for specific tenure(s), not a quote for every tenure. Confirm the rate and maturity calculation with the bank. Amounts above ₹5 lakh per depositor per bank (including interest) are not fully covered by DICGC.</p>
               <a class="btn btn-accent" href="#apply" style="width:100%">Get Help Choosing</a>
             </aside>
           </div>
@@ -379,7 +379,7 @@ def fd_compare_page():
       <section class="section process" id="apply">
         <div class="wrap split split-top">
           <div><p class="eyebrow eyebrow-light">Talk To Us</p><h2>Want higher fixed income?</h2>
-            <p class="lede" style="color:#cfdbe6">We'll compare bank FDs, rated corporate FDs, bonds and debt funds for your amount, tenure and tax bracket, and help you invest in the products we distribute.</p>
+            <p class="lede" style="color:#cfdbe6">Bank FDs are booked directly with the bank. We can explain the differences between bank deposits, corporate FDs, bonds and debt funds; transaction routes for any non-bank product will be confirmed only where an authorised arrangement is active and disclosed.</p>
             <p style="margin-top:1rem"><a class="text-link" style="color:var(--accent)" href="/fixed-deposits/dicgc-fd-insurance/">How DICGC insurance protects your FD →</a></p></div>
           {M.lead_form("invest", "Corporate fixed deposits", "Fixed income enquiry")}
         </div>
@@ -431,7 +431,7 @@ def app_pages():
           <div class="phone-mock" aria-hidden="true">
             <div class="phone-screen">
               <div class="pm-bar"><img src="/assets/icons/icon-192.png" alt="" width="28" height="28" /><b>Kakani Wealth</b></div>
-              <div class="pm-card"><span>Compare FD rates</span><b>up to 8.25%</b></div>
+              <div class="pm-card"><span>FD rate snapshot</span><b>Check by tenure</b></div>
               <div class="pm-card"><span>SIP calculator</span><b>₹10,000 × 15 yrs</b></div>
               <div class="pm-card"><span>My reminders</span><b>Health policy · in 12 days</b></div>
               <div class="pm-grid"><i>MF</i><i>FD</i><i>Bonds</i><i>Loans</i><i>Insurance</i><i>Score</i></div>
