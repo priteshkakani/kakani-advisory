@@ -9,6 +9,7 @@ import products as P
 
 EFFECTIVE = "10 December 2026"
 VERSION = "v1.0"
+PAGE_VERSIONS = {"privacy-policy": "v1.2", "cookie-policy": "v1.1", "data-retention": "v1.1"}
 TBC = lambda t: f'<span class="tbc">[{t}]</span>'
 
 ENTITY = f'''<div class="table-wrap"><table class="mk-table legal-ids"><tbody>
@@ -54,7 +55,7 @@ PAGES = [
     ("privacy-policy", "Privacy Policy", "What personal data we collect, why, and your rights under the Digital Personal Data Protection Act, 2023.", [
         S("Who is responsible", ENTITY, f"We are the data fiduciary for data collected on this website. Contact for privacy matters: {CONTACT}"),
         S("What we collect",
-          UL("Enquiry details you type: name, mobile, email (optional), city, the product or service you ask about, approximate amount or range where asked, preferred contact time and any message. Website forms attempt to save these details to Firebase. If the database is unavailable or rejects a submission, up to five pending enquiry records may be kept in local storage in the browser used and retried automatically on a later visit. The record stays on that device until saved or cleared. A reference shown on screen is not proof that a lead was saved.",
+          UL("Enquiry details you type: name, mobile, email (optional), city, the product or service you ask about, approximate amount or range where asked, preferred contact time and any message. Website forms attempt to save these details to Firebase. If the database is unavailable or rejects a submission, up to five pending enquiry records may be kept in local storage in the browser used. The site retries them on a later visit; each pending record is removed when saved or after seven days, whichever comes first. Expired records are deleted from the browser queue. A reference shown on screen is not proof that a lead was saved.",
              "Your consent record: the consent text version and the time you agreed.",
              "How you reached us: source, campaign and landing page (from the link you used), stored on your device for up to 90 days and attached to an enquiry.",
              "Account details if you sign in: name, email, mobile, city, sign-in method, and reminders you add.",
@@ -77,14 +78,14 @@ PAGES = [
              "Complain to us first, then to the Data Protection Board of India."),
           f"To use any right: {CONTACT} We reply within {TBC('RESPONSE TIME, proposed 30 days, TO BE CONFIRMED')}."),
         S("Security", "Access to enquiry records is restricted by role: sales staff see only enquiries assigned to them, and every change is logged. Data is encrypted in transit (HTTPS)."),
-        S("Changes", f"Version {VERSION}, effective {EFFECTIVE}. We will update this page and its version if anything changes."),
+        S("Changes", f"Version v1.2, effective {EFFECTIVE}. We will update this page and its version if anything changes."),
     ]),
     ("cookie-policy", "Cookie Policy", "What this site stores in your browser.", [
         S("What we store",
           '<div class="table-wrap"><table class="mk-table"><thead><tr><th>Name</th><th>Where</th><th>Purpose</th><th>How long</th></tr></thead><tbody>'
           '<tr><td>kw_src</td><td>Local storage</td><td>Remembers which link or campaign brought you, attached to an enquiry</td><td>90 days</td></tr>'
           '<tr><td>kw_last_submit</td><td>Local storage</td><td>Prevents accidental double submission</td><td>Until cleared</td></tr>'
-          '<tr><td>kw_pending</td><td>Local storage</td><td>Keeps an enquiry that could not be sent because of a connection problem, then sends it on your next visit</td><td>Until sent</td></tr>'
+          '<tr><td>kw_pending</td><td>Local storage</td><td>Temporarily queues up to five enquiries that could not be saved, and retries them on a later visit</td><td>Up to 7 days or until saved</td></tr>'
           '<tr><td>kw_products</td><td>Session storage</td><td>Caches which products are available</td><td>5 minutes</td></tr>'
           '<tr><td>Firebase sign-in</td><td>IndexedDB</td><td>Keeps you signed in, only if you create an account</td><td>Until you sign out</td></tr>'
           '<tr><td>Service worker cache</td><td>Cache storage</td><td>Lets pages load faster and offline</td><td>Until updated</td></tr>'
@@ -154,6 +155,7 @@ PAGES = [
           '<div class="table-wrap"><table class="mk-table"><thead><tr><th>Data</th><th>Kept for</th></tr></thead><tbody>'
           f'<tr><td>Enquiries that did not lead to an investment</td><td>{TBC("PROPOSED: 3 years from last contact, TO BE CONFIRMED")}</td></tr>'
           f'<tr><td>Client records, consent and communication linked to transactions</td><td>{TBC("PERIOD REQUIRED UNDER SEBI / AMFI RECORD-KEEPING RULES, TO BE CONFIRMED BY COMPLIANCE REVIEW")}</td></tr>'
+          '<tr><td>Unsent website enquiries stored in the browser</td><td>Up to 7 days or until saved, whichever comes first</td></tr>'
           '<tr><td>Account profile and reminders</td><td>Until you delete your account</td></tr>'
           '<tr><td>Anonymous click counts</td><td>Up to 2 years</td></tr>'
           '<tr><td>Anti-spam marker (last 10 digits of mobile and the latest enquiry reference)</td><td>Overwritten on each enquiry; deleted with your data on request</td></tr>'
@@ -174,13 +176,14 @@ PAGES = [
 
 
 def legal_page(slug, title, lede, sections):
+    page_version = PAGE_VERSIONS.get(slug, VERSION)
     others = "".join(f'<li><a href="/legal/{s}/"{" aria-current=\"page\"" if s == slug else ""}>{t}</a></li>' for s, t, _l, _x in PAGES)
     main = f'''    <main>
 {M.hero("Legal", title, lede, [("Legal", "/legal/"), (title, None)], "/legal/grievance-redressal/", "Raise a grievance")}
       <section class="section">
         <div class="wrap legal-wrap">
           <article class="legal-body">
-            <p class="legal-meta">Version {VERSION} · Effective {EFFECTIVE}</p>
+            <p class="legal-meta">Version {page_version} · Effective {EFFECTIVE}</p>
             {"".join(sections)}
             <p class="legal-meta">Text in [square brackets] is information we have not yet confirmed. Questions: {CONTACT}</p>
           </article>
