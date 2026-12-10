@@ -276,7 +276,10 @@ def write(rel, html):
     import compliance
     import seo
     import cards
+    import pillar
+    pillar.ensure()
     html = cards.enhance(rel, html)
+    html = pillar.enhance(rel, html)
     html = compliance.apply(rel, html)
     html = seo.enhance(rel, html)
     path = os.path.join(ROOT, rel)
@@ -916,4 +919,7 @@ if __name__ == "__main__":
     local.build_all()
     import cards
     cards.build_all()
+    import pillar
+    pillar.ensure()
+    pillar.build_all()
     sitemap()

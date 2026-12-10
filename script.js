@@ -898,3 +898,24 @@ window.addEventListener("load", () => {
   sels.forEach(function (s) { s.addEventListener("change", render); });
   render();
 })();
+
+/* ---- Pillar guide tabs: highlight the section in view ---- */
+(function () {
+  var tabs = document.querySelectorAll(".pl-tab");
+  if (!tabs.length || !("IntersectionObserver" in window)) return;
+  var bar = document.querySelector(".pl-tabs");
+  var hdr = document.querySelector(".site-header");
+  function fit() { if (hdr && bar) bar.style.top = (hdr.getBoundingClientRect().height - 1) + "px"; }
+  fit(); window.addEventListener("resize", fit);
+  var map = {};
+  tabs.forEach(function (t) { map[t.getAttribute("href").slice(1)] = t; });
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      tabs.forEach(function (t) { t.classList.remove("is-active"); });
+      var t = map[e.target.id];
+      if (t) { t.classList.add("is-active"); try { bar.scrollTo({ left: t.offsetLeft - 40, behavior: "smooth" }); } catch (x) {} }
+    });
+  }, { rootMargin: "-160px 0px -60% 0px" });
+  document.querySelectorAll(".pl-sec").forEach(function (s) { io.observe(s); });
+})();

@@ -15,6 +15,8 @@ NAV = [
                    ("/bonds/capital-gain-bonds/", "54EC capital gain bonds"), ("/bonds/how-to-invest-in-bonds/", "How to invest in bonds")]),
         ("Deposits", [("/fixed-deposits/", "All fixed deposits"), ("/fixed-deposits/compare-fd-rates/", "Compare deposit rates"), ("/fixed-deposits/corporate-fd/", "Corporate FDs"),
                       ("/fixed-deposits/small-finance-bank-fd/", "Small finance bank FDs"), ("/fixed-deposits/senior-citizen-fd/", "Senior citizen FDs"), ("/fixed-deposits/post-office-fd/", "Post Office deposits")]),
+        ("Small savings", [("/investments/ppf/", "PPF"), ("/investments/sukanya-samriddhi-yojana/", "Sukanya Samriddhi Yojana"), ("/investments/senior-citizen-savings-scheme/", "Senior Citizen Savings Scheme"),
+                           ("/nps/", "NPS")]),
     ]),
     ("Loans", [
         ("For business", [("/loans/business-loan/", "Business loan"), ("/loans/cgtmse-loan/", "Collateral-free MSME loan"), ("/loans/machinery-loan/", "Machinery loan"),
@@ -48,7 +50,7 @@ NAV = [
     ]),
     ("Contact", [
         ("Get in touch", [("/expert-call/", "Book a consultation"), ("/#contact", "Send an enquiry"), ("/service-requests/", "Service requests and claims"), ("/review/", "Review us on Google"),
-                          ("https://wa.me/918618302179", "WhatsApp +91 86183 02179"), ("/raipur/", "Serving Raipur"), ("/dhamtari/", "Serving Dhamtari")]),
+                          ("https://wa.me/918618302179", "WhatsApp +91 86183 02179"), ("/ahilyanagar/", "Serving Ahilyanagar"), ("/raipur/", "Serving Raipur"), ("/dhamtari/", "Serving Dhamtari")]),
     ]),
 ]
 
