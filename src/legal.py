@@ -123,11 +123,11 @@ PAGES = [
     ]),
     ("bond-distribution", "Bond Distribution Disclosure", "Current status of bond and corporate FD information on this website.", [
         S("Current status", "Kakani Wealth is not an Online Bond Platform Provider (OBPP). No OBPP partner is currently identified as active on this website. Bond and corporate FD pages are educational and enquiry-only; no transaction is offered through Kakani Wealth unless an authorised arrangement is confirmed and disclosed here."),
-        S("Our role", "We explain the product and the process and help you with the platform's onboarding. Kakani Wealth is not an OBPP or stockbroker, does not hold securities and never accepts your money."),
+        S("Our role", "We provide general product information only. We do not execute bond transactions, operate an OBPP, hold securities or accept investment money."),
         S("What to check for every bond", UL("Issuer and instrument type", "Credit rating and rating agency", "Coupon, yield to maturity and payment frequency", "Maturity date and any call or put options", "Secured or unsecured", "Minimum investment", "Liquidity before maturity", "Tax treatment of interest and gains", "Offer document or information memorandum")),
         S("Risks", P.PRODUCTS["bonds"][3]),
-        S("Fees", "We may receive a fee from the OBPP or issuer. We disclose it before you invest."),
-        S("Sharing your details", "We share your enquiry with the partner platform only if you tick the specific partner-sharing consent on the form."),
+        S("Fees", "No bond or corporate FD distribution fee is represented as currently available through Kakani Wealth. Any future remuneration and conflicts will be disclosed before a transaction."),
+        S("Sharing your details", "We do not currently share bond or corporate FD enquiries with an OBPP partner. If a partner arrangement becomes active, the partner name and separate consent wording will be published before any data is shared."),
     ]),
     ("grievance-redressal", "Grievance Redressal Policy", "How to raise a complaint and where to escalate.", [
         S("Step 1: Contact us", f"Grievance officer: Pritesh Kakani {TBC('OR A DIFFERENT DESIGNATED OFFICER, TO BE CONFIRMED')}. {CONTACT} Please include your name, mobile and enquiry reference (KW-…) if you have one.",
