@@ -1,0 +1,13 @@
+{
+  "name": "kakani-wealth-quality-checks",
+  "private": true,
+  "scripts": {
+    "test:firestore": "firebase emulators:exec --only firestore --project kakani-wealth-rules-test \"node tests/firestore-rules.test.cjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "3.0.3",
+    "firebase": "10.12.2",
+    "firebase-tools": "13.29.2",
+    "playwright": "1.49.1"
+  }
+}
