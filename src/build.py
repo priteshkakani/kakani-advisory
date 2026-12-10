@@ -11,7 +11,7 @@ SITE = "Kakani Wealth"
 LEGAL = "Pritesh Kakani (trading as Kakani Financial Services)"
 import products as _PR
 PRODUCT_DEFAULTS = _PR.defaults_js()
-REG = "AMFI-Registered MFD · ARN-373766 · EUIN E717134 · APMI-Registered PMS Distributor · APRN10835"
+REG = "AMFI-Registered Mutual Fund Distributor · ARN-373766 · EUIN E717134"
 PHONE = "+91 86183 02179"
 WA = "https://wa.me/918618302179"
 EMAIL = "priteshkakani@outlook.com"
