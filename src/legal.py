@@ -54,7 +54,7 @@ PAGES = [
     ("privacy-policy", "Privacy Policy", "What personal data we collect, why, and your rights under the Digital Personal Data Protection Act, 2023.", [
         S("Who is responsible", ENTITY, f"We are the data fiduciary for data collected on this website. Contact for privacy matters: {CONTACT}"),
         S("What we collect",
-          UL("Enquiry details you type: name, mobile, email (optional), city, the product you ask about, approximate amount or range where asked, preferred contact time and any message.",
+          UL("Enquiry details you type: name, mobile, email (optional), city, the product or service you ask about, approximate amount or range where asked, preferred contact time and any message. Website forms attempt to save these details to Firebase. If the database is unavailable or rejects a submission, the site may keep a pending copy in browser storage and offer WhatsApp as an alternative. A reference shown on screen is not proof that a lead was saved.",
              "Your consent record: the consent text version and the time you agreed.",
              "How you reached us: source, campaign and landing page (from the link you used), stored on your device for up to 90 days and attached to an enquiry.",
              "Account details if you sign in: name, email, mobile, city, sign-in method, and reminders you add.",
@@ -67,7 +67,7 @@ PAGES = [
              "To send marketing only if you separately opt in; you can opt out any time.")),
         S("Who we share it with",
           "Only as needed for what you asked: the AMC, RTA, exchange platform or portfolio manager when you invest; for bonds or corporate FDs, the named partner platform, only with your specific consent on the form; our team members who handle your enquiry. We do not sell personal data.",
-          "Service providers: Google Firebase (database and sign-in, data stored in Mumbai, India), Google Calendar (if you book a call), GitHub Pages (website hosting), WhatsApp (only if you choose to message us)."),
+          "Service providers may include Google Firebase (database and sign-in), Google Calendar (if you book a call), GitHub Pages (website hosting) and WhatsApp (only if you choose to message us). Actual storage location depends on the Firebase project configuration. Pending enquiry data in your browser is not proof of receipt by Kakani Wealth."),
         S("How long we keep it", "See our <a href=\"/legal/data-retention/\">Data Retention and Deletion Policy</a>."),
         S("Your rights",
           UL("Ask what personal data we hold about you and how it is used.",
