@@ -110,7 +110,7 @@ def _sel(name, label, opts, chosen=None):
 
 def lead_form(kind, chosen=None, title="Send an enquiry"):
     base = ('<label>Full name<input name="name" required autocomplete="name" /></label>'
-            '<div class="form-row"><label>Mobile<input name="phone" type="tel" required autocomplete="tel" pattern="[+0-9 ()\-]{10,}" /></label>'
+            '<div class="form-row"><label>Mobile<input name="phone" type="tel" required autocomplete="tel" pattern="[+0-9 ]{10,}" /></label>'
             '<label><span>Email <span class="opt">(optional)</span></span><input name="email" type="email" autocomplete="email" /></label></div>'
             '<label>City<input name="city" required placeholder="e.g. Pune" /></label>')
     if kind == "invest":
