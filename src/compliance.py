@@ -70,7 +70,7 @@ def cta(rel):
     if k == "bankfd":
         return ("Compare bank FD rates", "/fixed-deposits/compare-fd-rates/") if "compare-fd-rates" not in p else ("Calculate FD maturity", C + "fd-calculator/")
     if k == "loans":
-        kind = ("business" if any(w in p for w in ("business", "msme", "mudra", "pmegp", "cgtmse", "working-capital", "startup", "dairy", "goat", "poultry", "letter-of-credit", "professional", "loan-for-ca", "term-loan"))
+        kind = ("business" if any(w in p for w in ("business", "msme", "mudra", "pmegp", "cgtmse", "working-capital", "startup", "dairy", "goat", "poultry", "letter-of-credit", "professional", "loan-for-ca", "term-loan", "machinery", "commercial-vehicle"))
                 else "home" if any(w in p for w in ("home", "plot", "construction", "renovation", "nri-home")) else "personal" if "personal" in p or "lakh-personal" in p else "")
         return (f"Check {kind + ' ' if kind else ''}loan eligibility", C + "loan-eligibility-calculator/")
     if k == "ins":
@@ -105,6 +105,10 @@ def apply(rel, html):
     k = status_key(rel)
     if k:
         html = html.replace('class="contact-form lead-form"', f'class="contact-form lead-form" data-pkey="{k}"')
+        if P.PRODUCTS[k][1] == P.PARTNER:
+            pc = ('<label class="consent"><input type="checkbox" name="partner_consent" /> <span>Optional: I agree that Kakani Wealth may share my name, mobile and this enquiry '
+                  'with its SEBI-registered online bond platform partner, after telling me the partner\'s name. <a href="/legal/bond-distribution/">How this works</a></span></label>')
+            html = re.sub(r'(<form class="contact-form lead-form"[^>]*>.*?)(<label class="consent">)', lambda m: m.group(1) + pc + m.group(2), html, flags=re.S)
         if not P.can_transact(k):
             html = html.replace('<button class="btn btn-accent" type="submit">Send enquiry</button>', '<button class="btn btn-accent" type="submit">Register interest</button>')
     return html

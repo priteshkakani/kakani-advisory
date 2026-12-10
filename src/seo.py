@@ -1,0 +1,55 @@
+"""Build-time SEO additions: BreadcrumbList and Article structured data, sharper short titles, noindex for utility pages."""
+import datetime
+import html as H
+import json
+import re
+
+GUIDE_ROOTS = ("loans", "insurance", "mutual-funds", "bonds", "fixed-deposits", "credit-cards", "credit-score", "services", "learn", "nps")
+NOINDEX = ("404.html", "offline/", "admin/", "login/", "account/", "partner-portal/")
+SECTION_NAMES = {"loans": "Loans", "insurance": "Insurance", "mutual-funds": "Mutual Funds", "bonds": "Bonds", "fixed-deposits": "Fixed Deposits",
+                 "credit-cards": "Credit Cards", "credit-score": "Credit Score", "services": "Services", "calculators": "Calculators", "legal": "Legal",
+                 "learn": "Learn", "investments": "Investments", "nps": "NPS", "about": "About", "raipur": "Raipur", "dhamtari": "Dhamtari"}
+TODAY = datetime.date.today().isoformat()
+
+
+def _text(s):
+    return H.unescape(re.sub(r"<[^>]+>", "", s or "")).strip()
+
+
+def enhance(rel, html):
+    if rel.startswith(NOINDEX) and 'name="robots"' not in html:
+        html = html.replace("<title>", '<meta name="robots" content="noindex, follow" />\n    <title>', 1)
+    if rel == "index.html" or rel.startswith(NOINDEX):
+        return html
+    parts = rel.replace("index.html", "").strip("/").split("/")
+    m = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S)
+    h1 = _text(m.group(1)) if m else ""
+    # Sharper titles where the existing one is just "X | Kakani Wealth"
+    tm = re.search(r"<title>(.*?)</title>", html, re.S)
+    if tm and h1:
+        t = tm.group(1)
+        base = t.split(" | ")[0]
+        if len(t) < 38 and len(h1) > len(base) + 6:
+            new = h1
+            if len(new) > 58:
+                new = h1[:57].rsplit(" ", 1)[0].rstrip(",;:")
+                while new.split(" ")[-1].lower() in ("for", "and", "or", "to", "the", "with", "of", "a", "an", "in", "on", "your", "you"):
+                    new = new.rsplit(" ", 1)[0].rstrip(",;:")
+            html = html.replace(f"<title>{t}</title>", f"<title>{H.escape(new, quote=False)} | Kakani Wealth</title>", 1)
+    # Breadcrumbs
+    items = [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://kakaniwealth.com/"}]
+    url = "https://kakaniwealth.com/"
+    for i, seg in enumerate(parts):
+        url += seg + "/"
+        last = i == len(parts) - 1
+        name = (h1.split(":")[0] if last and h1 else SECTION_NAMES.get(seg, seg.replace("-", " ").capitalize()))
+        items.append({"@type": "ListItem", "position": i + 2, "name": name[:80], "item": url})
+    ld = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items}]
+    if parts[0] in GUIDE_ROOTS and len(parts) >= 2 and h1:
+        dm = re.search(r'<meta name="description" content="([^"]*)"', html)
+        ld.append({"@context": "https://schema.org", "@type": "Article", "headline": h1[:110], "description": _text(dm.group(1)) if dm else "",
+                   "author": {"@type": "Person", "name": "Pritesh Kakani", "url": "https://kakaniwealth.com/about/"},
+                   "publisher": {"@type": "Organization", "name": "Kakani Wealth", "logo": {"@type": "ImageObject", "url": "https://kakaniwealth.com/assets/icons/icon-512.png"}},
+                   "dateModified": TODAY, "mainEntityOfPage": url, "inLanguage": "en-IN"})
+    tags = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False).replace("</", "<\\/")}</script>' for x in ld)
+    return html.replace("</head>", f"    {tags}\n  </head>", 1)

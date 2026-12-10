@@ -1017,3 +1017,6 @@ p { margin: 0; }
 .crm-modal[hidden], .crm-drawer[hidden], .crm-toast[hidden], .crm-panel[hidden], [data-need][hidden] { display: none !important; }
 .crm-tiles b { font-size: 1.6rem; } .crm-tiles b.nd { font-size: 1rem; color: #5f6d7a; font-weight: 600; }
 .site-footer .brand { align-items: flex-start; } .site-footer .brand-text { white-space: normal; min-width: 0; } .site-footer .brand-tag { display: block; white-space: normal; line-height: 1.35; }
+.kw-consent { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; z-index: 90; background: #0e2a47; color: #fff; border-radius: 12px; padding: 1rem 1.2rem; display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; box-shadow: 0 10px 30px rgba(0,0,0,.25); max-width: 980px; margin: 0 auto; }
+.kw-consent p { margin: 0; flex: 1 1 320px; font-size: .92rem; } .kw-consent a { color: var(--accent, #f0b44c); } .kw-consent div { display: flex; gap: .5rem; }
+.split > *, .legal-wrap > *, .legal-body { min-width: 0; } .legal-body { overflow-wrap: anywhere; } .consent span { overflow-wrap: anywhere; }

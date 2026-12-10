@@ -154,6 +154,8 @@ def footer():
           <a href="/#risk-profiler">Risk Profiler</a>
           <a href="/#faq">FAQs</a>
           <a href="/legal/">Legal &amp; Disclosures</a>
+          <a href="/raipur/">Serving Raipur</a>
+          <a href="/dhamtari/">Serving Dhamtari</a>
           <a href="/#contact">Contact</a>
         </div>
         <div>
@@ -265,6 +267,7 @@ def page(title, desc, main, body_attr=""):
 {main}
 {footer()}
     <script>window.KW_PRODUCT_DEFAULTS={PRODUCT_DEFAULTS};</script>
+    <script src="/assets/analytics.js?v={_v('assets/analytics.js')}"></script>
     <script src="/script.js?v={_v('script.js')}"></script>
     <script src="/assets/firebase-config.js?v={_v('assets/firebase-config.js')}"></script>
     <script type="module" src="/assets/auth.js?v={_v('assets/auth.js')}"></script>
@@ -279,7 +282,9 @@ def write(rel, html):
     url = "https://kakaniwealth.com/" + ("" if rel in ("index.html",) else rel.replace("index.html", ""))
     html = html.replace("__PAGEURL__", url)
     import compliance
+    import seo
     html = compliance.apply(rel, html)
+    html = seo.enhance(rel, html)
     path = os.path.join(ROOT, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
@@ -909,4 +914,6 @@ if __name__ == "__main__":
     legal.build_all()
     import nps
     nps.build_all()
+    import local
+    local.build_all()
     sitemap()

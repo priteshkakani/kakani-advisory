@@ -513,6 +513,7 @@
         <div class="cf-actions"><a class="btn btn-primary" href="${waLink(ref, escH(name), what)}" target="_blank" rel="noopener noreferrer">Continue on WhatsApp (optional)</a>
         <a class="text-link" href="/expert-call/">Book a call with Pritesh →</a></div></div>`;
       if (window.kwTrack) window.kwTrack("lead_saved", form.dataset.kind || "form");
+      if (window.kwEvent) window.kwEvent("generate_lead", { form: form.dataset.kind || form.id, product: form.dataset.pkey || "" });
       return;
     }
     if (res.code === "denied") {
@@ -759,7 +760,17 @@
   document.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest('a[href*="wa.me/"]');
     if (a && window.kwTrack) window.kwTrack("wa_click", (a.textContent || "").trim().slice(0, 60));
+    const ev = window.kwEvent || (() => {});
+    if (a) ev("whatsapp_click", { label: (a.textContent || "").trim() });
+    const btn = e.target.closest && e.target.closest("a.btn, button.btn");
+    if (btn && !a && btn.type !== "submit") ev("cta_click", { label: (btn.textContent || "").trim() });
+    if (e.target.closest && e.target.closest('a[href^="/expert-call/"], a[href="#book"]')) ev("booking_open", {});
   }, true);
+  // Form starts: first interaction with an enquiry form (no field values are sent)
+  document.addEventListener("focusin", (e) => {
+    const f = e.target.closest && e.target.closest(".lead-form, #contact-form");
+    if (f && !f.dataset.started) { f.dataset.started = "1"; (window.kwEvent || (() => {}))("form_start", { form: f.dataset.kind || f.id, product: f.dataset.pkey || "" }); }
+  });
 })();
 
 /* Appointment booking embed (Google Calendar appointment schedule) */

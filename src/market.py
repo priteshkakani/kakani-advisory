@@ -68,7 +68,7 @@ MEGA = {
          _l("bonds-in-india", "corporate-bonds", "government-bonds", "tax-free-bonds", "floating-rate-bonds", "capital-gain-bonds",
             "zero-coupon-bonds", "sovereign-gold-bonds", "how-to-invest-in-bonds")),
         ("Wealth &amp; HNI", [("/services/sif/", "Specialised Investment Funds (SIF) · Coming soon"), ("/services/pms/", "Portfolio Management Services"),
-                              ("/services/aif/", "Alternative Investment Funds · Coming soon"), ("/portfolio-planning/", "Goal-Based Investing"),
+                              ("/services/aif/", "Alternative Investment Funds · Coming soon"), ("/nps/", "NPS · Education"), ("/portfolio-planning/", "Goal-Based Investing"),
                               ("/#nri", "NRI Desk"), ("/investments/", "All Investments")]),
     ],
     "Loans": [(h, [(u, l) for l, u in links]) for h, _, links in DL.LOAN_DIRECTORY],

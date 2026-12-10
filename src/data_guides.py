@@ -212,7 +212,7 @@ G("fd-vs-mutual-funds", "fixed-deposits", "FD vs mutual funds",
 
 G("fd-vs-rd", "fixed-deposits", "FD vs RD",
   "FD vs RD: lump sum or monthly saving?",
-  "An FD invests a lump sum once; an RD builds savings month by month. Both offer fixed, guaranteed returns.",
+  "An FD invests a lump sum once; an RD builds savings month by month. Both pay a fixed rate locked in at booking.",
   [("FD", "One-time deposit"), ("RD", "Monthly instalments"), ("Rates", "Usually similar"), ("Tax", "Same: slab rate")],
   ["If you already have the money, an FD earns interest on the full amount from day one, so it earns more than an RD at the same rate.",
    "If you are saving from monthly income, an RD builds the habit and locks today's rate for future instalments."],
