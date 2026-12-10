@@ -50,7 +50,7 @@ def quote_box():
         note = f'<p class="q-note">{INS_TAB_NOTE}</p>' if kind == "insurance" else ""
         panels += f'''<form class="lead-form quote-form" data-kind="{kind}" data-panel="{k}"{" hidden" if i else ""}>
             <div class="q-fields"><label>Full name<input name="name" required autocomplete="name" /></label>
-            <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ()\-]{{10,}}" autocomplete="tel" /></label>
+            <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ]{{10,}}" autocomplete="tel" /></label>
             {spec}</div>
             <label class="consent"><input type="checkbox" name="consent" required checked /> <span>I agree to be contacted about this enquiry.</span></label>
             <div class="q-actions"><button class="btn btn-accent" type="submit">Send to Pritesh</button><a class="text-link" href="{link}">Compare {E(n)} →</a></div>
@@ -150,7 +150,7 @@ def _form(kind, title, fields, button="Send On WhatsApp"):
     return f'''<form class="contact-form lead-form" data-kind="{kind}">
             <h3>{title}</h3>
             <label>Full name<input name="name" required autocomplete="name" /></label>
-            <div class="form-row"><label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ()\-]{{10,}}" autocomplete="tel" /></label>
+            <div class="form-row"><label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ]{{10,}}" autocomplete="tel" /></label>
             <label><span>Email <span class="opt">(optional)</span></span><input name="email" type="email" autocomplete="email" /></label></div>
             {fields}
             <label class="consent"><input type="checkbox" name="consent" required /> <span>I agree to be contacted by Kakani Financial Services about this request.</span></label>

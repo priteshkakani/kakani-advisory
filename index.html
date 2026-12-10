@@ -110,63 +110,63 @@
           <div class="qtabs" role="tablist" aria-label="Products"><button type="button" role="tab" class="qtab is-on" data-tab="sip" aria-selected="true"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M4 26 L12 16 L18 21 L30 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Mutual Funds</button><button type="button" role="tab" class="qtab" data-tab="fd" aria-selected="false"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M19 6 A13 13 0 1 1 18.9 6 M19 11 V19 L25 23" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Fixed Deposits</button><button type="button" role="tab" class="qtab" data-tab="bonds" aria-selected="false"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M6 10 H32 V28 H6 Z M6 16 H32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Bonds</button><button type="button" role="tab" class="qtab" data-tab="hni" aria-selected="false"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M6 30 H32 M10 26 V16 H16 V26 M20 26 V10 H26 V26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>PMS · AIF · SIF</button><button type="button" role="tab" class="qtab" data-tab="loan" aria-selected="false"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M6 14 L19 6 L32 14 M9 14 V28 M16 14 V28 M22 14 V28 M29 14 V28 M6 30 H32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Loans</button><button type="button" role="tab" class="qtab" data-tab="health" aria-selected="false"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M19 32 C8 24 4 18 4 13 A7 7 0 0 1 19 9 A7 7 0 0 1 34 13 C34 18 30 24 19 32 Z M14 18 H24 M19 13 V23" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Health</button><button type="button" role="tab" class="qtab" data-tab="term" aria-selected="false"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M19 5 L31 10 V18 C31 25 25 30 19 32 C13 30 7 25 7 18 V10 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Term Life</button><button type="button" role="tab" class="qtab" data-tab="car" aria-selected="false"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M6 24 V18 L10 11 H28 L32 18 V24 Z M11 28 A2 2 0 1 0 11.1 28 M27 28 A2 2 0 1 0 27.1 28 M6 18 H32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Car</button><button type="button" role="tab" class="qtab" data-tab="bike" aria-selected="false"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M10 26 A5 5 0 1 0 10.1 26 M28 26 A5 5 0 1 0 28.1 26 M10 26 L17 15 H24 L28 26 M15 12 H20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Bike</button></div>
           <form class="lead-form quote-form" data-kind="invest" data-panel="sip">
             <div class="q-fields"><label>Full name<input name="name" required autocomplete="name" /></label>
-            <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ()\-]{10,}" autocomplete="tel" /></label>
+            <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ]{10,}" autocomplete="tel" /></label>
             <input type="hidden" name="product" value="Mutual funds / SIP" /><label>I want to invest<select name="amount"><option>₹1,000 – 5,000 a month</option><option>₹5,000 – 25,000 a month</option><option>₹25,000+ a month</option><option>A lump sum</option></select></label></div>
             <label class="consent"><input type="checkbox" name="consent" required checked /> <span>I agree to be contacted about this enquiry.</span></label>
             <div class="q-actions"><button class="btn btn-accent" type="submit">Send to Pritesh</button><a class="text-link" href="/mutual-funds/">Compare Mutual Funds →</a></div>
             
           </form><form class="lead-form quote-form" data-kind="invest" data-panel="fd" hidden>
             <div class="q-fields"><label>Full name<input name="name" required autocomplete="name" /></label>
-            <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ()\-]{10,}" autocomplete="tel" /></label>
+            <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ]{10,}" autocomplete="tel" /></label>
             <input type="hidden" name="product" value="Corporate fixed deposits" /><label>Amount<select name="amount"><option>Under ₹1 lakh</option><option>₹1 – 10 lakh</option><option>₹10 – 50 lakh</option><option>Above ₹50 lakh</option></select></label></div>
             <label class="consent"><input type="checkbox" name="consent" required checked /> <span>I agree to be contacted about this enquiry.</span></label>
             <div class="q-actions"><button class="btn btn-accent" type="submit">Send to Pritesh</button><a class="text-link" href="/fixed-deposits/">Compare Fixed Deposits →</a></div>
             
           </form><form class="lead-form quote-form" data-kind="invest" data-panel="bonds" hidden>
             <div class="q-fields"><label>Full name<input name="name" required autocomplete="name" /></label>
-            <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ()\-]{10,}" autocomplete="tel" /></label>
+            <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ]{10,}" autocomplete="tel" /></label>
             <input type="hidden" name="product" value="Bonds" /><label>Amount<select name="amount"><option>Under ₹1 lakh</option><option>₹1 – 10 lakh</option><option>₹10 – 50 lakh</option><option>Above ₹50 lakh</option></select></label></div>
             <label class="consent"><input type="checkbox" name="consent" required checked /> <span>I agree to be contacted about this enquiry.</span></label>
             <div class="q-actions"><button class="btn btn-accent" type="submit">Send to Pritesh</button><a class="text-link" href="/bonds/">Compare Bonds →</a></div>
             
           </form><form class="lead-form quote-form" data-kind="invest" data-panel="hni" hidden>
             <div class="q-fields"><label>Full name<input name="name" required autocomplete="name" /></label>
-            <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ()\-]{10,}" autocomplete="tel" /></label>
+            <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ]{10,}" autocomplete="tel" /></label>
             <label>Product<select name="product"><option>Specialised Investment Funds (SIF)</option><option>Portfolio Management Services (PMS)</option><option>Alternative Investment Funds (AIF)</option><option>Not sure yet</option></select></label><label>Amount<select name="amount"><option>₹10 – 50 lakh</option><option>₹50 lakh – ₹1 crore</option><option>Above ₹1 crore</option></select></label></div>
             <label class="consent"><input type="checkbox" name="consent" required checked /> <span>I agree to be contacted about this enquiry.</span></label>
             <div class="q-actions"><button class="btn btn-accent" type="submit">Send to Pritesh</button><a class="text-link" href="/investments/">Compare PMS · AIF · SIF →</a></div>
             
           </form><form class="lead-form quote-form" data-kind="loan" data-panel="loan" hidden>
             <div class="q-fields"><label>Full name<input name="name" required autocomplete="name" /></label>
-            <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ()\-]{10,}" autocomplete="tel" /></label>
+            <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ]{10,}" autocomplete="tel" /></label>
             <label>Loan type<select name="product"><option>Personal loan</option><option>Home loan</option><option>Business loan</option><option>Loan against property</option><option>Loan against mutual funds</option><option>Car loan</option><option>Gold loan</option><option>Education loan</option></select></label><label>Loan amount (₹)<input name="loan_amount" type="number" min="10000" step="10000" /></label></div>
             <label class="consent"><input type="checkbox" name="consent" required checked /> <span>I agree to be contacted about this enquiry.</span></label>
             <div class="q-actions"><button class="btn btn-accent" type="submit">Send to Pritesh</button><a class="text-link" href="/loans/">Compare Loans →</a></div>
             
           </form><form class="lead-form quote-form" data-kind="insurance" data-panel="health" hidden>
             <div class="q-fields"><label>Full name<input name="name" required autocomplete="name" /></label>
-            <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ()\-]{10,}" autocomplete="tel" /></label>
+            <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ]{10,}" autocomplete="tel" /></label>
             <input type="hidden" name="product" value="Health insurance" /><label>Cover for<select name="members"><option>Myself</option><option>Me + spouse</option><option>Family with children</option><option>Parents</option></select></label><label>Eldest member's age<input name="age" type="number" min="0" max="99" /></label></div>
             <label class="consent"><input type="checkbox" name="consent" required checked /> <span>I agree to be contacted about this enquiry.</span></label>
             <div class="q-actions"><button class="btn btn-accent" type="submit">Send to Pritesh</button><a class="text-link" href="/insurance/health-insurance/">Compare Health →</a></div>
             <p class="q-note">Insurance: information and interest registration only. We are not yet an IRDAI-registered intermediary.</p>
           </form><form class="lead-form quote-form" data-kind="insurance" data-panel="term" hidden>
             <div class="q-fields"><label>Full name<input name="name" required autocomplete="name" /></label>
-            <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ()\-]{10,}" autocomplete="tel" /></label>
+            <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ]{10,}" autocomplete="tel" /></label>
             <input type="hidden" name="product" value="Term insurance" /><label>Your age<input name="age" type="number" min="18" max="65" /></label><label>Cover<select name="cover"><option>₹50 lakh</option><option>₹1 crore</option><option>₹2 crore</option><option>₹5 crore</option><option>Help me decide</option></select></label></div>
             <label class="consent"><input type="checkbox" name="consent" required checked /> <span>I agree to be contacted about this enquiry.</span></label>
             <div class="q-actions"><button class="btn btn-accent" type="submit">Send to Pritesh</button><a class="text-link" href="/insurance/term-insurance/">Compare Term Life →</a></div>
             <p class="q-note">Insurance: information and interest registration only. We are not yet an IRDAI-registered intermediary.</p>
           </form><form class="lead-form quote-form" data-kind="insurance" data-panel="car" hidden>
             <div class="q-fields"><label>Full name<input name="name" required autocomplete="name" /></label>
-            <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ()\-]{10,}" autocomplete="tel" /></label>
+            <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ]{10,}" autocomplete="tel" /></label>
             <input type="hidden" name="product" value="Car insurance" /><label>Car registration number<input name="reg_no" type="text" placeholder="e.g. MH16 AB 1234" maxlength="13" style="text-transform:uppercase" /></label></div>
             <label class="consent"><input type="checkbox" name="consent" required checked /> <span>I agree to be contacted about this enquiry.</span></label>
             <div class="q-actions"><button class="btn btn-accent" type="submit">Send to Pritesh</button><a class="text-link" href="/insurance/car-insurance/">Compare Car →</a></div>
             <p class="q-note">Insurance: information and interest registration only. We are not yet an IRDAI-registered intermediary.</p>
           </form><form class="lead-form quote-form" data-kind="insurance" data-panel="bike" hidden>
             <div class="q-fields"><label>Full name<input name="name" required autocomplete="name" /></label>
-            <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ()\-]{10,}" autocomplete="tel" /></label>
+            <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ]{10,}" autocomplete="tel" /></label>
             <input type="hidden" name="product" value="Two-wheeler insurance" /><label>Bike registration number<input name="reg_no" type="text" placeholder="e.g. MH16 XY 5678" maxlength="13" style="text-transform:uppercase" /></label></div>
             <label class="consent"><input type="checkbox" name="consent" required checked /> <span>I agree to be contacted about this enquiry.</span></label>
             <div class="q-actions"><button class="btn btn-accent" type="submit">Send to Pritesh</button><a class="text-link" href="/insurance/two-wheeler-insurance/">Compare Bike →</a></div>
@@ -561,7 +561,7 @@
             <div id="quiz-questions"></div>
             <div class="quiz-contact">
               <label>Your name<input name="qname" required autocomplete="name" /></label>
-              <label>Mobile (with country code)<input name="qphone" type="tel" required autocomplete="tel" pattern="[+0-9 ()\-]{8,}" /></label>
+              <label>Mobile (with country code)<input name="qphone" type="tel" required autocomplete="tel" pattern="[+0-9 ]{8,}" /></label>
             </div>
             <button type="submit" class="btn btn-primary">See My Risk Profile</button>
             <div class="quiz-result" id="quiz-result" aria-live="polite"></div>
@@ -585,7 +585,7 @@
           <form class="contact-form" id="contact-form">
             <label>Full name<input name="name" required autocomplete="name" /></label>
             <div class="form-row">
-              <label>Mobile (with country code)<input name="phone" type="tel" required autocomplete="tel" pattern="[+0-9 ()\-]{8,}" /></label>
+              <label>Mobile (with country code)<input name="phone" type="tel" required autocomplete="tel" pattern="[+0-9 ]{8,}" /></label>
               <label><span>Email <span class="opt">(optional)</span></span><input name="email" type="email" autocomplete="email" /></label>
             </div>
             <div class="form-row">
