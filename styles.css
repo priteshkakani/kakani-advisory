@@ -1020,3 +1020,12 @@ p { margin: 0; }
 .kw-consent { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; z-index: 90; background: #0e2a47; color: #fff; border-radius: 12px; padding: 1rem 1.2rem; display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; box-shadow: 0 10px 30px rgba(0,0,0,.25); max-width: 980px; margin: 0 auto; }
 .kw-consent p { margin: 0; flex: 1 1 320px; font-size: .92rem; } .kw-consent a { color: var(--accent, #f0b44c); } .kw-consent div { display: flex; gap: .5rem; }
 .split > *, .legal-wrap > *, .legal-body { min-width: 0; } .legal-body { overflow-wrap: anywhere; } .consent span { overflow-wrap: anywhere; }
+.avail-info { background: #f4f2ec; } .avail-info .avail-pill { background: #7a6a45; color: #fff; }
+.avail-disabled { background: #fdeceb; } .avail-disabled .avail-pill { background: #b42318; color: #fff; }
+.sb-info { background: #f1ede3; color: #6b5b36; } .sb-disabled { background: #fde8e8; color: #9b1c1c; }
+.fd-src { display: block; font-size: .78rem; color: #5f6d7a; margin-top: .3rem; }
+.fd-unv { color: #9a6a06; font-weight: 600; }
+.fd-verify { font-size: .95rem !important; color: #9a6a06; }
+.fd-rate.is-stale b { font-size: .95rem; color: #9a6a06; }
+.fd-sub small { font-weight: 500; color: #5f6d7a; font-size: .8rem; }
+.review-stamp { margin: 1.5rem auto 0; } .review-stamp p { font-size: .85rem; color: #5f6d7a; border-top: 1px solid #e3e8ee; padding-top: .8rem; margin: 0; }

@@ -13,16 +13,20 @@ so a product can be switched off immediately without a code change.
 Never put a partner name, registration or tie-up here unless Pritesh has confirmed it in writing.
 """
 
-ACTIVE, PARTNER, ENQUIRY, SOON = "ACTIVE", "PARTNER_ENABLED", "ENQUIRY_ONLY", "COMING_SOON"
+ACTIVE, PARTNER, ENQUIRY, INFO, SOON, DISABLED = "ACTIVE", "PARTNER_ENABLED", "ENQUIRY_ONLY", "INFORMATION_ONLY", "COMING_SOON", "DISABLED"
+STATUSES = (ACTIVE, PARTNER, ENQUIRY, INFO, SOON, DISABLED)
 
-LABEL = {ACTIVE: "Available through Kakani Wealth", PARTNER: "Available via an authorised partner", ENQUIRY: "Enquiry only", SOON: "Coming soon"}
-SHORT = {ACTIVE: "Available now", PARTNER: "Via partner", ENQUIRY: "Enquiry only", SOON: "Coming soon"}
-CSS = {ACTIVE: "active", PARTNER: "partner", ENQUIRY: "enquiry", SOON: "soon"}
+LABEL = {ACTIVE: "Available through Kakani Wealth", PARTNER: "Available via an authorised partner", ENQUIRY: "Enquiry only",
+         INFO: "Information only", SOON: "Coming soon", DISABLED: "Not available"}
+SHORT = {ACTIVE: "Available now", PARTNER: "Via partner", ENQUIRY: "Enquiry only", INFO: "Information only", SOON: "Coming soon", DISABLED: "Not available"}
+CSS = {ACTIVE: "active", PARTNER: "partner", ENQUIRY: "enquiry", INFO: "info", SOON: "soon", DISABLED: "disabled"}
 MEANING = {
     ACTIVE: "You can invest through Kakani Wealth under our own registration. Transactions are placed only on your instruction and authorised by you.",
     PARTNER: "Transactions happen on an authorised partner's platform under the partner's registration. We help you understand the product and the process; the partner executes and holds no money with us.",
     ENQUIRY: "We record your interest and may contact you about it. We cannot recommend, sell or promise anything for this product until a proper arrangement is in place.",
+    INFO: "Educational content only. We do not arrange, refer or sell this product; you deal directly with the provider. You can still ask us a general question.",
     SOON: "Educational content only, with optional interest registration. Nothing can be bought through us yet.",
+    DISABLED: "Temporarily unavailable through Kakani Wealth. Enquiry forms are switched off.",
 }
 
 ARN_LINE = "AMFI-Registered Mutual Fund Distributor · ARN-373766 · EUIN E717134"
@@ -47,15 +51,15 @@ PRODUCTS = {
             "AIF distribution through Kakani Wealth is not yet active. This page is for education; you can register your interest. Minimum investment ₹1 crore.", "/services/aif/", ""),
     "nps": ("National Pension System (NPS)", SOON, "National Pension System",
             "Kakani Wealth is not a PFRDA-registered Point of Presence (POP). This page is for education. You can open NPS through a bank, a POP or the eNPS portal.", "/nps/", ""),
-    "bankfd": ("Bank fixed deposits", SOON, "Bank fixed deposits",
-               "Bank FDs are booked directly with the bank. Kakani Wealth does not distribute bank FDs yet. Rates shown are for comparison only.", "/fixed-deposits/", ""),
+    "bankfd": ("Bank, small finance bank and Post Office deposits", INFO, "Bank fixed deposits",
+               "Bank and small finance bank FDs are booked directly with the bank, and Post Office deposits with India Post. Kakani Wealth does not distribute them. Rates shown are for comparison only; verify with the issuer.", "/fixed-deposits/", ""),
     "loans": ("Loans (business, home, personal, LAP, machinery, vehicle)", ENQUIRY, "Loans",
               "Kakani Wealth is not a bank, NBFC, lender or loan agent and has no lender agreements yet. Forms only record your interest; we cannot promise approval, rates or pre-approval.", "/loans/", ""),
     "ins": ("Insurance (life, health, motor, travel, home, commercial)", ENQUIRY, "Insurance",
             "Kakani Wealth is not an IRDAI-registered insurer or insurance intermediary and does not quote, sell or solicit insurance or collect premiums. Information here is educational; forms only record your interest.", "/insurance/", ""),
-    "cards": ("Credit cards", ENQUIRY, "Credit cards",
+    "cards": ("Credit cards", INFO, "Credit cards",
               "Kakani Wealth does not issue or distribute credit cards. Information here is educational; apply directly with the issuer.", "/credit-cards/", ""),
-    "score": ("Credit score help", ENQUIRY, "Credit score",
+    "score": ("Credit score help", INFO, "Credit score",
               "Kakani Wealth does not access your credit report. Check your score free with the credit bureaus or your bank.", "/credit-score/", ""),
 }
 
@@ -69,6 +73,11 @@ def get(key):
 
 def can_transact(key):
     return PRODUCTS[key][1] in (ACTIVE, PARTNER)
+
+
+def form_label(key):
+    st = PRODUCTS[key][1]
+    return {ACTIVE: "Book a consultation", PARTNER: "Book a consultation", ENQUIRY: "Register interest", SOON: "Register interest", INFO: "Ask a question", DISABLED: ""}[st]
 
 
 def defaults_js():

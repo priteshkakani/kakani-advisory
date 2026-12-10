@@ -15,7 +15,7 @@ def availability_page():
         <div class="wrap narrow">
           <div class="table-wrap"><table class="mk-table avail-table"><thead><tr><th>Product</th><th>Status</th><th>Details</th></tr></thead><tbody>{rows}</tbody></table></div>
           <h3 class="sub-h">What the labels mean</h3>
-          <ul class="checks">{"".join(f'<li><b>{P.SHORT[st]}:</b> {P.MEANING[st]}</li>' for st in (P.ACTIVE, P.PARTNER, P.ENQUIRY, P.SOON))}</ul>
+          <ul class="checks">{"".join(f'<li><b>{P.SHORT[st]}:</b> {P.MEANING[st]}</li>' for st in P.STATUSES)}</ul>
           <p class="small-note">Statuses are reviewed whenever a registration, agreement or approval changes, and a product is switched off immediately if one lapses.</p>
           <p class="info-note">Kakani Wealth is the brand name of Pritesh Kakani (trading as Kakani Financial Services), an AMFI-Registered Mutual Fund Distributor (ARN-373766, EUIN E717134) and an APMI-Registered PMS Distributor (APRN10835). We are not a SEBI-registered investment adviser; any guidance is incidental to distribution. See our <a href="/commission-disclosure/">commission disclosure</a>.</p>
         </div>

@@ -535,7 +535,7 @@
     const OFFERS = JSON.parse(od.textContent);
     const list = document.getElementById("offers-list"), count = document.getElementById("offers-count"), sortSel = document.getElementById("offers-sort");
     const TIME_ORDER = { "Instant": 0, "1-2": 1, "3-7": 2, "7+": 3 };
-    const TIME_TEXT = { "Instant": "Instant", "1-2": "1 – 2 Days", "3-7": "3 – 7 Days", "7+": "7+ Days" };
+    const TIME_TEXT = { "Instant": "Same day (typical)", "1-2": "1 – 2 Days", "3-7": "3 – 7 Days", "7+": "7+ Days" };
     const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     let lastSort = "";
     const val = (n) => (document.querySelector(`input[name="${n}"]:checked`) || {}).value || "";
@@ -618,26 +618,43 @@
     run();
   }
 
-  /* ---------- FD rate comparison + calculator ---------- */
+  /* Static deposit-rate cards: hide a rate once it is stale */
+  document.querySelectorAll(".fd-rate[data-checked]").forEach((c) => {
+    const ck = c.dataset.checked, vu = c.dataset.valid, t = new Date().toISOString().slice(0, 10);
+    if (!ck || (vu && t > vu) || (Date.now() - new Date(ck + "T00:00:00")) / 864e5 > 45) {
+      c.querySelector("[data-rate]").textContent = "Please verify with the issuer"; const s2 = c.querySelector("[data-rate2]"); if (s2) s2.textContent = "";
+      c.classList.add("is-stale");
+    }
+  });
+
+  /* ---------- FD rate comparison + calculator (rates from /admin/ > Rates, build-time fallback) ---------- */
   const fdData = document.getElementById("fd-data");
   if (fdData) {
-    const RATES = JSON.parse(fdData.textContent);
+    const STALE_DAYS = 45, todayIso = new Date().toISOString().slice(0, 10);
     const list = document.getElementById("fd-list"), bankSel = document.getElementById("fc-bank");
-    const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    let type = "", cit = "general", pick = 0;
-    bankSel.innerHTML = RATES.map((r, i) => `<option value="${i}">${esc(r.bank)}</option>`).join("");
+    const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const fmt = (d) => (d ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "unknown");
+    const isStale = (r) => !r.checked || (r.validUntil && todayIso > r.validUntil) || (Date.now() - new Date(r.checked + "T00:00:00")) / 864e5 > STALE_DAYS;
+    let RATES = [], type = "", cit = "general", pick = -1;
+    const usable = () => RATES.map((r, i) => ({ ...r, i })).filter((r) => !isStale(r) && typeof r[cit] === "number");
     const renderList = () => {
-      const rows = RATES.map((r, i) => ({ ...r, i })).filter((r) => !type || r.type === type).sort((a, b) => b[cit] - a[cit]);
-      const top = rows.length ? rows[0][cit] : 0;
+      const rows = RATES.map((r, i) => ({ ...r, i, stale: isStale(r) })).filter((r) => !type || r.category === type)
+        .sort((a, b) => (a.stale - b.stale) || ((b[cit] || 0) - (a[cit] || 0)));
       list.innerHTML = rows.map((r) => `<article class="fd-row${r.i === pick ? " is-picked" : ""}">
-          <span class="offer-logo" aria-hidden="true">${esc(r.bank.charAt(0))}</span>
-          <div class="fd-name"><h3>${esc(r.bank)}</h3><p>${esc(r.type)} · <span class="ins">DICGC insured up to ₹5 lakh</span></p><p class="fd-note">${esc(r.note)}</p></div>
-          <div class="fd-rate"><span>${cit === "senior" ? "Senior citizen" : "Regular"}</span><b>${r[cit].toFixed(2)}%</b>${r[cit] === top ? '<em>Highest</em>' : ""}</div>
-          <button type="button" class="btn btn-primary fd-pick" data-i="${r.i}">Calculate</button>
-        </article>`).join("");
+          <span class="offer-logo" aria-hidden="true">${esc(r.issuer.charAt(0))}</span>
+          <div class="fd-name"><h3>${esc(r.issuer)}</h3><p>${esc(r.category)} · ${esc(r.tenure)}</p>
+            <p class="fd-note"><b>Deposit insurance:</b> ${esc(r.dicgc)}</p>
+            <p class="fd-note">Minimum ${esc(r.minDeposit)} · ${esc(r.payout)} · Premature: ${esc(r.premature)}</p>
+            ${r.note ? `<p class="fd-note">${esc(r.note)}</p>` : ""}
+            <p class="fd-src">Source: ${r.sourceUrl ? `<a href="${esc(r.sourceUrl)}" rel="noopener nofollow" target="_blank">${esc(r.source)}</a>` : esc(r.source)} · Checked ${fmt(r.checked)}${r.validUntil ? ` · Valid until ${fmt(r.validUntil)}` : ""}${r.verified ? "" : ' · <span class="fd-unv">Not verified with the issuer</span>'}</p></div>
+          <div class="fd-rate"><span>${cit === "senior" ? "Senior citizen" : "Regular"}</span>${r.stale || typeof r[cit] !== "number" ? '<b class="fd-verify">Please verify with the issuer</b>' : `<b>${r[cit].toFixed(2)}%</b>`}</div>
+          ${r.stale ? "" : `<button type="button" class="btn btn-primary fd-pick" data-i="${r.i}">Calculate</button>`}
+        </article>`).join("") || '<p class="info-note">No rates to show. Please verify current rates with the issuer.</p>';
     };
     const calc = () => {
-      const r = RATES[pick], rate = r[cit], amt = +document.getElementById("fc-amt").value, yrs = +document.getElementById("fc-yrs").value, pay = document.getElementById("fc-pay").value;
+      const r = RATES[pick];
+      if (!r || isStale(r)) { document.getElementById("fc-out").innerHTML = '<p class="small-note">Choose a deposit with a current rate.</p>'; document.getElementById("fc-rate").textContent = "–"; return; }
+      const rate = r[cit], amt = +document.getElementById("fc-amt").value, yrs = +document.getElementById("fc-yrs").value, pay = document.getElementById("fc-pay").value;
       document.getElementById("fc-rate").textContent = rate.toFixed(2) + "% p.a. (" + (cit === "senior" ? "senior" : "regular") + ")";
       document.getElementById("fc-amt-o").textContent = inr(amt);
       document.getElementById("fc-yrs-o").textContent = yrs + (yrs === 1 ? " year" : " years");
@@ -645,15 +662,24 @@
       if (pay === "cum") {
         const m = amt * Math.pow(1 + rate / 400, 4 * yrs);
         html = `<div class="res-row res-main"><span>Maturity value</span><b>${inr(m)}</b></div><div class="res-row"><span>Interest earned</span><b>${inr(m - amt)}</b></div><div class="res-row"><span>Effective yield</span><b>${((Math.pow(1 + rate / 400, 4) - 1) * 100).toFixed(2)}% p.a.</b></div>`;
-        document.getElementById("fc-warn").hidden = m <= 500000;
+        document.getElementById("fc-warn").hidden = m <= 500000 || !/bank/i.test(r.category);
       } else {
-        const per = pay === "m" ? amt * rate / 1200 : amt * rate / 400; // banks pay monthly at a slightly discounted rate; this is approximate
+        const per = pay === "m" ? amt * rate / 1200 : amt * rate / 400; // approximate: banks pay monthly at a slightly discounted rate
         const n = pay === "m" ? yrs * 12 : yrs * 4;
         html = `<div class="res-row res-main"><span>${pay === "m" ? "Monthly" : "Quarterly"} interest</span><b>${inr(per)}</b></div><div class="res-row"><span>Total interest over ${yrs} yrs</span><b>${inr(per * n)}</b></div><div class="res-row"><span>Principal back at maturity</span><b>${inr(amt)}</b></div>`;
-        document.getElementById("fc-warn").hidden = amt <= 500000;
+        document.getElementById("fc-warn").hidden = amt <= 500000 || !/bank/i.test(r.category);
       }
-      document.getElementById("fc-out").innerHTML = html;
+      document.getElementById("fc-out").innerHTML = html + '<p class="small-note">Estimate assuming quarterly compounding. The issuer\'s own calculation and tax deducted at source will differ.</p>';
     };
+    const init = (rates) => {
+      RATES = rates.filter((r) => r && r.issuer && r.active !== false);
+      const u = usable();
+      bankSel.innerHTML = u.map((r) => `<option value="${r.i}">${esc(r.issuer)} · ${esc(r.tenure)}</option>`).join("");
+      pick = u.length ? u.reduce((b, r) => (r[cit] > b[cit] ? r : b), u[0]).i : -1;
+      if (pick >= 0) bankSel.value = pick;
+      renderList(); calc();
+    };
+    window.kwFdInit = init;
     document.querySelectorAll("#fd-type .chip").forEach((c) => c.addEventListener("click", () => {
       type = c.dataset.type; document.querySelectorAll("#fd-type .chip").forEach((x) => x.classList.toggle("is-on", x === c)); renderList();
     }));
@@ -667,8 +693,8 @@
     });
     bankSel.addEventListener("change", () => { pick = +bankSel.value; renderList(); calc(); });
     ["fc-amt", "fc-yrs", "fc-pay"].forEach((id) => document.getElementById(id).addEventListener("input", calc));
-    pick = RATES.reduce((b, r, i) => (r.general > RATES[b].general ? i : b), 0); bankSel.value = pick;
-    renderList(); calc();
+    init(JSON.parse(fdData.textContent));
+    if (window.kwLiveRates) init(window.kwLiveRates);
   }
 
   /* ---------- Install app (PWA) ---------- */

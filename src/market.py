@@ -109,15 +109,31 @@ def _sel(name, label, opts, chosen=None):
     return f'<label>{label}<select name="{name}">{o}</select></label>'
 
 
+INTERESTS = ["Mutual Funds", "SIP", "Bonds", "Fixed Deposits", "PMS", "AIF", "SIF", "NRI Investments", "General Enquiry"]
+AMOUNTS = ["Prefer not to say", "Under ₹1 lakh", "₹1 – 5 lakh", "₹5 – 25 lakh", "₹25 lakh – ₹1 crore", "Above ₹1 crore"]
+MEETING = ["Phone call", "WhatsApp", "Video call (Google Meet)", "In person, where possible"]
+
+
+def _interest(chosen):
+    """Map a page's product name to the standard investment-interest list."""
+    c = (chosen or "").lower()
+    for key, val in (("sip", "SIP"), ("pms", "PMS"), ("portfolio management", "PMS"), ("aif", "AIF"), ("alternative", "AIF"), ("sif", "SIF"), ("specialised", "SIF"),
+                     ("bond", "Bonds"), ("corporate fd", "Fixed Deposits"), ("fixed deposit", "Fixed Deposits"), (" fd", "Fixed Deposits"), ("nri", "NRI Investments"),
+                     ("fund", "Mutual Funds"), ("elss", "Mutual Funds"), ("mutual", "Mutual Funds")):
+        if key in " " + c:
+            return val
+    return "General Enquiry" if chosen else None
+
+
 def lead_form(kind, chosen=None, title="Send an enquiry"):
     base = ('<label>Full name<input name="name" required autocomplete="name" /></label>'
             '<div class="form-row"><label>Mobile<input name="phone" type="tel" required autocomplete="tel" pattern="[+0-9 ]{10,}" /></label>'
             '<label><span>Email <span class="opt">(optional)</span></span><input name="email" type="email" autocomplete="email" /></label></div>'
             '<label>City<input name="city" required placeholder="e.g. Pune" /></label>')
-    if kind == "invest":
-        spec = (_sel("product", "Interested in", [p["name"] for p in INVEST], chosen) +
-                '<div class="form-row">' + _sel("amount", "Amount", ["Under ₹1 lakh", "₹1 – 10 lakh", "₹10 – 50 lakh", "₹50 lakh – ₹1 crore", "Above ₹1 crore"]) +
-                _sel("mode", "How", ["Monthly SIP", "Lump sum", "Both"]) + "</div>")
+    if kind in ("invest", "plan"):
+        pick = _interest(chosen)
+        spec = (_sel("product", "Investment interest", INTERESTS, pick) +
+                '<div class="form-row">' + _sel("amount", "Approximate amount", AMOUNTS) + _sel("contact_pref", "Preferred meeting", MEETING) + "</div>")
     elif kind == "loan":
         spec = (_sel("product", "Loan type", [p["name"] for p in LOANS], chosen) +
                 '<div class="form-row"><label>Loan amount (₹)<input name="loan_amount" type="number" min="10000" step="10000" /></label>' +
@@ -135,7 +151,9 @@ def lead_form(kind, chosen=None, title="Send an enquiry"):
     elif kind == "score":
         spec = _sel("purpose", "What do you need?", ["Understand my score", "Fix an error in my report", "Improve my score before a loan", "Other"])
     else:
-        spec = _sel("product", "I'm interested in", ["Portfolio review", "Goal-based plan", "Retirement planning", "Children's education", "NRI investing", "Mutual Funds / SIP", "PMS / AIF / SIF"], chosen)
+        spec = _sel("product", "Investment interest", INTERESTS, _interest(chosen))
+    if kind not in ("invest", "plan"):
+        spec += _sel("contact_pref", "Preferred meeting", MEETING)
     return f'''<form class="contact-form lead-form" data-kind="{kind}">
             <h3>{title}</h3>
             {base}{spec}
@@ -493,8 +511,8 @@ FD_HUB = dict(h1="Fixed deposits: rates, types and alternatives",
           ("Do FD rates change after I book?", "No. The rate is locked for the tenure; only new deposits get new rates.")])
 BOND_HUB = dict(h1="Bonds: fixed income beyond FDs",
     lede="Corporate, government, tax-free, floating rate, 54EC and gold bonds explained, with how to buy them and what to check.",
-    intro=["Bonds pay fixed interest and return your principal on maturity. Government bonds carry sovereign backing; corporate bonds pay more for higher credit risk.",
-           "We help investors compare rated corporate bonds and NCDs. Government securities can be bought directly on RBI Retail Direct."],
+    intro=["A bond is a loan to a government or company. Most bonds promise interest (the coupon) and repayment of face value at maturity, but a corporate bond's interest and principal are paid only if the issuer meets its obligations. Government bonds carry sovereign backing; corporate bonds pay more because they carry credit risk.",
+           "Kakani Wealth helps investors understand rated corporate bonds and NCDs, which are bought on a SEBI-registered online bond platform partner. Government securities can be bought directly on RBI Retail Direct."],
     guide=[("Maximum safety", "G-secs, T-bills, RBI floating rate bonds", "Sovereign-backed."), ("Higher fixed income", "AAA/AA corporate bonds and NCDs", "Higher yield, credit risk."),
            ("Tax-free income", "Tax-free PSU bonds (secondary market)", "Coupon exempt from tax."), ("Property sale gains", "54EC capital gain bonds", "Exempts LTCG up to ₹50 lakh.")],
     faqs=[("What is the minimum to invest in bonds?", "About ₹10,000 for most corporate bonds and government auctions."),
@@ -516,7 +534,7 @@ def offers_page():
           <div class="offers-grid">
             <aside class="filters" aria-label="Filters">
               <div class="flt-head"><h3>Filters</h3><button type="button" class="flt-clear" id="flt-clear">Clear All</button></div>
-              <details class="flt-group" open><summary>Processing time</summary>{radio("time", [("", "Any"), ("Instant", "Instant"), ("1-2", "1 – 2 Days"), ("3-7", "3 – 7 Days"), ("7+", "7+ Days")])}</details>
+              <details class="flt-group" open><summary>Processing time</summary>{radio("time", [("", "Any"), ("Instant", "Same day"), ("1-2", "1 – 2 Days"), ("3-7", "3 – 7 Days"), ("7+", "7+ Days")])}</details>
               <details class="flt-group" open><summary>Interest rate</summary>{radio("rate", [("", "Default"), ("low", "Lowest"), ("high", "Highest")])}</details>
               <details class="flt-group" open><summary>Processing fees</summary>{radio("fee", [("", "Any"), ("zero", "Zero"), ("low", "Lowest"), ("high", "Highest")])}</details>
               <details class="flt-group" open><summary>Loan amount</summary>{radio("amt", [("", "Default"), ("low", "Lowest"), ("high", "Highest")])}</details>
@@ -561,7 +579,7 @@ def build_all():
         guide_page(g)
     mf_items = [BY["mutual-funds"], BY["sip-investment"], BY["elss-tax-saving"]] + DG.MF
     hub_page("mutual-funds", "Mutual Funds", MF_HUB, mf_items, None, "invest", lambda p: URL[p["slug"]])
-    cmp = dict(slug="compare-fd-rates", name="Compare FD rates across banks", lede="Highest FD rates for regular and senior citizens across public, private and small finance banks, with an FD calculator.",
+    cmp = dict(slug="compare-fd-rates", name="Compare deposit rates", lede="Bank, small finance bank and Post Office deposit rates with sources and check dates, plus an FD calculator.",
                facts=[("Banks compared", "Public, private & small finance")])
     pass  # FD front page built in fronts.py  # FD front page: fronts.py
     hub_page("bonds", "Bonds", BOND_HUB, [BY["bonds"]] + DG.BONDS, None, "invest", lambda p: URL[p["slug"]])

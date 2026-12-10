@@ -108,7 +108,8 @@ def account_page():
               </form>
               <div>
                 <h3>My enquiries</h3>
-                <div class="table-wrap" style="margin-top:1rem"><table class="mk-table"><thead><tr><th>Date</th><th>Product</th><th>Details</th><th>Page</th></tr></thead><tbody id="acct-enq"></tbody></table></div>
+                <div class="table-wrap" style="margin-top:1rem"><table class="mk-table"><thead><tr><th>Date</th><th>Reference</th><th>Product</th><th>Status</th></tr></thead><tbody id="acct-enq"></tbody></table></div>
+                <p class="small-note">Want your enquiries deleted? <a id="acct-erase" href="mailto:priteshkakani@outlook.com?subject=Delete%20my%20enquiries">Email a deletion request</a>. We confirm within 30 days, except records we must keep by law. See the <a href="/legal/data-retention/">retention policy</a>.</p>
                 <div class="vault">
                   <h3>My reminders</h3>
                   <p class="small-note">Track insurance renewals, FD and bond maturities, loan EMIs and SIP reviews in one place. Items due within 30 days are highlighted.</p>
@@ -145,6 +146,9 @@ def _crm_script():
 
 
 def admin_page():
+    import json
+    from data_fdrates import FD_RATES
+    FD_DEFAULTS = json.dumps(FD_RATES, ensure_ascii=False).replace("</", "<\\/")
     T = lambda i, head, body: f'<div class="table-wrap"><table class="mk-table crm-table"><thead><tr>{"".join(f"<th>{h}</th>" for h in head)}</tr></thead><tbody id="{i}">{body}</tbody></table></div>'
     main = f'''    <main class="crm-main">
       <section class="section crm-sec">
@@ -162,6 +166,7 @@ def admin_page():
               <button type="button" class="crm-tab" data-panel="p-partners" data-need="founder manager viewer">Partners</button>
               <button type="button" class="crm-tab" data-panel="p-comms" data-need="founder manager viewer">Commissions</button>
               <button type="button" class="crm-tab" data-panel="p-products" data-need="founder">Products</button>
+              <button type="button" class="crm-tab" data-panel="p-rates" data-need="founder manager">Rates</button>
               <button type="button" class="crm-tab" data-panel="p-team" data-need="founder">Team</button>
               <button type="button" class="crm-tab" data-panel="p-audit" data-need="founder manager">Audit log</button>
               <button type="button" class="crm-tab" data-panel="p-playbook">Playbook</button>
@@ -210,6 +215,13 @@ def admin_page():
               <p class="small-note">Changes apply to every page of the website within 5 minutes, without a code change. Switch a product off immediately if a registration, agreement or approval lapses. Only enter a partner name you have verified.</p>
               <form id="crm-products-form">{T("crm-products", ["Product", "Status", "Partner (public)", "Disclosure text override"], "")}<button class="btn btn-accent" type="submit">Save product availability</button></form>
               <ul class="checks small-note"><li><b>Available now (ACTIVE):</b> our own verified registration.</li><li><b>Via partner (PARTNER_ENABLED):</b> verified agreement with an authorised partner and an approved customer journey.</li><li><b>Enquiry only:</b> collect interest; no solicitation, recommendation or transaction.</li><li><b>Coming soon:</b> education and interest registration only.</li></ul>
+            </section>
+
+            <section class="crm-panel" id="p-rates" hidden>
+              <div class="crm-row"><p class="small-note">Deposit rates shown on /fixed-deposits/compare-fd-rates/. Take every rate from the issuer's own website or an official notification, paste that link as the source and set today's date as "checked". The site hides a rate and shows "Please verify with the issuer" once it is past its validity date or 45 days old. Every change is recorded in the audit log.</p>
+                <div class="crm-row"><button type="button" class="btn btn-primary" id="crm-rate-import" data-need="founder manager">Load current website defaults</button><button type="button" class="btn btn-accent" id="crm-rate-new" data-need="founder manager">+ Add rate</button></div></div>
+              {T("crm-rates", ["Issuer", "Category", "Tenure", "Regular", "Senior", "Source", "Checked", "Status", ""], "")}
+              <script type="application/json" id="fd-defaults">{FD_DEFAULTS}</script>
             </section>
 
             <section class="crm-panel" id="p-team" hidden>

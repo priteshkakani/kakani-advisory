@@ -22,6 +22,6 @@ BUSINESS_OFFERS = [
          max_amt=5000000, max_text="₹50 Lakh", collateral=False, note="Faster approval based on GST returns and bank statements."),
     dict(name="Gold loan (bank / NBFC)", kind="Business gold loan", time="Instant", rate=9.0, fee_text="Up to 1%", fee=1.0,
          max_amt=5000000, max_text="₹50 Lakh", collateral=True, note="Same-day funds against gold; bullet repayment options."),
-    dict(name="Digital lender (NBFC partner)", kind="Working capital line", time="Instant", rate=18.0, fee_text="Up to 3%", fee=3.0,
+    dict(name="Digital lender (NBFC)", kind="Working capital line", time="Instant", rate=18.0, fee_text="Up to 3%", fee=3.0,
          max_amt=1000000, max_text="₹10 Lakh", collateral=False, note="App-based credit line for small merchants; check the RBI-regulated lender and KFS."),
 ]
