@@ -70,7 +70,7 @@ def loans():
 
 
 FD_TILES = [
-    ("Compare FD Rates", "/fixed-deposits/compare-fd-rates/", "percent", "c5", "Updated " + AS_OF.split()[0]),
+    ("Compare FD Rates", "/fixed-deposits/compare-fd-rates/", "percent", "c5", "Dated reference snapshot"),
     ("Senior Citizen FD", "/fixed-deposits/senior-citizen-fd/", "senior", "c3", "Extra 0.25–0.75%"),
     ("Small Finance Bank FD", "/fixed-deposits/small-finance-bank-fd/", "bank", "c1", "Higher rates"),
     ("Corporate FD", "/fixed-deposits/corporate-fd/", "building", "c4", "Rated issuers"),
@@ -109,7 +109,7 @@ def fds():
         crumb="Fixed Deposits", title="Fixed Deposits: Compare FD Rates, Senior Citizen &amp; Corporate FDs | Kakani Wealth", desc=H["lede"],
         h1='Earn more on your savings with the <span>right FD</span>',
         sub="Compare bank, small finance bank, corporate and post office deposits, and understand senior citizen rates. Rate figures are a dated reference snapshot, not live quotes; verify the exact tenure and issuer rate card before booking.",
-        badges=[(f"{max(r['general'] for r in FD_RATES):.2f}%", "top regular rate · 5-year tenure*"), ("₹5 lakh", "DICGC cover per bank"), (str(sum(len(x[2]) for x in DL.FD_DIRECTORY[:2])), "FD guides")],
+        badges=[("Dated snapshot", "early December 2026 comparison"), ("₹5 lakh", "DICGC cover per bank"), (str(sum(len(x[2]) for x in DL.FD_DIRECTORY[:2])), "FD guides")],
         tiles=FD_TILES, visible=12,
         quick=[("percent", "Compare FD Rates", "/fixed-deposits/compare-fd-rates/"), ("calc", "FD Calculator", C + "fd-calculator/"),
                ("layers", "Explore Bonds", "/bonds/"), ("phone", "Book Free Expert Call", "/expert-call/")],
