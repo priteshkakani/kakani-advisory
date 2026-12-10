@@ -122,10 +122,12 @@ def _meta(html, p):
     if p.get("title"):
         html = re.sub(r"<title>.*?</title>", f"<title>{H.escape(p['title'], quote=False)}</title>", html, count=1, flags=re.S)
         html = re.sub(r'(<meta property="og:title" content=")[^"]*(")', lambda m: m.group(1) + H.escape(p["title"]) + m.group(2), html, count=1)
+        html = re.sub(r'(<meta name="twitter:title" content=")[^"]*(")', lambda m: m.group(1) + H.escape(p["title"]) + m.group(2), html, count=1)
     if p.get("desc"):
         d = H.escape(p["desc"])
         html = re.sub(r'(<meta name="description" content=")[^"]*(")', lambda m: m.group(1) + d + m.group(2), html, count=1)
         html = re.sub(r'(<meta property="og:description" content=")[^"]*(")', lambda m: m.group(1) + d + m.group(2), html, count=1)
+        html = re.sub(r'(<meta name="twitter:description" content=")[^"]*(")', lambda m: m.group(1) + d + m.group(2), html, count=1)
     return html.replace("</head>", f"    {faq_ld(p)}\n  </head>", 1)
 
 

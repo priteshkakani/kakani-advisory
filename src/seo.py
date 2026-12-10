@@ -16,6 +16,31 @@ def _text(s):
     return H.unescape(re.sub(r"<[^>]+>", "", s or "")).strip()
 
 
+STOP = {"and", "or", "for", "to", "the", "with", "of", "a", "an", "in", "on", "your", "you", "vs", "&amp;"}
+
+
+def fix_headings(html):
+    """Keep heading levels inside <main> sequential (no h1->h3 or h2->h4 jumps) without changing visible design."""
+    i = html.find("<main"); j = html.find("</main>", i)
+    if i < 0 or j < 0:
+        return html
+    main = html[i:j]
+    out, prev, pos = [], 1, 0
+    for m in re.finditer(r"<h([1-6])(\b[^>]*)>(.*?)</h\1>", main, re.S):
+        lvl = int(m.group(1))
+        out.append(main[pos:m.start()]); pos = m.end()
+        if lvl > prev + 1 and prev >= 2:
+            new = prev + 1
+            out.append(f"<h{new}{m.group(2)}>{m.group(3)}</h{new}>"); prev = new; continue
+        if lvl > prev + 1 and prev == 1:
+            out.append('<h2 class="sr-only">Details</h2>'); prev = 2
+            if lvl > 3:
+                out.append(f"<h3{m.group(2)}>{m.group(3)}</h3>"); prev = 3; continue
+        out.append(m.group(0)); prev = lvl
+    out.append(main[pos:])
+    return html[:i] + "".join(out) + html[j:]
+
+
 THIN = re.compile(r"^loans/\d")  # amount-based loan pages: near-duplicates of each other (see docs/seo-page-classification.csv)
 
 
@@ -24,11 +49,15 @@ def enhance(rel, html):
         html = html.replace("<title>", '<meta name="robots" content="noindex, follow" />\n    <title>', 1)
     dm = re.search(r'<meta name="description" content="([^"]*)"', html)
     if dm and len(dm.group(1)) > 160:
-        d = dm.group(1)[:157].rsplit(" ", 1)[0].rstrip(",;:.") + "."
+        d = dm.group(1)[:157].rsplit(" ", 1)[0].rstrip(",;:.")
+        while d.split(" ")[-1].lower() in STOP:
+            d = d.rsplit(" ", 1)[0].rstrip(",;:.")
+        d += "."
         html = html.replace(dm.group(0), f'<meta name="description" content="{d}"', 1)
         html = re.sub(r'(<meta property="og:description" content=")[^"]*(")', lambda m: m.group(1) + d + m.group(2), html, count=1)
     if rel.startswith(NOINDEX) and 'name="robots"' not in html:
         html = html.replace("<title>", '<meta name="robots" content="noindex, follow" />\n    <title>', 1)
+    html = fix_headings(html)
     if rel == "index.html" or rel.startswith(NOINDEX):
         return html
     parts = rel.replace("index.html", "").strip("/").split("/")
@@ -46,6 +75,9 @@ def enhance(rel, html):
                 while new.split(" ")[-1].lower() in ("for", "and", "or", "to", "the", "with", "of", "a", "an", "in", "on", "your", "you"):
                     new = new.rsplit(" ", 1)[0].rstrip(",;:")
             html = html.replace(f"<title>{t}</title>", f"<title>{H.escape(new, quote=False)} | Kakani Wealth</title>", 1)
+    tm = re.search(r"<title>(.*?)</title>", html, re.S)
+    if tm and len(H.unescape(tm.group(1))) > 65 and tm.group(1).endswith(" | Kakani Wealth"):
+        html = html.replace(tm.group(0), "<title>" + tm.group(1)[: -len(" | Kakani Wealth")] + "</title>", 1)
     # Breadcrumbs
     items = [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://kakaniwealth.com/"}]
     url = "https://kakaniwealth.com/"

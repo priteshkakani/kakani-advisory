@@ -107,7 +107,7 @@ def card_page(c):
       {f'<section class="section alt"><div class="wrap"><h2 class="sub-h">Similar cards</h2><div class="cc-grid">{sim}</div></div></section>' if sim else ""}
 {B.disclaimer()}
     </main>'''
-    B.write(f"credit-cards/cards/{c['slug']}/index.html", B.page(f"{c['name']}: Fees, Benefits, Lounge | {B.SITE}",
+    B.write(f"credit-cards/cards/{c['slug']}/index.html", B.page(f"{c['name'].replace(' Credit Card', '')}: Fees, Benefits, Lounge | {B.SITE}",
             f"{c['name']}: {fee_line(c)}. {c['headline']}. Source and check date shown; information only.", main))
 
 

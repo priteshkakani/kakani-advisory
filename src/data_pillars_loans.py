@@ -87,7 +87,7 @@ Your rate depends on your credit score, income, employer category, existing EMIs
 
 # =========================================================================================== HOME LOAN
 P("loans/home-loan/index.html",
-  title="Home Loan Guide 2026: Eligibility, LTV, EMI, Tax Benefits, Prepayment | Kakani Wealth",
+  title="Home Loan Guide 2026: Eligibility, LTV, EMI, Tax Benefits",
   desc="Home loan explained: how much you can borrow (RBI LTV limits), floating vs fixed rates after the Dec 2026 repo hike, documents, PMAY, tax benefits and prepayment rules.",
   h2="Home loans explained: from eligibility to the last EMI",
   facts=[("Max loan (RBI LTV)", "90% / 80% / 75% of value by loan size"), ("Repo rate", "6.00% (4 Dec 2026)"), ("Tenure", "Up to 30 years"), ("Prepayment (floating)", "No charges for individuals")],
@@ -396,7 +396,7 @@ Interest paid on an education loan from a bank or approved institution for yours
 
 # =========================================================================================== MUDRA (standalone pillar on existing page)
 P("loans/mudra-loan/index.html",
-  title="Mudra Loan 2026: Shishu, Kishore, Tarun, Tarun Plus up to ₹20 Lakh | Kakani Wealth",
+  title="Mudra Loan 2026: Shishu to Tarun Plus, up to ₹20 Lakh",
   desc="PM Mudra Yojana explained: the four categories up to ₹20 lakh, who can apply, documents, interest, how to apply on JanSamarth and how to avoid Mudra loan scams.",
   h2="Mudra loans (PMMY) explained",
   facts=[("Maximum", "₹20 lakh (Tarun Plus)"), ("Collateral", "Not required"), ("Lenders", "Banks, RRBs, SFBs, NBFCs, MFIs"), ("Apply", "Branch, JanSamarth or Udyamimitra")],
