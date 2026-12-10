@@ -767,6 +767,8 @@ def home():
     import features as F
     main = main.replace("<main>", "<main>\n" + market_hero(), 1)
     main = main.replace('<section class="section faq" id="faq">', F.home_extras() + '\n      <section class="section faq" id="faq">', 1)
+    import fronts
+    main = main.replace('      <section class="section compliance" id="disclosures">', fronts.quick_links() + '      <section class="section compliance" id="disclosures">', 1)
     write("index.html", page(f"Compare &amp; Invest in Mutual Funds, FDs, Bonds &amp; More | {SITE}",
                              "Your Complete Financial Marketplace. Compare. Choose. Grow. Mutual funds, FDs, bonds, PMS, AIF and SIF, plus loans, credit cards and insurance guides, free calculators and expert help from an AMFI-registered distributor (ARN-373766).",
                              main))

@@ -715,3 +715,12 @@
     b.innerHTML = open ? 'Show fewer <span aria-hidden="true">▴</span>' : 'View all products <span aria-hidden="true">▾</span>';
   });
 })();
+
+/* Home quick links tabs */
+(() => {
+  const tabs = document.querySelectorAll(".ql-tab");
+  tabs.forEach((t) => t.addEventListener("click", () => {
+    tabs.forEach((x) => { const on = x === t; x.classList.toggle("is-on", on); x.setAttribute("aria-selected", String(on));
+      document.getElementById(x.getAttribute("aria-controls")).hidden = !on; });
+  }));
+})();

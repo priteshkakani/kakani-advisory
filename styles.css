@@ -849,3 +849,18 @@ p { margin: 0; }
 @media (max-width: 900px) { .fd-rates { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 1340px) and (min-width: 1px) { .ins-dir-col h3 span { overflow-wrap: anywhere; } }
 .fd-rates-sec .fd-rate { align-items: flex-start; text-align: left; }
+/* Home: quick links (insurance, loans, FDs) */
+.quick-links { background: #fff; border-top: 1px solid var(--line); }
+.ql-tabs { display: flex; justify-content: center; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.6rem; }
+.ql-tab { border: 1px solid var(--line); background: #fff; color: var(--navy); font: 600 .95rem var(--sans); padding: .6rem 1.4rem; border-radius: 999px; cursor: pointer; }
+.ql-tab.is-on { background: var(--navy); color: #fff; border-color: var(--navy); }
+.ql-panel[hidden] { display: none; }
+.ql-group { padding: 1.1rem 0; border-bottom: 1px dashed var(--line); }
+.ql-group:first-child { padding-top: 0; }
+.ql-group h3 { display: flex; align-items: center; gap: .5rem; font-family: var(--sans); font-size: 1rem; font-weight: 700; color: #2563c9; margin: 0 0 .7rem; }
+.ql-ic { width: 20px; height: 20px; color: #6c7bd9; }
+.ql-links { display: flex; flex-wrap: wrap; gap: .25rem .4rem; }
+.ql-links a { color: #3d4852; text-decoration: none; font-size: .9rem; padding: .3rem .1rem; }
+.ql-links a:not(:last-child)::after { content: "|"; color: #c9d1d8; margin-left: .55rem; }
+.ql-links a:hover { color: var(--teal); }
+.ql-all { display: inline-block; margin-top: 1.2rem; font-weight: 700; color: var(--teal); text-decoration: none; }

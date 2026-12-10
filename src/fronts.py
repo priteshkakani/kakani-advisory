@@ -127,3 +127,24 @@ def build_all():
     insurance()
     loans()
     fds()
+
+
+def quick_links():
+    """Tabbed quick-link block for the bottom of the home page (insurance first)."""
+    from home import icon
+    tabs = [("ins", "Insurance", "/insurance/", DI.DIRECTORY), ("loan", "Loans", "/loans/", DL.LOAN_DIRECTORY), ("fd", "Fixed Deposits", "/fixed-deposits/", DL.FD_DIRECTORY)]
+    btns = "".join(f'<button class="ql-tab{" is-on" if i == 0 else ""}" type="button" role="tab" id="ql-t-{k}" aria-controls="ql-p-{k}" aria-selected="{str(i == 0).lower()}">{l}</button>'
+                   for i, (k, l, _, _) in enumerate(tabs))
+    panels = ""
+    for i, (k, l, hub, d) in enumerate(tabs):
+        groups = "".join(f'<div class="ql-group"><h3>{icon(ic, "ql-ic")}{h}</h3><div class="ql-links">' + "".join(f'<a href="{u}">{t}</a>' for t, u in links) + "</div></div>"
+                         for h, ic, links in d)
+        panels += f'<div class="ql-panel" role="tabpanel" id="ql-p-{k}" aria-labelledby="ql-t-{k}"{"" if i == 0 else " hidden"}>{groups}<a class="ql-all" href="{hub}">Explore all {l.lower()} →</a></div>'
+    return f'''      <section class="section quick-links" id="quick-links">
+        <div class="wrap">
+          <div class="section-head center"><p class="eyebrow">Quick Links</p><h2>Find what you need, fast</h2></div>
+          <div class="ql-tabs" role="tablist" aria-label="Quick links">{btns}</div>
+          {panels}
+        </div>
+      </section>
+'''
