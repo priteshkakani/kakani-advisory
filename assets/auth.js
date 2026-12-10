@@ -326,7 +326,21 @@ async function applyProducts(FS, db) {
     catch (e) { return; }
   }
   window.KW_PRODUCTS_LIVE = cfg;
-  const live = (k) => ({ ...(D.products[k] || {}), ...(cfg[k] || {}) });
+  const live = (k) => {
+    const p = { ...(D.products[k] || {}), ...(cfg[k] || {}) };
+    // Safety guard: an unnamed or placeholder partner must never appear as an active transaction route.
+    if ((k === "bonds" || k === "cfd") &&
+        (!p.partner || String(p.partner).trim() === "" || String(p.partner).includes("[") ||
+         String(p.partner).toLowerCase().includes("to be confirmed"))) {
+      p.status = "ENQUIRY_ONLY";
+      p.partner = "";
+      p.who = k === "bonds" ? "Educational information only" : "Product information only";
+      p.text = k === "bonds"
+        ? "No transaction partner is currently identified on this website. This page is educational only; no bond transaction is offered through Kakani Wealth at present. Bonds carry credit, interest-rate and liquidity risk; returns are not guaranteed."
+        : "No corporate FD distribution partner is currently identified on this website. This page is for product information and interest registration only. Corporate FDs are not bank deposits and repayment depends on the issuer.";
+    }
+    return p;
+  };
   const canAct = (st) => st === "ACTIVE" || st === "PARTNER_ENABLED";
   document.querySelectorAll("[data-pkey]").forEach((el) => {
     const k = el.dataset.pkey, p = live(k); if (!p.status) return;
