@@ -16,7 +16,7 @@ ENTITY = f'''<div class="table-wrap"><table class="mk-table legal-ids"><tbody>
 <tr><th>Legal operating entity</th><td>Pritesh Kakani, trading as Kakani Financial Services ({TBC("LEGAL FORM, e.g. sole proprietorship, TO BE CONFIRMED")}; GSTIN {TBC("TO BE CONFIRMED, if registered")})</td></tr>
 <tr><th>Registered intermediary roles</th><td>AMFI-Registered Mutual Fund Distributor, ARN-373766, EUIN E717134 · APMI-registered PMS distributor, APRN10835</td></tr>
 <tr><th>What we are not</th><td>Not a bank, NBFC, lender, insurer, insurance intermediary, stockbroker, Online Bond Platform Provider, SEBI-registered investment adviser, research analyst, portfolio manager, AIF manager or PFRDA Point of Presence</td></tr>
-<tr><th>Partner institutions</th><td>Bonds and corporate FDs: a SEBI-registered Online Bond Platform Provider, {TBC("PARTNER NAME TO BE CONFIRMED")}. No lender, insurer or card-issuer partners at present.</td></tr>
+<tr><th>Partner institutions</th><td>No transaction partner is currently identified for bonds or corporate fixed deposits on this website. No lender, insurer or card-issuer partners are in place. Any future partner will be named here before customer details are referred.</td></tr>
 <tr><th>Product manufacturers</th><td>Mutual fund schemes are managed by the respective asset management companies (AMCs); PMS strategies by the respective SEBI-registered portfolio managers; bonds and corporate FDs are issued by the respective issuers</td></tr>
 <tr><th>Our customer-facing role</th><td>Distribution: we explain products, costs and risks, and place transactions only on your instruction through the authorised AMC, RTA, exchange platform, portfolio manager or partner</td></tr>
 <tr><th>Address</th><td>108, Bhagirathi, Renavikar Nagar, Savedi, Ahilyanagar 414003, Maharashtra, India</td></tr>
@@ -54,7 +54,7 @@ PAGES = [
     ("privacy-policy", "Privacy Policy", "What personal data we collect, why, and your rights under the Digital Personal Data Protection Act, 2023.", [
         S("Who is responsible", ENTITY, f"We are the data fiduciary for data collected on this website. Contact for privacy matters: {CONTACT}"),
         S("What we collect",
-          UL("Enquiry details you type: name, mobile, email (optional), city, the product or service you ask about, approximate amount or range where asked, preferred contact time and any message. Website forms attempt to save these details to Firebase. If the database is unavailable or rejects a submission, the site may keep a pending copy in browser storage and offer WhatsApp as an alternative. A reference shown on screen is not proof that a lead was saved.",
+          UL("Enquiry details you type: name, mobile, email (optional), city, the product or service you ask about, approximate amount or range where asked, preferred contact time and any message. Website forms attempt to save these details to Firebase. If the database is unavailable or rejects a submission, up to five pending enquiry records may be kept in local storage in the browser used and retried automatically on a later visit. The record stays on that device until saved or cleared. A reference shown on screen is not proof that a lead was saved.",
              "Your consent record: the consent text version and the time you agreed.",
              "How you reached us: source, campaign and landing page (from the link you used), stored on your device for up to 90 days and attached to an enquiry.",
              "Account details if you sign in: name, email, mobile, city, sign-in method, and reminders you add.",
@@ -66,7 +66,7 @@ PAGES = [
              "To understand which pages and campaigns bring enquiries, without sending your personal details to advertising or analytics companies.",
              "To send marketing only if you separately opt in; you can opt out any time.")),
         S("Who we share it with",
-          "Only as needed for what you asked: the AMC, RTA, exchange platform or portfolio manager when you invest; for bonds or corporate FDs, the named partner platform, only with your specific consent on the form; our team members who handle your enquiry. We do not sell personal data.",
+          "Only as needed for what you asked: the AMC, RTA, exchange platform or portfolio manager when you invest, and our team members who handle your enquiry. We do not currently share bond or corporate FD enquiries with a transaction platform because no such partner is identified on this website. If that changes, the partner and purpose will be shown before you are asked for specific consent.",
           "Service providers may include Google Firebase (database and sign-in), Google Calendar (if you book a call), GitHub Pages (website hosting) and WhatsApp (only if you choose to message us). Actual storage location depends on the Firebase project configuration. Pending enquiry data in your browser is not proof of receipt by Kakani Wealth."),
         S("How long we keep it", "See our <a href=\"/legal/data-retention/\">Data Retention and Deletion Policy</a>."),
         S("Your rights",
@@ -132,7 +132,7 @@ PAGES = [
     ("grievance-redressal", "Grievance Redressal Policy", "How to raise a complaint and where to escalate.", [
         S("Step 1: Contact us", f"Grievance officer: Pritesh Kakani {TBC('OR A DIFFERENT DESIGNATED OFFICER, TO BE CONFIRMED')}. {CONTACT} Please include your name, mobile and enquiry reference (KW-…) if you have one.",
           f"We acknowledge within {TBC('2 working days, TO BE CONFIRMED')} and aim to resolve within 21 days."),
-        S("Step 2: Escalate to the product provider", UL("Mutual funds: the AMC's investor service desk or the RTA (CAMS or KFintech).", "PMS: the portfolio manager's grievance officer.", "Bonds and corporate FDs: the OBPP partner's grievance officer and then the stock exchange.")),
+        S("Step 2: Escalate to the product provider", UL("Mutual funds: the AMC's investor service desk or the RTA (CAMS or KFintech).", "PMS: the portfolio manager's grievance officer.", "For a bond bought through an OBPP in future, use the grievance route of the named OBPP and relevant exchange, as disclosed for that transaction.")),
         S("Step 3: Regulators and online dispute resolution",
           UL('SEBI SCORES: <a href="https://scores.sebi.gov.in" rel="noopener">scores.sebi.gov.in</a>, for mutual funds, PMS and listed bonds.',
              'SMART ODR: <a href="https://smartodr.in" rel="noopener">smartodr.in</a>, the securities market online dispute resolution portal, after first taking up the complaint with the intermediary.',
