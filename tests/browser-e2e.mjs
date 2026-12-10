@@ -53,7 +53,8 @@ try {
   // Calling the form handler without consent must be rejected before any Firestore write.
   await consent.uncheck();
   await page.evaluate(() => window.kwSubmitLead(document.querySelector("form.lead-form")));
-  assert(await form.locator(".cf-err").getByText("Please tick the consent box").isVisible(), "Missing consent must be rejected");
+  await form.locator(".cf-err").waitFor({ state: "visible" });
+  assert((await form.locator(".cf-err").innerText()).includes("Please tick the consent box"), "Missing consent must be rejected");
 
   await consent.check();
   await form.locator('button[type="submit"]').click();
