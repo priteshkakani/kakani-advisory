@@ -1038,3 +1038,5 @@ p { margin: 0; }
 .cta-band-links a.cta-band-main { background: var(--accent, #f0a93b); border-color: transparent; }
 .glance-table th { width: 30%; text-align: left; vertical-align: top; } .roles-table th { text-align: left; } .glance .st-badge { font-size: .75rem; vertical-align: middle; }
 .fd-grid > * { min-width: 0; } .fd-calc select, #fc-bank { width: 100%; max-width: 100%; text-overflow: ellipsis; }
+.review-card { background: #f7f8fa; border: 1px solid #e3e8ee; border-radius: 14px; padding: 1.4rem 1.6rem; margin-bottom: 2rem; } .review-btn { font-size: 1.05rem; }
+#review-google[hidden], #review-pending[hidden] { display: none !important; }

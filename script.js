@@ -817,6 +817,15 @@
   });
 })();
 
+/* Review page: show the Google button only when a verified review link is configured */
+window.addEventListener("load", () => {
+  const b = document.getElementById("review-google"), u = window.KW_REVIEW_URL;
+  if (!b) return;
+  if (u && /^https:\/\/(g\.page|search\.google\.com|www\.google\.com|maps\.app\.goo\.gl)\//.test(u)) {
+    b.href = u; b.hidden = false; const p = document.getElementById("review-pending"); if (p) p.hidden = true;
+  }
+});
+
 /* Appointment booking embed (Google Calendar appointment schedule) */
 window.addEventListener("load", () => {
   const box = document.getElementById("booking-embed");

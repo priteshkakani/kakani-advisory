@@ -35,7 +35,7 @@ const TEMPLATES = [
   ["remind", "Meeting reminder", "Hi {first}, a reminder of our call on {meeting}. Reply here if you need to change the time. – {me}, Kakani Wealth"],
   ["service", "Service request acknowledgement", "Hi {first}, we have received your service request (ref {ref}) and will update you within 2 working days."],
   ["renewal", "Renewal reminder", "Hi {first}, a reminder that a renewal or maturity you asked us to track is coming up. Would you like to discuss options? Reply STOP to stop these reminders."],
-  ["feedback", "Feedback request", "Hi {first}, thank you for working with Kakani Wealth. If you have a minute, I'd value honest feedback on how we did. Ref {ref}."],
+  ["feedback", "Review request", "Hi {first}, thank you for working with Kakani Wealth. If you have two minutes, an honest review on Google helps other investors: https://kakaniwealth.com/review/ — positive or critical, all feedback is welcome."],
 ];
 
 const PLAYBOOK_DEFAULT = [
