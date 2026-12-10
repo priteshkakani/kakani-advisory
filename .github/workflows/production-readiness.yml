@@ -1,0 +1,56 @@
+name: Production readiness
+
+on:
+  push:
+    branches: [main, production-qa-dec-10-2026]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Compile Python source
+        run: python -m compileall -q src
+      - name: Build the static website
+        run: python3 src/build.py
+      - name: Check generated pages, sitemap and whitespace
+        run: |
+          git diff --check
+          test -s index.html
+          test -s sitemap.xml
+          python - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          root = ET.parse("sitemap.xml").getroot()
+          urls = root.findall("{http://www.sitemaps.org/schemas/sitemap/0.9}url")
+          assert len(urls) >= 100, f"Unexpectedly small sitemap: {len(urls)}"
+          for path in ["index.html", "product-availability/index.html", "legal/privacy-policy/index.html", "legal/bond-distribution/index.html", "fixed-deposits/compare-fd-rates/index.html"]:
+              assert Path(path).is_file(), f"Missing generated page: {path}"
+          print(f"Generated sitemap entries: {len(urls)}")
+          PY
+      - name: Install QA dependencies
+        run: npm install
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Firestore rules against the local emulator
+        run: npm run test:firestore
+      - name: Serve generated site
+        run: |
+          python3 -m http.server 8000 > /tmp/kakani-http.log 2>&1 &
+          echo $! > /tmp/kakani-http.pid
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/ >/dev/null && exit 0; sleep 1; done
+          cat /tmp/kakani-http.log
+          exit 1
+      - name: Run desktop and mobile browser smoke tests
+        run: node tests/browser-smoke.mjs
