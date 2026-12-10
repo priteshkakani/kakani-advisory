@@ -20,7 +20,7 @@ Under the **old tax regime**, health insurance premiums are deductible under Sec
 
 # =========================================================================================== HEALTH INSURANCE
 P("insurance/health-insurance/index.html",
-  title="Health Insurance in India 2026: Cover, Waiting Periods, Claims, Tax | Kakani Wealth",
+  title="Health Insurance Guide 2026: Cover, Waiting Periods, Claims",
   desc="Complete health insurance guide: how much cover you need, waiting periods under current IRDAI rules, cashless vs reimbursement claims, room rent limits and Section 80D.",
   h2="Health insurance explained: what it is and why it matters",
   facts=[("Pre-existing disease wait", "Maximum 3 years"), ("Moratorium", "5 years"), ("Entry age", "No upper limit (IRDAI)"), ("GST on premium", "Nil (individual policies)"), ("Tax benefit", "Old regime only (80D / Sec 126)")],
@@ -245,7 +245,7 @@ Insurers must show the premium for each section separately and give you an optio
 """
 
 P("insurance/car-insurance/index.html",
-  title="Car Insurance Guide 2026: New 4-Layer Policy, IDV, Add-ons, Claims | Kakani Wealth",
+  title="Car Insurance Guide 2026: 4-Layer Policy, IDV, Add-ons",
   desc="Car insurance explained with IRDAI's four-layer policy from 15 Dec 2026: third-party vs own damage, IDV, NCB, add-ons such as zero depreciation, and how claims work.",
   h2="Car insurance explained: what's compulsory and what protects your car",
   facts=[("Compulsory", "Third-party + owner-driver PA"), ("New structure", "4 sections from 15 Dec 2026"), ("No-claim bonus", "20% up to 50%"), ("Driving uninsured", "Fine and possible jail under MV Act")],
@@ -322,7 +322,7 @@ The injured party files a claim before the Motor Accident Claims Tribunal; your 
 
 # =========================================================================================== TWO-WHEELER
 P("insurance/two-wheeler-insurance/index.html",
-  title="Bike Insurance Guide 2026: Third-Party, Comprehensive, 4-Layer Rules | Kakani Wealth",
+  title="Bike Insurance Guide 2026: Third-Party, 4-Layer Rules",
   desc="Two-wheeler insurance explained: compulsory third-party cover, own damage, pillion cover under the new four-layer policy from 15 Dec 2026, IDV, NCB and claims.",
   h2="Two-wheeler insurance explained",
   facts=[("Compulsory", "Third-party + owner-driver PA"), ("New option", "Pillion rider liability (Section II)"), ("New bikes", "Long-term third-party cover"), ("NCB", "20% up to 50%")],
@@ -372,7 +372,7 @@ New two-wheelers are sold with multi-year third-party cover; own damage can be a
 
 # =========================================================================================== TRAVEL
 P("insurance/travel-insurance/index.html",
-  title="Travel Insurance Guide 2026: International, Schengen, Students, Claims | Kakani Wealth",
+  title="Travel Insurance Guide 2026: Abroad, Schengen, Claims",
   desc="Travel insurance explained: medical cover abroad, trip cancellation, baggage, Schengen visa requirements, pre-existing conditions and how to claim. Information only.",
   h2="Travel insurance explained",
   facts=[("Main risk covered", "Medical emergencies abroad"), ("Schengen visa", "Minimum €30,000 medical cover"), ("Also covers", "Cancellation, baggage, passport loss"), ("Buy", "Before leaving India")],
@@ -421,7 +421,7 @@ Some countries require it: Schengen visas need travel medical insurance of at le
 
 # =========================================================================================== LIFE INSURANCE
 P("insurance/life-insurance/index.html",
-  title="Life Insurance in India 2026: Term vs Endowment vs ULIP, Tax Rules | Kakani Wealth",
+  title="Life Insurance 2026: Term vs Endowment vs ULIP, Tax",
   desc="Life insurance types compared: term, endowment, money-back, whole life, ULIP and pension plans. Returns, costs, surrender rules and tax under Section 10(10D).",
   h2="Life insurance explained: protection first, investment second",
   facts=[("Cheapest protection", "Term insurance"), ("Savings plans", "Endowment, money-back, ULIP"), ("Death benefit", "Tax-free"), ("Maturity tax", "Exempt only within premium limits")],
@@ -486,7 +486,7 @@ See [ULIP plans](/insurance/ulip-plans/).
 
 # =========================================================================================== SENIOR CITIZEN HEALTH
 P("insurance/senior-citizen-health-insurance/index.html",
-  title="Senior Citizen Health Insurance 2026: Parents 60+, Co-pay, PED, 80D | Kakani Wealth",
+  title="Senior Citizen Health Insurance 2026: Co-pay, PED, Tax",
   desc="Health insurance for parents and seniors: no upper entry age under IRDAI rules, co-pay, pre-existing disease waiting, medical tests, premiums and the ₹50,000 tax deduction.",
   h2="Health insurance for senior citizens and parents",
   facts=[("Entry age", "No upper limit"), ("PED waiting", "Up to 3 years"), ("Co-pay", "Often 10–30%"), ("Tax (old regime)", "Up to ₹50,000 for parents 60+")],
@@ -529,7 +529,7 @@ Under current IRDAI rules, there is **no upper entry-age reference** and insurer
 
 # =========================================================================================== FAMILY FLOATER
 P("insurance/family-floater-health-insurance/index.html",
-  title="Family Floater Health Insurance 2026: How It Works, Cover, Premium | Kakani Wealth",
+  title="Family Floater Health Insurance 2026: Cover, Premium",
   desc="Family floater health insurance explained: one sum insured for the family, how much cover, when to keep parents separate, restoration, maternity and newborn cover.",
   h2="Family floater health insurance explained",
   facts=[("Sum insured", "Shared by all members"), ("Premium driven by", "Age of eldest member"), ("Typical cover", "₹15–25 lakh for a family of four"), ("Tax (old regime)", "₹25,000 self & family")],

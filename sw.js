@@ -1,6 +1,6 @@
 // Kakani Wealth service worker: makes the site installable and usable offline.
 // Bump VERSION whenever styles.css / script.js / assets change so users get fresh files.
-const VERSION = "kw-v23";
+const VERSION = "kw-v24";
 const CORE = [
   "/", "/offline/", "/styles.css", "/script.js", "/manifest.webmanifest",
   "/assets/firebase-config.js", "/assets/auth.js", "/assets/bot.js",

@@ -82,7 +82,7 @@ def header():
 
     <header class="site-header" id="top">
       <div class="wrap header-inner">
-        <a class="brand" href="/" aria-label="{SITE} home">
+        <a class="brand" href="/">
           <span class="brand-mark">K</span>
           <span class="brand-text">
             <span class="brand-name">{SITE}</span>
@@ -129,7 +129,7 @@ def footer():
           </div>
         </div>
         <div>
-          <h4>Quick Links</h4>
+          <h2 class="footer-h">Quick Links</h2>
           <a href="/portfolio-planning/">Goal-Based Investing</a>
           <a href="/product-availability/">What We Offer</a>
           <a href="/commission-disclosure/">Commission Disclosure</a>
@@ -149,7 +149,7 @@ def footer():
           <a href="/#contact">Contact</a>
         </div>
         <div>
-          <h4>Investments</h4>
+          <h2 class="footer-h">Investments</h2>
           {svc}
           <a href="/mutual-funds/">All Mutual Funds</a>
           <a href="/services/sip-investment/">SIP Investment</a>
@@ -159,18 +159,18 @@ def footer():
           <a href="/#nri">NRI Desk</a>
         </div>
         <div>
-          <h4>Loans &amp; Cards</h4>
+          <h2 class="footer-h">Loans &amp; Cards</h2>
           {mk("loans")}
           {mk("credit-cards")}
-          <h4 style="margin-top:1.2rem">Insurance</h4>
+          <h4 style="margin-top:1.2rem">Insurance</h2>
           {mk("insurance")}
         </div>
         <div>
-          <h4>Calculators</h4>
+          <h2 class="footer-h">Calculators</h2>
           {calc}
         </div>
         <div>
-          <h4>Contact</h4>
+          <h2 class="footer-h">Contact</h2>
           <p>108, Bhagirathi, Renavikar Nagar,<br />Savedi, Ahilyanagar – 414003</p>
           <a href="tel:+918618302179">{PHONE}</a>
           <a href="mailto:{EMAIL}">{EMAIL}</a>
@@ -239,9 +239,8 @@ def page(title, desc, main, body_attr=""):
     <meta name="twitter:title" content="{title}" />
     <meta name="twitter:description" content="{desc}" />
     <meta name="twitter:image" content="https://kakaniwealth.com/assets/og-image.jpg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/styles.css?v={_v('styles.css')}" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <script type="application/ld+json">{{"@context":"https://schema.org","@type":"FinancialService","name":"Kakani Wealth","legalName":"Kakani Financial Services","url":"https://kakaniwealth.com/","logo":"https://kakaniwealth.com/assets/icons/icon-512.png","image":"https://kakaniwealth.com/assets/og-image.jpg","slogan":"Your Money. Your Goals. Better Financial Decisions.","telephone":"+91-8618302179","email":"priteshkakani@outlook.com","founder":{{"@type":"Person","name":"Pritesh Kakani"}},"address":{{"@type":"PostalAddress","addressLocality":"Ahilyanagar","addressRegion":"Maharashtra","addressCountry":"IN"}},"areaServed":{{"@type":"Country","name":"India"}},"sameAs":["https://www.linkedin.com/company/144237225/","https://www.instagram.com/kakaniwealth/"]}}</script>
@@ -258,9 +257,9 @@ def page(title, desc, main, body_attr=""):
 {main}
 {footer()}
     <script>window.KW_PRODUCT_DEFAULTS={PRODUCT_DEFAULTS};</script>
-    <script src="/assets/analytics.js?v={_v('assets/analytics.js')}"></script>
-    <script src="/script.js?v={_v('script.js')}"></script>
-    <script src="/assets/firebase-config.js?v={_v('assets/firebase-config.js')}"></script>
+    <script src="/assets/analytics.js?v={_v('assets/analytics.js')}" defer></script>
+    <script src="/script.js?v={_v('script.js')}" defer></script>
+    <script src="/assets/firebase-config.js?v={_v('assets/firebase-config.js')}" defer></script>
     <script type="module" src="/assets/auth.js?v={_v('assets/auth.js')}"></script>
     <script src="/assets/bot.js?v={_v('assets/bot.js')}" defer></script>
     <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {{}}));</script>
@@ -659,7 +658,7 @@ def calc_page(key):
 
 # ---------------------------------------------------------------- About page
 BIO_CARD = """<div class="founder-card founder-photo-card">
-            <img class="founder-photo" src="/assets/pritesh-kakani.jpg" alt="Pritesh Kakani, founder of Kakani Wealth" width="768" height="1024" loading="lazy" />
+            <img class="founder-photo" src="/assets/pritesh-kakani-400.webp" srcset="/assets/pritesh-kakani-400.webp 400w, /assets/pritesh-kakani-768.webp 768w" sizes="(max-width: 600px) 80vw, 300px" alt="Pritesh Kakani, founder of Kakani Wealth" width="768" height="1024" loading="lazy" decoding="async" />
             <h3>Pritesh Kakani</h3>
             <p class="founder-role">Founder · AMFI-Registered Mutual Fund Distributor</p>
             <ul class="founder-facts">
@@ -690,7 +689,7 @@ def about_page():
       </section>
       <section class="section about">
         <div class="wrap split split-top">
-          {BIO_CARD}
+          {BIO_CARD.replace('loading="lazy"', 'fetchpriority="high"')}
           <div>
             <p class="eyebrow">Pritesh Kakani</p>
             <h2>Engineer by training. Distributor by choice.</h2>
@@ -746,7 +745,7 @@ def market_hero():
             <p class="amfi-tagline">AMFI-Registered Mutual Fund Distributor · ARN-373766 · EUIN E717134 · APMI-Registered PMS Distributor · APRN10835</p>
           </div>
           <aside class="founder-hero-card">
-            <div class="fh-top"><img src="/assets/pritesh-kakani.jpg" alt="Pritesh Kakani" width="96" height="128" />
+            <div class="fh-top"><img src="/assets/pritesh-kakani-192.webp" alt="Pritesh Kakani" width="96" height="128" decoding="async" />
               <div><p class="fh-label">Founded by</p><p class="fh-name">Pritesh Kakani</p><p class="fh-cred">IIT Kharagpur · B.Tech + M.Tech</p><p class="fh-cred">AMFI-Registered Mutual Fund Distributor</p></div></div>
             <dl class="fh-status">
               <div><dt><span class="dot-st st-on"></span>We distribute</dt><dd>Mutual funds (ARN) · PMS (APRN)</dd></div>
@@ -790,7 +789,7 @@ def home():
     main = main.replace('<section class="section faq" id="faq">', F.home_extras() + '\n      <section class="section faq" id="faq">', 1)
     import fronts
     main = main.replace('      <section class="section compliance" id="disclosures">', fronts.quick_links() + '      <section class="section compliance" id="disclosures">', 1)
-    write("index.html", page(f"Kakani Wealth: Your Financial Distribution Partner | Mutual Funds, Bonds, FDs",
+    write("index.html", page(f"Kakani Wealth: Mutual Funds, SIP, PMS and Bonds Across India",
                              "Your Money. Your Goals. Better Financial Decisions. Mutual funds, PMS, bonds and corporate FDs through an AMFI-Registered Mutual Fund Distributor (ARN-373766), with transparent information and personal assistance.",
                              main))
 

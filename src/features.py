@@ -389,7 +389,7 @@ def fd_compare_page():
 {M.related(["dicgc-fd-insurance", "senior-citizen-fd", "corporate-fd", "fd-vs-mutual-funds", "calc-fd"])}
 {B.disclaimer(M.E(M.DG.INFO_ONLY_DEP))}
     </main>'''
-    B.write("fixed-deposits/compare-fd-rates/index.html", B.page(f"Compare FD Rates: Banks and Post Office ({AS_OF}) | {B.SITE}", f"Bank, small finance bank and Post Office deposit rates for regular and senior citizens, each with source and check date, plus an FD calculator.", main))
+    B.write("fixed-deposits/compare-fd-rates/index.html", B.page(f"Compare FD Rates 2026: Banks, Small Finance Banks, Post Office | {B.SITE}", f"Bank, small finance bank and Post Office deposit rates for regular and senior citizens, each with source and check date, plus an FD calculator.", main))
 
 
 _old_build_all = build_all
@@ -456,7 +456,7 @@ def app_pages():
       </section>
 {M.faq_block([("Is the app free?", "Yes. It is free to install and use."), ("Why isn't it on the Play Store or App Store yet?", "Store versions are in preparation. The installable app gives you the same experience today and updates automatically."), ("Is it safe?", "It runs on kakaniwealth.com over a secure HTTPS connection. We never ask for OTPs, passwords or card numbers."), ("How much space does it take?", "Less than 2 MB, far less than a typical store app.")])}
     </main>'''
-    B.write("app/index.html", B.page(f"Get The App | {B.SITE}", "Install the Kakani Wealth app on Android and iPhone.", main))
+    B.write("app/index.html", B.page(f"Get The App | {B.SITE}", "Install the Kakani Wealth app on Android and iPhone: track enquiries, use calculators and reach Pritesh Kakani on WhatsApp in one tap.", main))
     off = '''    <main>
       <section class="page-hero page-hero-sm"><div class="wrap"><h1>You're offline</h1>
         <p class="hero-lede">Check your internet connection. Pages and calculators you've opened before are still available.</p>
