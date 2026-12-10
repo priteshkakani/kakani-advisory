@@ -27,7 +27,7 @@ MEANING = {
 
 ARN_LINE = "AMFI-Registered Mutual Fund Distributor · ARN-373766 · EUIN E717134"
 MF_RISK = "Mutual fund investments are subject to market risks, read all scheme related documents carefully."
-OBPP_PLACEHOLDER = "[OBPP PARTNER NAME TO BE CONFIRMED]"
+OBPP_PLACEHOLDER = ""
 
 # key: (name, status, who, risk/scope text, url, partner)
 PRODUCTS = {
@@ -35,12 +35,12 @@ PRODUCTS = {
     "pms": ("Portfolio Management Services (PMS)", ACTIVE, "APMI-Registered PMS Distributor · APRN10835",
             "PMS investments are subject to market risks. Minimum investment ₹50 lakh. Returns are not guaranteed; read the Disclosure Document and agreement before investing.",
             "/services/pms/", ""),
-    "bonds": ("Bonds", PARTNER, "Through a SEBI-registered Online Bond Platform Provider (OBPP)",
+    "bonds": ("Bonds", ENQUIRY, "Educational information only",
               "Kakani Wealth is not an OBPP or stockbroker and does not accept your money. Bonds are not mutual funds or deposits and are not insured. They carry credit, interest-rate and liquidity risk; returns are not guaranteed. Read the offer document and check the credit rating before investing.",
-              "/bonds/", OBPP_PLACEHOLDER),
-    "cfd": ("Corporate fixed deposits", PARTNER, "Through a SEBI-registered Online Bond Platform Provider (OBPP)",
+              "/bonds/", ""),
+    "cfd": ("Corporate fixed deposits", ENQUIRY, "Educational information only",
             "Corporate FDs are not bank deposits and are not insured by DICGC. Repayment depends on the issuer; check the credit rating and terms. Kakani Wealth does not accept your money.",
-            "/fixed-deposits/corporate-fd/", OBPP_PLACEHOLDER),
+            "/fixed-deposits/corporate-fd/", ""),
     "sif": ("Specialised Investment Funds (SIF)", SOON, "Specialised Investment Funds",
             "SIF distribution through Kakani Wealth is not yet active. This page is for education; you can register your interest. Minimum investment ₹10 lakh.", "/services/sif/", ""),
     "aif": ("Alternative Investment Funds (AIF)", SOON, "Alternative Investment Funds",
@@ -85,5 +85,5 @@ CONSENT_TEXT = ("I agree to be contacted by Kakani Financial Services by call, W
 CONSENT_HTML = (f'<label class="consent"><input type="checkbox" name="consent" required /> <span>{CONSENT_TEXT} '
                 f'<a href="/legal/consent-policy/">Consent policy</a></span></label>')
 HONEYPOT = '<label class="kw-hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label>'
-FORM_NOTE = ('<p class="small-note">Your enquiry is saved securely first and you get a reference number. WhatsApp is optional. '
+FORM_NOTE = ('<p class="small-note">We will try to save your enquiry and show a reference only after it is saved. If saving fails, use the WhatsApp option to contact us. '
              'We never ask for OTPs, passwords, PAN, Aadhaar or card numbers in enquiry forms. <a href="/legal/privacy-policy/">Privacy</a></p>')
