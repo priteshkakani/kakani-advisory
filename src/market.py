@@ -2,6 +2,7 @@
 
 Built by src/build.py. Content lives in data_invest.py, data_loans.py and data_other.py.
 """
+import products as _P
 import html
 import re
 import build as B
@@ -39,7 +40,7 @@ URL.update({"credit-score": "/credit-score/", "insurance-hub": "/insurance/", "c
 LABEL = {p["slug"]: p["name"] for p in list(BY.values()) + GUIDES}
 LABEL.update({"bonds": "Bonds in India", "bonds-in-india": "Bonds in India", "corporate-fd": "Corporate FDs", "insurance-hub": "All insurance",
               "calc-sip": "SIP Calculator", "calc-emi": "EMI Calculator", "calc-fd": "FD Calculator", "calc-rd": "RD Calculator",
-              "business-loan-offers": "Business Loan Offers", "compare-fd-rates": "Compare FD Rates"})
+              "business-loan-offers": "Business Loan Types", "compare-fd-rates": "Compare FD Rates"})
 URL.update({"swp-calculator": "/calculators/swp-calculator/", "portfolio-planning": "/portfolio-planning/"})
 LABEL.update({"swp-calculator": "SWP calculator", "portfolio-planning": "Goal-based investing"})
 GBY = {g["slug"]: g for g in GUIDES}
@@ -138,9 +139,9 @@ def lead_form(kind, chosen=None, title="Send an enquiry"):
     return f'''<form class="contact-form lead-form" data-kind="{kind}">
             <h3>{title}</h3>
             {base}{spec}
-            <label class="consent"><input type="checkbox" name="consent" required /> <span>I agree to be contacted by Kakani Financial Services by call, WhatsApp, SMS or email about this enquiry.</span></label>
-            <button class="btn btn-accent" type="submit">Send On WhatsApp</button>
-            <p class="small-note">Opens WhatsApp with your details filled in.<span class="kw-db-note"> A copy is saved to our secure enquiry records.</span> We never ask for OTPs, passwords or card numbers.</p>
+            {_P.HONEYPOT}{_P.CONSENT_HTML}
+            <button class="btn btn-accent" type="submit">Send enquiry</button>
+            {_P.FORM_NOTE}
           </form>'''
 
 
@@ -508,10 +509,10 @@ def offers_page():
     data = json.dumps(BUSINESS_OFFERS, ensure_ascii=False).replace("</", "<\\/")
     radio = lambda name, opts: "".join(f'<label class="flt-opt"><input type="radio" name="{name}" value="{v}"{" checked" if i == 0 else ""} /> <span>{t}</span></label>' for i, (v, t) in enumerate(opts))
     main = f'''    <main>
-{hero("Loans", "Find business loan offers", "Compare business loan options by processing time, interest rate, fees and maximum amount. Filter, sort and send an enquiry in one place.", [("Loans", "/loans/"), ("Business Loan Offers", None)], "#offers", "See Offers")}
+{hero("Loans", "Compare business loan types", "Typical market ranges by lender category, for education: processing time, interest rate, fees and maximum amount. These are not offers from named lenders.", [("Loans", "/loans/"), ("Business Loan Types", None)], "#offers", "See loan types")}
       <section class="section offers-sec" id="offers">
         <div class="wrap">
-          <p class="info-note">Temporary indicative listing by lender category, as of December 2026. These are typical starting rates in the market, not live offers from named lenders. Kakani Financial Services does not yet have lender tie-ups; "Apply Now" sends an enquiry so we can contact you once partnerships are in place. Final rates depend on your profile and the lender.</p>
+          <p class="info-note">Temporary indicative listing by lender category, as of December 2026. These are typical starting rates in the market, not live offers from named lenders. Kakani Financial Services is not a lender or loan agent and has no lender agreements yet; "Send enquiry" only records your interest. We cannot promise approval or rates. Final terms are set by the lender in its Key Fact Statement.</p>
           <div class="offers-grid">
             <aside class="filters" aria-label="Filters">
               <div class="flt-head"><h3>Filters</h3><button type="button" class="flt-clear" id="flt-clear">Clear All</button></div>
@@ -535,7 +536,7 @@ def offers_page():
       <section class="section process" id="apply">
         <div class="wrap split split-top">
           <div>
-            <p class="eyebrow eyebrow-light">Apply</p>
+            <p class="eyebrow eyebrow-light">Register interest</p>
             <h2>Send your business loan enquiry</h2>
             <p class="lede" style="color:#cfdbe6">Your selected option is added to the message. Keep your last 2 years' ITRs, 12 months' bank statements and GST returns ready.</p>
             <p class="lede" style="color:#cfdbe6;margin-top:1rem"><a href="/loans/business-loan/" style="color:var(--accent)">Read the full business loan guide →</a></p>
@@ -547,7 +548,7 @@ def offers_page():
 {related(["business-loan", "mudra-loan", "loan-against-property", "calc-emi"])}
 {B.disclaimer(E(LOAN_NOTE))}
     </main>'''
-    B.write("loans/business-loan-offers/index.html", B.page(f"Business Loan Offers | {B.SITE}", "Compare business loan options by processing time, interest rate, fees and amount.", main))
+    B.write("loans/business-loan-offers/index.html", B.page(f"Business Loan Types Compared: Rates, Fees, Speed | {B.SITE}", "Typical business loan ranges by lender category: processing time, interest rate, fees and amount. Education only, not lender offers.", main))
 
 
 # ---------------------------------------------------------------- build all

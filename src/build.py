@@ -9,6 +9,8 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "Kakani Wealth"
 LEGAL = "Pritesh Kakani (trading as Kakani Financial Services)"
+import products as _PR
+PRODUCT_DEFAULTS = _PR.defaults_js()
 REG = "AMFI-Registered MFD · ARN-373766 · EUIN E717134 · APMI-Registered PMS Distributor · APRN10835"
 PHONE = "+91 86183 02179"
 WA = "https://wa.me/918618302179"
@@ -151,7 +153,7 @@ def footer():
           <a href="/about/#philosophy">Intellect &amp; Integrity</a>
           <a href="/#risk-profiler">Risk Profiler</a>
           <a href="/#faq">FAQs</a>
-          <a href="/#disclosures">Disclosures</a>
+          <a href="/legal/">Legal &amp; Disclosures</a>
           <a href="/#contact">Contact</a>
         </div>
         <div>
@@ -161,6 +163,7 @@ def footer():
           <a href="/services/sip-investment/">SIP Investment</a>
           <a href="/fixed-deposits/">Fixed Deposits</a>
           <a href="/bonds/">Bonds</a>
+          <a href="/nps/">NPS (education)</a>
           <a href="/#nri">NRI Desk</a>
         </div>
         <div>
@@ -188,10 +191,13 @@ def footer():
           <a href="https://www.amfiindia.com/locate-distributor" target="_blank" rel="noopener noreferrer">Verify ARN</a>
           <a href="https://scores.sebi.gov.in/" target="_blank" rel="noopener noreferrer">SEBI SCORES</a>
           <a href="https://smartodr.in/" target="_blank" rel="noopener noreferrer">SMART ODR</a>
-          <a href="/#disclosures">Commission Disclosure</a>
-          <a href="/#grievance">Grievance Redressal</a>
-          <a href="/#privacy">Privacy Policy</a>
-          <a href="/#terms">Terms of Use</a>
+          <a href="/commission-disclosure/">Commission Disclosure</a>
+          <a href="/legal/grievance-redressal/">Grievance Redressal</a>
+          <a href="/legal/privacy-policy/">Privacy Policy</a>
+          <a href="/legal/terms/">Terms</a>
+          <a href="/legal/cookie-policy/">Cookies</a>
+          <a href="/legal/risk-disclosure/">Risk Disclosure</a>
+          <a href="/legal/">All Legal Pages</a>
           <a href="https://investor.sebi.gov.in/pdf/investor-charter/mf_amc_amfi.pdf" target="_blank" rel="noopener noreferrer">Investor Charter</a>
         </div>
       </div>
@@ -258,6 +264,7 @@ def page(title, desc, main, body_attr=""):
 {header()}
 {main}
 {footer()}
+    <script>window.KW_PRODUCT_DEFAULTS={PRODUCT_DEFAULTS};</script>
     <script src="/script.js?v={_v('script.js')}"></script>
     <script src="/assets/firebase-config.js?v={_v('assets/firebase-config.js')}"></script>
     <script type="module" src="/assets/auth.js?v={_v('assets/auth.js')}"></script>
@@ -867,7 +874,7 @@ def sitemap():
     import datetime
     urls = []
     for dp, dn, fn in os.walk(ROOT):
-        if ".git" in dp or "/src" in dp or any(x in dp for x in ("/login", "/account", "/admin")):
+        if ".git" in dp or "/src" in dp or any(x in dp for x in ("/login", "/account", "/admin", "/offline", "/partner-portal")):
             continue
         for f in fn:
             if f == "index.html":
@@ -898,4 +905,8 @@ if __name__ == "__main__":
     features.build_all()
     features.app_pages()
     features.bot_page()
+    import legal
+    legal.build_all()
+    import nps
+    nps.build_all()
     sitemap()

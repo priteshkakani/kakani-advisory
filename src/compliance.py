@@ -1,38 +1,11 @@
 """Per-page product availability, regulatory disclosure and specific call to action, decided from the page path.
 
-Status (confirmed by Pritesh, Dec 2026):
-  available     - mutual funds (ARN-373766), PMS (APRN10835), bonds, rated corporate FDs
-  coming soon   - SIF, AIF, bank FDs through Kakani Wealth
-  info only     - loans, credit cards, insurance, credit score
+Statuses come from products.py (the central config); see that file for the four status definitions.
 """
 import re
+import products as P
 
-ARN_LINE = "AMFI-Registered Mutual Fund Distributor · ARN-373766 · EUIN E717134"
-MF_RISK = "Mutual fund investments are subject to market risks, read all scheme related documents carefully."
-
-STATUS = {
-    "mf": ("available", "Available through Kakani Wealth", ARN_LINE, MF_RISK),
-    "pms": ("available", "Available through Kakani Wealth", "APMI-Registered PMS Distributor · APRN10835",
-            "PMS investments are subject to market risks. Minimum investment ₹50 lakh. Returns are not guaranteed; read the Disclosure Document and agreement before investing."),
-    "bonds": ("available", "Available through Kakani Wealth", "Bonds &amp; fixed income",
-              "Bonds are not mutual funds and are not covered by deposit insurance. They carry credit, interest-rate and liquidity risk. Read the offer document and check the credit rating before investing."),
-    "cfd": ("available", "Available through Kakani Wealth", "Rated corporate fixed deposits",
-            "Corporate FDs are not bank deposits and are not insured by DICGC. Returns depend on the issuer's ability to pay; check the credit rating and terms before investing."),
-    "sif": ("soon", "Coming soon", "Specialised Investment Funds",
-            "SIF distribution through Kakani Wealth is not yet active. This page is for information; you can register your interest. Minimum investment ₹10 lakh."),
-    "aif": ("soon", "Coming soon", "Alternative Investment Funds",
-            "AIF distribution through Kakani Wealth is not yet active. This page is for information; you can register your interest. Minimum investment ₹1 crore."),
-    "bankfd": ("info", "Information only", "Bank fixed deposits",
-               "Bank FDs are booked directly with the bank. Kakani Wealth does not distribute bank FDs yet (coming soon). Rates shown are for comparison only."),
-    "loans": ("info", "Information only", "Loans",
-              "Kakani Wealth does not offer loans yet and is not a lender or loan agent. Forms only register your interest; information here is educational."),
-    "cards": ("info", "Information only", "Credit cards",
-              "Kakani Wealth does not issue or distribute credit cards. Information here is educational; apply directly with the issuer."),
-    "ins": ("info", "Information only", "Insurance",
-            "Kakani Wealth is not an IRDAI-registered insurance intermediary and does not sell or solicit insurance. Information here is educational."),
-    "score": ("info", "Information only", "Credit score",
-              "Kakani Wealth does not access your credit report. Check your score free with the credit bureaus or your bank."),
-}
+ARN_LINE, MF_RISK = P.ARN_LINE, P.MF_RISK
 
 
 def status_key(rel):
@@ -45,6 +18,8 @@ def status_key(rel):
         return "sif"
     if p.startswith("/services/aif/"):
         return "aif"
+    if p.startswith(("/nps/", "/services/nps/")):
+        return "nps"
     if p.startswith(("/bonds/", "/services/bonds-fds/")):
         return "bonds"
     if p.startswith("/fixed-deposits/corporate-fd/"):
@@ -66,9 +41,10 @@ def ribbon(rel):
     k = status_key(rel)
     if not k:
         return ""
-    st, label, who, text = STATUS[k]
-    return (f'      <div class="avail avail-{st}" role="note"><div class="wrap avail-inner"><span class="avail-pill">{label}</span>'
-            f'<span class="avail-who">{who}</span><span class="avail-text">{text}</span>'
+    d = P.get(k)
+    partner = f'<span class="avail-pname" data-kw-partner>Partner: {d["partner"]}</span>' if d["status"] == P.PARTNER and d["partner"] and not d["partner"].startswith("[") else '<span class="avail-pname" data-kw-partner hidden></span>' 
+    return (f'      <div class="avail avail-{d["css"]}" role="note" data-pkey="{k}"><div class="wrap avail-inner"><span class="avail-pill" data-kw-label>{d["label"]}</span>'
+            f'<span class="avail-who">{d["who"]}</span>{partner}<span class="avail-text" data-kw-text>{d["text"]}</span>'
             f'<a class="avail-link" href="/product-availability/">What we offer →</a></div></div>\n')
 
 
@@ -85,12 +61,12 @@ def cta(rel):
         return "Start a ₹5,000 monthly SIP", "#apply"
     if k == "pms":
         return "Explore PMS strategies (₹50 lakh+)", "#apply"
-    if k in ("sif", "aif"):
+    if k in ("sif", "aif", "nps"):
         return f"Register interest in {k.upper()}", "#apply"
     if k == "bonds":
-        return "Explore bonds by rating and maturity", "#apply"
+        return "Ask about bonds by rating and maturity", "#apply"
     if k == "cfd":
-        return "Explore rated corporate FDs", "#apply"
+        return "Ask about rated corporate FDs", "#apply"
     if k == "bankfd":
         return ("Compare bank FD rates", "/fixed-deposits/compare-fd-rates/") if "compare-fd-rates" not in p else ("Calculate FD maturity", C + "fd-calculator/")
     if k == "loans":
@@ -126,4 +102,9 @@ def apply(rel, html):
     if href == "#apply" and 'id="apply"' not in html:
         href = "/expert-call/"
     html = GENERIC.sub(lambda m: f'<a class="btn btn-accent" href="{href}">{label}</a>', html)
+    k = status_key(rel)
+    if k:
+        html = html.replace('class="contact-form lead-form"', f'class="contact-form lead-form" data-pkey="{k}"')
+        if not P.can_transact(k):
+            html = html.replace('<button class="btn btn-accent" type="submit">Send enquiry</button>', '<button class="btn btn-accent" type="submit">Register interest</button>')
     return html

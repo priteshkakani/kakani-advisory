@@ -467,63 +467,66 @@
     });
   }
 
-  /* ---------- Contact form → WhatsApp ---------- */
-  const cf = document.getElementById("contact-form");
-  if (cf) {
-    cf.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const d = new FormData(cf);
-      const v = (k) => (d.get(k) || "").toString().trim();
-      const lines = [
-        "Hi Pritesh, I'd like to book a call.",
-        "",
-        `*Name:* ${v("name")}`,
-        `*Mobile:* ${v("phone")}`,
-      ];
-      if (v("email")) lines.push(`*Email:* ${v("email")}`);
-      lines.push(
-        `*Location:* ${[v("city"), v("country")].filter(Boolean).join(", ")}`,
-        `*Interested in:* ${v("interest")}`,
-        `*Best time to call:* ${v("time")}`
-      );
-      if (v("note")) lines.push("", `*Message:* ${v("note")}`);
-      lines.push("", "_Sent via kakaniwealth.com_");
-      const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
-      let win = null;
-      try { win = window.open(url, "_blank", "noopener"); } catch (err) { win = null; }
-      if (window.kwSaveLead) window.kwSaveLead({ ...Object.fromEntries(d.entries()), ...(window.kwSource ? window.kwSource() : {}), channel: "form", form: "contact", page: document.title.split(" | ")[0] });
-      let out = cf.querySelector(".cf-out");
-      if (!out) { out = document.createElement("p"); out.className = "cf-out"; cf.appendChild(out); }
-      out.innerHTML = `<a class="btn btn-primary" href="${url}" target="_blank" rel="noopener noreferrer">${win ? "WhatsApp didn't open? Tap here" : "Open WhatsApp To Send →"}</a>`;
-    });
-  }
-
-  /* ---------- Marketplace enquiry forms → WhatsApp ---------- */
-  document.querySelectorAll(".lead-form").forEach((lf) => {
-    lf.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const d = new FormData(lf);
-      const v = (k) => (d.get(k) || "").toString().trim();
-      const digits = v("phone").replace(/\D/g, "");
-      let out = lf.querySelector(".cf-out");
-      if (!out) { out = document.createElement("p"); out.className = "cf-out"; lf.appendChild(out); }
-      if (digits.length < 10) { out.textContent = "Please enter a valid mobile number."; return; }
-      const label = { product: "Interested in", amount: "Amount", mode: "Mode", loan_amount: "Loan amount (₹)", tenure: "Tenure",
-        employment: "Employment", income: "Monthly income", offer: "Selected option", existing_card: "Existing credit card", age: "Age", cover: "Cover wanted", purpose: "Need",
-        members: "Cover for", reg_no: "Registration no.", topic: "Topic", date: "Preferred date", slot: "Time slot", language: "Language", request: "Request",
-        folio: "Folio / PAN (last 4)", profession: "Profession", arn: "ARN / registration", note: "Message" };
-      const lines = ["Hi Pritesh, I have an enquiry from kakaniwealth.com.", "", `*Name:* ${v("name")}`, `*Mobile:* ${v("phone")}`];
-      if (v("email")) lines.push(`*Email:* ${v("email")}`);
-      if (v("city")) lines.push(`*City:* ${v("city")}`);
-      Object.keys(label).forEach((k) => { if (v(k)) lines.push(`*${label[k]}:* ${v(k)}`); });
-      lines.push(`*Page:* ${document.title.split(" | ")[0]}`, "", "_Sent via kakaniwealth.com_");
-      const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
-      let win = null;
-      try { win = window.open(url, "_blank", "noopener"); } catch (err) { win = null; }
-      if (window.kwSaveLead) window.kwSaveLead({ ...Object.fromEntries(d.entries()), ...(window.kwSource ? window.kwSource() : {}), channel: "form", form: lf.dataset.kind, page: document.title.split(" | ")[0] });
-      out.innerHTML = `<a class="btn btn-primary" href="${url}" target="_blank" rel="noopener noreferrer">${win ? "WhatsApp didn't open? Tap here" : "Open WhatsApp To Send →"}</a>`;
-    });
+  /* ---------- Enquiry forms: save the lead first, then offer WhatsApp as an optional channel ---------- */
+  const CONSENT_VERSION = "2026-12-v1";
+  const newLeadId = () => {
+    const ymd = new Date().toISOString().slice(2, 10).replace(/-/g, "");
+    const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let r = "";
+    crypto.getRandomValues(new Uint8Array(5)).forEach((x) => (r += A[x % A.length]));
+    return `KW-${ymd}-${r}`;
+  };
+  const waitDB = (ms = 8000) => new Promise((res) => {
+    if (window.kwDB) return res(window.kwDB);
+    if (!window.KW_FIREBASE || !window.KW_FIREBASE.apiKey) return res(null);
+    const t0 = Date.now();
+    const iv = setInterval(() => { if (window.kwDB) { clearInterval(iv); res(window.kwDB); } else if (Date.now() - t0 > ms) { clearInterval(iv); res(null); } }, 150);
   });
+  const escH = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // WhatsApp text carries only the reference, name and product: no amounts, income or other financial details in a URL.
+  const waLink = (ref, name, what) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(`Hi Pritesh, I sent an enquiry on kakaniwealth.com.\nReference: ${ref}\nName: ${name}${what ? "\nAbout: " + what : ""}`)}`;
+  window.kwSubmitLead = async (form, extra = {}) => {
+    const d = new FormData(form);
+    const v = (k) => (d.get(k) || "").toString().trim();
+    let out = form.querySelector(".cf-out");
+    if (!out) { out = document.createElement("div"); out.className = "cf-out"; out.setAttribute("role", "status"); out.setAttribute("aria-live", "polite"); form.appendChild(out); }
+    const btn = form.querySelector('button[type="submit"]');
+    const digits = v("phone").replace(/\D/g, "");
+    if (digits.length < 10 || digits.length > 13) { out.innerHTML = '<p class="cf-err">Please enter a valid mobile number (10 digits, or with country code).</p>'; return; }
+    if (v("email") && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("email"))) { out.innerHTML = '<p class="cf-err">Please check the email address, or leave it empty.</p>'; return; }
+    const what = (v("product") || v("interest") || v("topic") || v("purpose") || v("request"));
+    if (v("website")) { form.reset(); out.innerHTML = '<p class="cf-ok">Thank you. We have received your enquiry.</p>'; return; } // honeypot: bots fill hidden fields
+    try { const last = +localStorage.getItem("kw_last_submit") || 0; if (Date.now() - last < 20000) { out.innerHTML = '<p class="cf-err">Please wait a few seconds before sending another enquiry.</p>'; return; } } catch (e) {}
+    const ref = newLeadId();
+    const rec = { ...Object.fromEntries(d.entries()), ...(window.kwSource ? window.kwSource() : {}), channel: "form", form: form.dataset.kind || form.id || "form",
+      page: document.title.split(" | ")[0], pkey: form.dataset.pkey || "", leadId: ref, consentVersion: CONSENT_VERSION, ...extra };
+    delete rec.website; delete rec.consent;
+    if (form.querySelector('[name="partner_consent"]')) { rec.partnerConsent = !!d.get("partner_consent"); delete rec.partner_consent; }
+    const label = btn ? btn.textContent : ""; if (btn) { btn.disabled = true; btn.textContent = "Saving…"; }
+    const db = await waitDB();
+    const res = db ? await db.saveLead(rec) : { ok: false, code: "offline" };
+    if (btn) { btn.disabled = false; btn.textContent = label; }
+    const name = v("name");
+    if (res.ok) {
+      try { localStorage.setItem("kw_last_submit", String(Date.now())); } catch (e) {}
+      form.reset();
+      out.innerHTML = `<div class="cf-ok"><b>Enquiry received.</b> Your reference is <b class="cf-ref">${ref}</b>. We'll contact you within one working day.
+        <div class="cf-actions"><a class="btn btn-primary" href="${waLink(ref, escH(name), what)}" target="_blank" rel="noopener noreferrer">Continue on WhatsApp (optional)</a>
+        <a class="text-link" href="/expert-call/">Book a call with Pritesh →</a></div></div>`;
+      if (window.kwTrack) window.kwTrack("lead_saved", form.dataset.kind || "form");
+      return;
+    }
+    if (res.code === "denied") {
+      out.innerHTML = `<div class="cf-err"><b>We couldn't accept this enquiry.</b> If you sent one from this number in the last two minutes, we already have it. Otherwise please message us on WhatsApp.
+        <div class="cf-actions"><a class="btn btn-primary" href="${waLink(ref, escH(name), what)}" target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></div></div>`;
+      return;
+    }
+    try { const q = JSON.parse(localStorage.getItem("kw_pending") || "[]"); q.push(rec); localStorage.setItem("kw_pending", JSON.stringify(q.slice(-5))); } catch (e) {}
+    out.innerHTML = `<div class="cf-err"><b>We couldn't save your enquiry online just now</b> (connection problem). It is kept on this device and will be sent automatically next time you open our site. To reach us now, send it on WhatsApp.
+      <div class="cf-actions"><a class="btn btn-primary" href="${waLink(ref, escH(name), what)}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></div></div>`;
+  };
+  const cf = document.getElementById("contact-form");
+  if (cf) cf.addEventListener("submit", (e) => { e.preventDefault(); window.kwSubmitLead(cf, { form: "contact" }); });
+  document.querySelectorAll(".lead-form").forEach((lf) => lf.addEventListener("submit", (e) => { e.preventDefault(); window.kwSubmitLead(lf); }));
 
   /* ---------- Business loan offers: filters & sorting ---------- */
   const od = document.getElementById("offers-data");
@@ -550,7 +553,7 @@
           <div class="offer-top"><span class="offer-logo" aria-hidden="true">${esc(o.name.charAt(0))}</span><div><h3>${esc(o.name)}</h3><p class="offer-kind">${esc(o.kind)}${o.collateral ? "" : ' · <b>No collateral</b>'}</p></div></div>
           <dl class="offer-kv"><div><dt>Processing Time</dt><dd>${TIME_TEXT[o.time]}</dd></div><div><dt>Interest Rate</dt><dd>${o.rate}% onwards</dd></div>
             <div><dt>Processing Fees</dt><dd>${esc(o.fee_text)}</dd></div><div><dt>Max. Loan Amount</dt><dd>${esc(o.max_text)}</dd></div></dl>
-          <button type="button" class="btn btn-primary offer-apply" data-i="${OFFERS.indexOf(o)}">Apply Now →</button>
+          <button type="button" class="btn btn-primary offer-apply" data-i="${OFFERS.indexOf(o)}">Send enquiry →</button>
           <p class="offer-note">${esc(o.note)}</p>
         </article>`).join("") : '<p class="offer-empty">No options match these filters. <button type="button" class="flt-clear" id="flt-empty">Clear filters</button></p>';
     };

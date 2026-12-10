@@ -255,7 +255,7 @@ LG("consumer-durable-loan", "Consumer durable loan",
    ["In a 'no-cost EMI' deal, the interest is usually covered by a discount from the brand or seller. You may still pay a processing fee and GST on interest.",
     "Check whether you lose a cash discount by choosing EMI. Sometimes paying upfront is cheaper.",
     "Missed EMIs hurt your credit score like any other loan."],
-   [("Instant approval", "At checkout."), ("Spread the cost", "Small monthly EMIs."), ("Hidden costs", "Processing fees, lost discounts."), ("Repay on time", "Protect your credit score.")],
+   [("Quick decision", "Usually at checkout, by the lender."), ("Spread the cost", "Small monthly EMIs."), ("Hidden costs", "Processing fees, lost discounts."), ("Repay on time", "Protect your credit score.")],
    [("Is no-cost EMI really free?", "Often nearly, but check fees and whether you lose a cash discount."), ("Does it affect my credit score?", "Yes, it is reported as a loan."), ("Can I prepay?", "Usually yes; the no-cost benefit may be lost.")],
    ["personal-loan", "credit-score", "loan-on-credit-card"]),
 ]
@@ -669,7 +669,7 @@ LOAN_DIRECTORY = [
     ("Medical Loan", LU("medical-loan")), ("Travel Loan", LU("travel-loan")), ("Debt Consolidation Loan", LU("debt-consolidation-loan")), ("Wedding Loan", LU("wedding-loan")),
     ("Overdraft Loan", LU("overdraft-loan")), ("Flexi Loan", LU("flexi-loan")), ("Short Term Loan", LU("short-term-loan")), ("Term Loan", LU("term-loan")), ("Consumer Durable Loan", LU("consumer-durable-loan"))]),
   ("Business Loan", "briefcase", [
-    ("Business Loan", LU("business-loan")), ("Business Loan Offers", LU("business-loan-offers")), ("Business Loan Interest Rates", LU("business-loan-interest-rates")),
+    ("Business Loan", LU("business-loan")), ("Business Loan Types", LU("business-loan-offers")), ("Business Loan Interest Rates", LU("business-loan-interest-rates")),
     ("Business Loan Low CIBIL Score", LU("business-loan-low-cibil")), ("MSME Loan", LU("msme-loan")), ("Small Business Loan", LU("small-business-loan")), ("Startups Loan", LU("startup-loan")),
     ("Mudra Loan", LU("mudra-loan")), ("PMEGP Loan", LU("pmegp-loan")), ("CGTMSE Loan", LU("cgtmse-loan")), ("Working Capital Loan", LU("working-capital-loan")),
     ("Letter of Credit", LU("letter-of-credit")), ("Dairy Farming Loan", LU("dairy-farming-loan")), ("Goat Farming Loan", LU("goat-farming-loan")), ("Poultry Farm Loan", LU("poultry-farm-loan"))]),

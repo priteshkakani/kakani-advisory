@@ -1,64 +1,180 @@
 rules_version = '2';
 
-// Kakani Wealth Firestore rules. Publish in Firebase console > Firestore Database > Rules.
-// Admin: priteshgkakani@gmail.com. Published to Firebase project kakaniwealth on 10 Dec 2026.
+// Kakani Wealth Firestore rules (Spark plan: these rules are the only server-side control).
+// Founder / super admin: priteshgkakani@gmail.com (UID below). Other staff are added from /admin/ via invites.
+//
+// Roles (staff/{uid}.role): founder, manager, exec, referrer, viewer
+//   founder  - everything, including roles, product config, partners, commissions, deletes
+//   manager  - all leads, assign, partners, commissions; cannot change roles or product config
+//   exec     - only leads assigned to them; cannot reassign or see commissions
+//   referrer - referral partner: submits leads and sees only their own referrals' stage
+//   viewer   - read-only reporting
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && request.auth.uid in ['mlWrkruqWTdJG5NnkAsHwpdRCvH3']; }
+    function uid() { return request.auth.uid; }
+    function isOwner() { return signedIn() && uid() == 'mlWrkruqWTdJG5NnkAsHwpdRCvH3'; }
+    function staffDoc() { return get(/databases/$(database)/documents/staff/$(uid())); }
+    function hasStaff() { return signedIn() && exists(/databases/$(database)/documents/staff/$(uid())); }
+    function role() { return hasStaff() && staffDoc().data.active == true ? staffDoc().data.role : ''; }
+    function isFounder() { return isOwner() || role() == 'founder'; }
+    function isManager() { return isFounder() || role() == 'manager'; }
+    function isExec() { return role() == 'exec'; }
+    function isReferrer() { return role() == 'referrer'; }
+    function canReport() { return isManager() || role() == 'viewer'; }
+    function isTeam() { return isManager() || isExec() || role() == 'viewer'; }
     function str(v, max) { return v is string && v.size() <= max; }
+    function optStr(d, k, max) { return !(k in d) || str(d[k], max); }
+    function now(v) { return v == request.time; }
 
-    // One profile per signed-in user
-    match /users/{uid} {
-      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
-      allow delete: if signedIn() && request.auth.uid == uid;
-      allow create, update: if signedIn() && request.auth.uid == uid
+    // ------------------------------------------------------------ users
+    match /users/{u} {
+      allow read: if isManager() || (signedIn() && uid() == u);
+      allow delete: if signedIn() && uid() == u;
+      allow create, update: if signedIn() && uid() == u
         && request.resource.data.keys().hasOnly(['name', 'email', 'phone', 'city', 'marketing', 'providers', 'createdAt', 'updatedAt'])
         && str(request.resource.data.name, 100) && request.resource.data.name.size() > 0
-        && (!('email' in request.resource.data) || str(request.resource.data.email, 120))
-        && (!('phone' in request.resource.data) || str(request.resource.data.phone, 16))
-        && (!('city' in request.resource.data) || str(request.resource.data.city, 60));
+        && optStr(request.resource.data, 'email', 120) && optStr(request.resource.data, 'phone', 16) && optStr(request.resource.data, 'city', 60);
     }
-
-    // Renewal and maturity reminders (My Account vault)
-    match /users/{uid}/reminders/{rid} {
-      allow read, delete: if signedIn() && request.auth.uid == uid;
-      allow create, update: if signedIn() && request.auth.uid == uid
+    match /users/{u}/reminders/{rid} {
+      allow read, delete: if signedIn() && uid() == u;
+      allow create, update: if signedIn() && uid() == u
         && request.resource.data.keys().hasOnly(['kind', 'title', 'provider', 'amount', 'due', 'note', 'createdAt'])
         && str(request.resource.data.kind, 40) && str(request.resource.data.title, 100) && request.resource.data.title.size() > 0
-        && str(request.resource.data.due, 10)
-        && (!('provider' in request.resource.data) || str(request.resource.data.provider, 80))
-        && (!('amount' in request.resource.data) || str(request.resource.data.amount, 30))
-        && (!('note' in request.resource.data) || str(request.resource.data.note, 300));
+        && str(request.resource.data.due, 10) && optStr(request.resource.data, 'provider', 80)
+        && optStr(request.resource.data, 'amount', 30) && optStr(request.resource.data, 'note', 300);
     }
 
-    // Enquiries from website forms (signed in or not)
+    // ------------------------------------------------------------ staff and invites
+    // The founder invites by Gmail address; the person signs in with that Google account and claims the role once.
+    match /invites/{email} {
+      allow read: if isFounder() || (signedIn() && request.auth.token.email == email);
+      allow create, update, delete: if isFounder()
+        && (request.resource == null || (request.resource.data.keys().hasOnly(['role', 'name', 'createdAt', 'by'])
+            && request.resource.data.role in ['founder', 'manager', 'exec', 'referrer', 'viewer']));
+    }
+    match /staff/{u} {
+      allow read: if isTeam() || (signedIn() && uid() == u);
+      allow write: if isFounder() && u != 'mlWrkruqWTdJG5NnkAsHwpdRCvH3';
+      allow create: if signedIn() && uid() == u && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/invites/$(request.auth.token.email))
+        && request.resource.data.keys().hasOnly(['role', 'name', 'email', 'active', 'createdAt'])
+        && request.resource.data.role == get(/databases/$(database)/documents/invites/$(request.auth.token.email)).data.role
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.active == true && now(request.resource.data.createdAt);
+    }
+
+    // ------------------------------------------------------------ product availability config (public read)
+    // products: public read, founder write · finance (spend, opex): reporting roles · playbook: team read, managers edit
+    match /config/{doc} {
+      allow read: if doc == 'products' || (doc == 'finance' ? canReport() : isTeam());
+      allow write: if isFounder() || (doc == 'playbook' && isManager());
+    }
+
+    // ------------------------------------------------------------ rate limit: one public enquiry per mobile number per 2 minutes
+    // Never readable. Written in the same batch as the lead.
+    match /rl/{k} {
+      allow read: if false;
+      allow create: if k.matches('^[0-9]{10}$')
+        && request.resource.data.keys().hasOnly(['at', 'lead']) && now(request.resource.data.at)
+        && str(request.resource.data.lead, 20);
+      allow update: if k.matches('^[0-9]{10}$')
+        && request.time > resource.data.at + duration.value(2, 'm')
+        && request.resource.data.keys().hasOnly(['at', 'lead']) && now(request.resource.data.at)
+        && str(request.resource.data.lead, 20);
+    }
+
+    // ------------------------------------------------------------ leads
+    function leadPublicKeys() {
+      return ['leadId', 'phoneKey', 'name', 'phone', 'email', 'city', 'country', 'product', 'pkey', 'interest', 'amount', 'mode',
+        'loan_amount', 'tenure', 'employment', 'income', 'offer', 'existing_card', 'age', 'cover', 'purpose', 'time', 'contact_pref', 'note', 'form', 'page', 'uid',
+        'members', 'reg_no', 'topic', 'date', 'slot', 'language', 'request', 'folio', 'profession', 'arn',
+        'src', 'medium', 'campaign', 'referrer', 'landing', 'channel', 'stage', 'createdAt',
+        'consent', 'consentVersion', 'consentAt', 'partnerConsent', 'referredBy', 'referrerName', 'createdBy'];
+    }
+    function validLead(d, id) {
+      return d.keys().hasOnly(leadPublicKeys()) && d.size() <= 45
+        && id.matches('^KW-[0-9]{6}-[A-Z0-9]{5}$') && d.leadId == id
+        && d.phoneKey is string && d.phoneKey.matches('^[0-9]{10}$')
+        && str(d.name, 100) && d.name.size() >= 2
+        && str(d.phone, 20) && d.phone.size() >= 10
+        && (!('email' in d) || (str(d.email, 120) && d.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')))
+        && optStr(d, 'note', 500) && optStr(d, 'src', 80) && optStr(d, 'landing', 200) && optStr(d, 'page', 160)
+        && d.stage == 'new' && now(d.createdAt)
+        && d.consent == true && str(d.consentVersion, 20) && now(d.consentAt)
+        && (!('partnerConsent' in d) || d.partnerConsent is bool);
+    }
+    function rlWritten(d) {
+      return getAfter(/databases/$(database)/documents/rl/$(d.phoneKey)).data.lead == d.leadId;
+    }
+    // Fields staff may change after creation
+    function workKeys() {
+      return ['stage', 'assignedTo', 'assignedName', 'followUp', 'meetingAt', 'lostReason', 'partnerId', 'partnerRef', 'txnValue',
+        'nextAction', 'lastContactAt', 'duplicateOf', 'updatedAt', 'updatedBy', 'owner', 'notes', 'priority'];
+    }
+    function execKeys() {
+      return ['stage', 'followUp', 'meetingAt', 'lostReason', 'partnerRef', 'txnValue', 'nextAction', 'lastContactAt', 'updatedAt', 'updatedBy', 'notes', 'priority'];
+    }
     match /leads/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'city', 'country', 'product', 'interest', 'amount', 'mode',
-            'loan_amount', 'tenure', 'employment', 'income', 'offer', 'existing_card', 'age', 'cover', 'purpose', 'time', 'note', 'form', 'page', 'uid', 'createdAt',
-            'members', 'reg_no', 'topic', 'date', 'slot', 'language', 'request', 'folio', 'profession', 'arn',
-            'src', 'medium', 'campaign', 'referrer', 'landing', 'channel', 'stage'])
-        && request.resource.data.size() <= 40
-        && request.resource.data.stage == 'new'
-        && (!('src' in request.resource.data) || str(request.resource.data.src, 80))
-        && (!('landing' in request.resource.data) || str(request.resource.data.landing, 200))
-        && str(request.resource.data.name, 100) && request.resource.data.name.size() > 0
-        && str(request.resource.data.phone, 20) && request.resource.data.phone.size() >= 10
-        && (!('note' in request.resource.data) || str(request.resource.data.note, 500))
-        && request.resource.data.createdAt == request.time
-        && (request.resource.data.uid == null || (signedIn() && request.resource.data.uid == request.auth.uid));
-      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow update, delete: if isAdmin();
+      // Public website, signed-in customers and referral partners
+      allow create: if validLead(request.resource.data, id)
+        && (
+          (!('referredBy' in request.resource.data) && !('createdBy' in request.resource.data) && rlWritten(request.resource.data)
+            && (!('uid' in request.resource.data) || request.resource.data.uid == null || (signedIn() && request.resource.data.uid == uid())))
+          || (isReferrer() && request.resource.data.referredBy == uid() && request.resource.data.channel == 'partner')
+          || (isTeam() && role() != 'viewer' && request.resource.data.createdBy == uid())
+        );
+      allow read: if canReport()
+        || (isExec() && resource.data.assignedTo == uid())
+        || (isReferrer() && resource.data.referredBy == uid())
+        || (signedIn() && resource.data.uid == uid());
+      allow update: if
+        (isManager() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(workKeys()))
+        || (isExec() && resource.data.assignedTo == uid() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(execKeys()));
+      allow delete: if isFounder();
+    }
+    // Internal activity history (calls, meetings, notes, stage changes). Never visible to customers or referrers.
+    match /leads/{id}/activity/{a} {
+      allow read: if canReport() || (isExec() && get(/databases/$(database)/documents/leads/$(id)).data.assignedTo == uid());
+      allow create: if (isManager() || (isExec() && get(/databases/$(database)/documents/leads/$(id)).data.assignedTo == uid()))
+        && request.resource.data.keys().hasOnly(['type', 'text', 'by', 'byName', 'at'])
+        && request.resource.data.by == uid() && now(request.resource.data.at)
+        && str(request.resource.data.type, 20) && str(request.resource.data.text, 1000);
+      allow update, delete: if false;
     }
 
-    // Anonymous interaction events (e.g. WhatsApp button clicks) for lead-source analytics
+    // ------------------------------------------------------------ audit log (append-only)
+    match /audit/{a} {
+      allow read: if isManager();
+      allow create: if (isTeam() || isReferrer()) && request.resource.data.keys().hasOnly(['actor', 'actorName', 'action', 'target', 'detail', 'at'])
+        && request.resource.data.actor == uid() && now(request.resource.data.at)
+        && str(request.resource.data.action, 40) && str(request.resource.data.target, 80) && str(request.resource.data.detail, 600);
+      allow update, delete: if false;
+    }
+
+    // ------------------------------------------------------------ institutional partners (banks, NBFCs, AMCs, OBPPs, insurers, POPs)
+    match /partners/{p} {
+      allow read: if canReport();
+      allow create, update: if isManager();
+      allow delete: if isFounder();
+    }
+
+    // ------------------------------------------------------------ commissions: expected, received, clawbacks (staff only, never public)
+    match /commissions/{c} {
+      allow read: if canReport();
+      allow create, update: if isManager();
+      allow delete: if isFounder();
+    }
+
+    // ------------------------------------------------------------ anonymous interaction events (WhatsApp clicks)
     match /events/{id} {
       allow create: if request.resource.data.keys().hasOnly(['type', 'label', 'page', 'src', 'createdAt'])
         && str(request.resource.data.type, 30) && str(request.resource.data.label, 60)
         && str(request.resource.data.page, 120) && str(request.resource.data.src, 60)
-        && request.resource.data.createdAt == request.time;
-      allow read, delete: if isAdmin();
+        && now(request.resource.data.createdAt);
+      allow read: if canReport();
+      allow delete: if isFounder();
     }
   }
 }

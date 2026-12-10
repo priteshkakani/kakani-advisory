@@ -8,9 +8,9 @@ const PAGE = document.body.dataset.authPage || "";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const LEAD_KEYS = ["name", "phone", "email", "city", "country", "product", "interest", "amount", "mode", "loan_amount", "tenure", "employment",
   "income", "offer", "existing_card", "age", "cover", "purpose", "time", "note", "form", "page", "members", "reg_no", "topic", "date", "slot", "language",
-  "request", "folio", "profession", "arn", "src", "medium", "campaign", "referrer", "landing", "channel"];
+  "request", "folio", "profession", "arn", "src", "medium", "campaign", "referrer", "landing", "channel", "pkey", "contact_pref"];
 
-window.kwSaveLead = async () => {};
+window.kwSaveLead = async () => ({ ok: false, code: "offline" });
 window.kwTrack = async () => {};
 
 if (!CFG || !CFG.apiKey) {
@@ -56,23 +56,57 @@ async function start() {
     $$(".lead-form, #contact-form").forEach((f) => Object.entries(vals).forEach(([k, v]) => { const i = f.querySelector(`[name="${k}"]`); if (i && !i.value && v) i.value = v; }));
   };
 
-  /* ---------- save enquiries ---------- */
-  window.kwSaveLead = async (data) => {
+  /* ---------- save enquiries: lead + rate-limit marker in one batch ---------- */
+  const saveLead = async (data) => {
     const rec = {};
     LEAD_KEYS.forEach((k) => { if (data[k] != null && String(data[k]).trim() !== "") rec[k] = String(data[k]).trim().slice(0, 500); });
-    if (!rec.name || !rec.phone) return;
+    const digits = String(rec.phone || "").replace(/\D/g, "");
+    if (!rec.name || digits.length < 10 || !/^KW-\d{6}-[A-Z0-9]{5}$/.test(data.leadId || "")) return { ok: false, code: "invalid" };
     rec.name = rec.name.slice(0, 100); rec.phone = rec.phone.slice(0, 20);
-    rec.uid = user ? user.uid : null;
-    rec.createdAt = FS.serverTimestamp();
+    if (rec.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(rec.email)) delete rec.email;
+    if (rec.page) rec.page = rec.page.slice(0, 160);
+    if (rec.note) rec.note = rec.note.slice(0, 500);
+    rec.leadId = data.leadId;
+    rec.phoneKey = digits.slice(-10);
     rec.stage = "new";
-    try { await FS.addDoc(FS.collection(db, "leads"), rec); } catch (e) { console.warn("Lead not saved", e); }
+    rec.consent = true; rec.consentVersion = String(data.consentVersion || "").slice(0, 20); rec.consentAt = FS.serverTimestamp();
+    if (data.partnerConsent != null) rec.partnerConsent = !!data.partnerConsent;
+    rec.createdAt = FS.serverTimestamp();
+    if (user && !data.referredBy && !data.createdBy) rec.uid = user.uid;
+    if (data.referredBy) { rec.referredBy = data.referredBy; rec.referrerName = String(data.referrerName || "").slice(0, 80); rec.channel = "partner"; }
+    if (data.createdBy) rec.createdBy = data.createdBy;
+    try {
+      const b = FS.writeBatch(db);
+      b.set(FS.doc(db, "leads", rec.leadId), rec);
+      if (!rec.referredBy && !rec.createdBy) b.set(FS.doc(db, "rl", rec.phoneKey), { at: FS.serverTimestamp(), lead: rec.leadId });
+      await b.commit();
+      return { ok: true, id: rec.leadId };
+    } catch (e) {
+      console.warn("Lead not saved", e);
+      return { ok: false, code: e.code === "permission-denied" ? "denied" : "error" };
+    }
   };
+  window.kwSaveLead = saveLead;
   window.kwTrack = async (type, label) => {
     try {
       const s = window.kwSource ? window.kwSource() : {};
       await FS.addDoc(FS.collection(db, "events"), { type: String(type).slice(0, 30), label: String(label || "").slice(0, 60), page: location.pathname.slice(0, 120), src: String(s.src || "").slice(0, 60), createdAt: FS.serverTimestamp() });
     } catch (e) { /* tracking is best-effort */ }
   };
+  window.kwDB = { saveLead };
+
+  /* ---------- retry enquiries that could not be saved earlier on this device ---------- */
+  try {
+    const q = JSON.parse(localStorage.getItem("kw_pending") || "[]");
+    if (q.length) {
+      const left = [];
+      for (const r of q) { const res = await saveLead(r); if (!res.ok && res.code === "error") left.push(r); }
+      left.length ? localStorage.setItem("kw_pending", JSON.stringify(left.slice(-5))) : localStorage.removeItem("kw_pending");
+    }
+  } catch (e) {}
+
+  /* ---------- product availability override from /admin/ (config/products) ---------- */
+  applyProducts(FS, db);
 
   const loadProfile = async () => {
     if (!user) { profile = null; return; }
@@ -86,7 +120,8 @@ async function start() {
     prefill();
     if (PAGE === "login") loginState();
     if (PAGE === "account") accountState();
-    if (PAGE === "admin") adminState();
+    window.kwFB = { A, AU, FS, app, auth, db, user, profile };
+    document.dispatchEvent(new CustomEvent("kw:auth", { detail: window.kwFB }));
   });
 
   /* =================================================== LOGIN PAGE */
@@ -256,102 +291,6 @@ async function start() {
     });
   }
 
-  /* =================================================== ADMIN PAGE: CRM pipeline */
-  const STAGES = [["new", "New"], ["contacted", "Contacted"], ["meeting", "Meeting booked"], ["kyc", "KYC / docs pending"], ["won", "Converted"], ["lost", "Not interested"]];
-  const STAGE_LABEL = Object.fromEntries(STAGES);
-  let LEADS = [], EVENTS = [], FILTER = { stage: "", due: false };
-  const today = () => new Date().toISOString().slice(0, 10);
-  async function adminState() {
-    if (!user) return location.replace("/login/?next=/admin/");
-    $("#adm-loading").hidden = true;
-    try {
-      const snap = await FS.getDocs(FS.query(FS.collection(db, "leads"), FS.orderBy("createdAt", "desc"), FS.limit(2000)));
-      LEADS = snap.docs.map((d) => ({ id: d.id, stage: "new", ...d.data() }));
-      const since = FS.Timestamp.fromMillis(Date.now() - 30 * 864e5);
-      try { EVENTS = (await FS.getDocs(FS.query(FS.collection(db, "events"), FS.where("createdAt", ">=", since), FS.limit(5000)))).docs.map((d) => d.data()); } catch (e) { EVENTS = []; }
-      let users = 0; try { users = (await FS.getDocs(FS.collection(db, "users"))).size; } catch (e) {}
-      $("#adm").hidden = false;
-      $("#adm-users").textContent = users;
-      renderAll();
-    } catch (e) {
-      $("#adm-denied").hidden = false;
-      $("#adm-uid").textContent = user.uid;
-    }
-  }
-  function renderAll() { renderStats(); renderStages(); renderSources(); renderLeads(); }
-  function renderStats() {
-    const week = Date.now() / 1000 - 7 * 86400, t = today();
-    const won = LEADS.filter((l) => l.stage === "won").length, closed = LEADS.filter((l) => ["won", "lost"].includes(l.stage)).length;
-    $("#adm-total").textContent = LEADS.length;
-    $("#adm-week").textContent = LEADS.filter((l) => (l.createdAt?.seconds || 0) > week).length;
-    $("#adm-open").textContent = LEADS.filter((l) => !["won", "lost"].includes(l.stage)).length;
-    $("#adm-conv").textContent = LEADS.length ? Math.round((won / LEADS.length) * 100) + "%" + (closed ? ` (${won}/${LEADS.length})` : "") : "–";
-    $("#adm-due").textContent = LEADS.filter((l) => l.followUp && l.followUp <= t && !["won", "lost"].includes(l.stage)).length;
-    $("#adm-wa").textContent = EVENTS.filter((e) => e.type === "wa_click").length;
-  }
-  function renderStages() {
-    $("#adm-stages").innerHTML = [["", "All"]].concat(STAGES).map(([k, l]) => `<button type="button" class="adm-stage${FILTER.stage === k ? " is-on" : ""}" data-stage="${k}">${l}<b>${k ? LEADS.filter((x) => x.stage === k).length : LEADS.length}</b></button>`).join("")
-      + `<button type="button" class="adm-stage adm-due${FILTER.due ? " is-on" : ""}" data-due="1">Follow-ups due<b>${$("#adm-due").textContent}</b></button>`;
-  }
-  function renderSources() {
-    const c = {};
-    LEADS.forEach((l) => { const k = l.src || "unknown"; c[k] = c[k] || { n: 0, won: 0 }; c[k].n++; if (l.stage === "won") c[k].won++; });
-    const waBy = {}; EVENTS.filter((e) => e.type === "wa_click").forEach((e) => { waBy[e.src || "unknown"] = (waBy[e.src || "unknown"] || 0) + 1; });
-    const rows = Object.entries(c).sort((a, b) => b[1].n - a[1].n);
-    $("#adm-src").innerHTML = rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v.n}</td><td>${v.won}</td><td>${waBy[k] || 0}</td></tr>`).join("") || '<tr><td colspan="4">No data yet.</td></tr>';
-  }
-  const calLink = (l) => {
-    if (!l.followUp) return "";
-    const d = l.followUp.replace(/-/g, ""), txt = encodeURIComponent(`Follow up: ${l.name} (${l.phone})`);
-    const det = encodeURIComponent(`${l.product || l.interest || l.form || ""}\n${l.notes || ""}\nhttps://kakaniwealth.com/admin/`);
-    return `<a class="adm-cal" target="_blank" rel="noopener" title="Add reminder to Google Calendar" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${txt}&dates=${d}/${d}&details=${det}">📅</a>`;
-  };
-  function renderLeads() {
-    const q = ($("#adm-search").value || "").toLowerCase(), kind = $("#adm-kind").value, t = today();
-    const rows = LEADS.filter((l) => (!kind || l.form === kind) && (!FILTER.stage || l.stage === FILTER.stage)
-      && (!FILTER.due || (l.followUp && l.followUp <= t && !["won", "lost"].includes(l.stage))) && (!q || JSON.stringify(l).toLowerCase().includes(q)));
-    $("#adm-count").textContent = rows.length + " shown";
-    const opts = (cur) => STAGES.map(([k, lb]) => `<option value="${k}"${cur === k ? " selected" : ""}>${lb}</option>`).join("");
-    $("#adm-body").innerHTML = rows.map((l) => `<tr data-id="${l.id}" class="${l.followUp && l.followUp <= t && !["won", "lost"].includes(l.stage) ? "adm-overdue" : ""}">
-      <td>${fmtDate(l.createdAt)}</td><td><b>${esc(l.name)}</b><br><small>${esc(l.city || "")}</small></td>
-      <td><a href="https://wa.me/${esc(String(l.phone).replace(/\D/g, "").replace(/^(\d{10})$/, "91$1"))}" target="_blank" rel="noopener">${esc(l.phone)}</a><br><small>${esc(l.email || "")}</small></td>
-      <td>${esc([l.form, l.product || l.interest || l.purpose || l.topic, l.offer || l.amount || l.loan_amount || l.cover].filter(Boolean).join(" · "))}<br><small>${esc(l.page || "")}</small></td>
-      <td>${esc(l.src || "")}<br><small>${esc([l.medium, l.campaign, l.channel].filter(Boolean).join(" · "))}</small></td>
-      <td><select class="adm-f" data-f="stage">${opts(l.stage)}</select></td>
-      <td><input class="adm-f" data-f="followUp" type="date" value="${esc(l.followUp || "")}" /> ${calLink(l)}</td>
-      <td><input class="adm-f" data-f="owner" placeholder="Owner" value="${esc(l.owner || "")}" maxlength="40" /></td>
-      <td><textarea class="adm-f" data-f="notes" rows="2" maxlength="1000" placeholder="Notes">${esc(l.notes || "")}</textarea></td></tr>`).join("") || '<tr><td colspan="9">No enquiries match.</td></tr>';
-  }
-  async function saveField(id, f, v) {
-    const l = LEADS.find((x) => x.id === id); if (!l) return;
-    l[f] = v;
-    try { await FS.updateDoc(FS.doc(db, "leads", id), { [f]: v, updatedAt: FS.serverTimestamp() }); $("#adm-saved").textContent = "Saved"; setTimeout(() => ($("#adm-saved").textContent = ""), 1500); }
-    catch (e) { $("#adm-saved").textContent = "Could not save: " + niceError(e); }
-    renderStats(); renderStages(); renderSources();
-    if (f === "followUp") { const td = document.querySelector(`tr[data-id="${id}"] input[data-f="followUp"]`); if (td) { td.nextElementSibling?.remove(); td.insertAdjacentHTML("afterend", " " + calLink(l)); } }
-  }
-  if (PAGE === "admin") {
-    $("#adm-search").addEventListener("input", renderLeads);
-    $("#adm-kind").addEventListener("change", renderLeads);
-    $("#adm-stages").addEventListener("click", (e) => {
-      const b = e.target.closest(".adm-stage"); if (!b) return;
-      if (b.dataset.due) { FILTER.due = !FILTER.due; } else { FILTER.stage = b.dataset.stage; FILTER.due = false; }
-      renderStages(); renderLeads();
-    });
-    $("#adm-body").addEventListener("change", (e) => {
-      const el = e.target.closest(".adm-f"); if (!el) return;
-      saveField(el.closest("tr").dataset.id, el.dataset.f, el.value);
-    });
-    $("#adm-csv").addEventListener("click", () => {
-      const cols = ["createdAt", "name", "phone", "email", "city", "form", "product", "interest", "topic", "offer", "amount", "loan_amount", "cover", "page", "src", "medium", "campaign", "referrer", "landing", "channel", "stage", "followUp", "owner", "notes", "uid"];
-      const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const csv = [cols.join(",")].concat(LEADS.map((l) => cols.map((c) => cell(c === "createdAt" ? fmtDate(l.createdAt) : c === "stage" ? STAGE_LABEL[l.stage] || l.stage : l[c])).join(","))).join("\n");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv" }));
-      a.download = "kakani-wealth-leads-" + today() + ".csv"; a.click();
-    });
-    $("#adm-signout").addEventListener("click", async () => { await AU.signOut(auth); location.href = "/"; });
-  }
 }
 
 function fmtDate(ts) {
@@ -372,4 +311,37 @@ function niceError(e) {
     "permission-denied": "You don't have permission to do that.",
   };
   return m[e && e.code] || "Something went wrong. Please try again.";
+}
+
+/* Runtime product availability: the founder can change a product's status from /admin/ and every page follows. */
+async function applyProducts(FS, db) {
+  const D = window.KW_PRODUCT_DEFAULTS; if (!D) return;
+  let cfg = null;
+  try {
+    const c = JSON.parse(sessionStorage.getItem("kw_products") || "null");
+    if (c && Date.now() - c.t < 5 * 60 * 1000) cfg = c.v;
+  } catch (e) {}
+  if (!cfg) {
+    try { const s = await FS.getDoc(FS.doc(db, "config", "products")); cfg = s.exists() ? s.data().items || {} : {}; sessionStorage.setItem("kw_products", JSON.stringify({ t: Date.now(), v: cfg })); }
+    catch (e) { return; }
+  }
+  window.KW_PRODUCTS_LIVE = cfg;
+  const live = (k) => ({ ...(D.products[k] || {}), ...(cfg[k] || {}) });
+  const canAct = (st) => st === "ACTIVE" || st === "PARTNER_ENABLED";
+  document.querySelectorAll("[data-pkey]").forEach((el) => {
+    const k = el.dataset.pkey, p = live(k); if (!p.status) return;
+    if (el.classList.contains("avail")) {
+      el.className = el.className.replace(/avail-(active|partner|enquiry|soon)/, "avail-" + D.css[p.status]);
+      const lb = el.querySelector("[data-kw-label]"); if (lb) lb.textContent = D.label[p.status];
+      const tx = el.querySelector("[data-kw-text]"); if (tx && p.text) tx.textContent = p.text;
+      const pt = el.querySelector("[data-kw-partner]");
+      if (pt) { const show = p.status === "PARTNER_ENABLED" && p.partner && !p.partner.startsWith("["); pt.hidden = !show; if (show) pt.textContent = "Partner: " + p.partner; }
+    } else if (el.matches("form")) {
+      const b = el.querySelector('button[type="submit"]');
+      if (b) b.textContent = canAct(p.status) ? "Send enquiry" : "Register interest";
+      el.dataset.pstatus = p.status;
+    } else if (el.matches(".st-badge")) {
+      el.className = "st-badge sb-" + D.css[p.status]; el.textContent = D.short[p.status];
+    }
+  });
 }

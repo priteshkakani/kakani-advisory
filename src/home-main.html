@@ -385,8 +385,10 @@
               </label>
             </div>
             <label><span>Message <span class="opt">(optional)</span></span><textarea name="note" rows="3" placeholder="e.g. I live in Dubai and want to start a SIP from my NRE account."></textarea></label>
-            <button type="submit" class="btn btn-accent">Send On WhatsApp</button>
-            <p class="small-note">This opens WhatsApp with your details filled in.<span class="kw-db-note"> A copy is saved to our secure enquiry records so we can follow up.</span></p>
+            <label class="kw-hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label>
+            <label class="consent"><input type="checkbox" name="consent" required /> <span>I agree to be contacted by Kakani Financial Services by call, WhatsApp, SMS or email about this enquiry. This is not consent to marketing; I can withdraw it any time. <a href="/legal/consent-policy/">Consent policy</a></span></label>
+            <button type="submit" class="btn btn-accent">Send enquiry</button>
+            <p class="small-note">Your enquiry is saved securely first and you get a reference number. WhatsApp is optional. <a href="/legal/privacy-policy/">Privacy</a></p>
           </form>
         </div>
       </section>

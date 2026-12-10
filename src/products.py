@@ -1,0 +1,89 @@
+"""Central product configuration: the single source of truth for what Kakani Wealth can offer.
+
+Four statuses (MASTER PROJECT spec, section 3):
+  ACTIVE          verified registration of our own to offer the service
+  PARTNER_ENABLED offered through a verified, appropriately authorised partner
+  ENQUIRY_ONLY    we record interest only; no solicitation, recommendation, transaction or promise
+  COMING_SOON     education plus optional interest registration
+
+These are the build-time defaults. The founder can override status, partner name and wording from
+/admin/ (Firestore doc config/products); assets/auth.js applies the override on every page at runtime,
+so a product can be switched off immediately without a code change.
+
+Never put a partner name, registration or tie-up here unless Pritesh has confirmed it in writing.
+"""
+
+ACTIVE, PARTNER, ENQUIRY, SOON = "ACTIVE", "PARTNER_ENABLED", "ENQUIRY_ONLY", "COMING_SOON"
+
+LABEL = {ACTIVE: "Available through Kakani Wealth", PARTNER: "Available via an authorised partner", ENQUIRY: "Enquiry only", SOON: "Coming soon"}
+SHORT = {ACTIVE: "Available now", PARTNER: "Via partner", ENQUIRY: "Enquiry only", SOON: "Coming soon"}
+CSS = {ACTIVE: "active", PARTNER: "partner", ENQUIRY: "enquiry", SOON: "soon"}
+MEANING = {
+    ACTIVE: "You can invest through Kakani Wealth under our own registration. Transactions are placed only on your instruction and authorised by you.",
+    PARTNER: "Transactions happen on an authorised partner's platform under the partner's registration. We help you understand the product and the process; the partner executes and holds no money with us.",
+    ENQUIRY: "We record your interest and may contact you about it. We cannot recommend, sell or promise anything for this product until a proper arrangement is in place.",
+    SOON: "Educational content only, with optional interest registration. Nothing can be bought through us yet.",
+}
+
+ARN_LINE = "AMFI-Registered Mutual Fund Distributor · ARN-373766 · EUIN E717134"
+MF_RISK = "Mutual fund investments are subject to market risks, read all scheme related documents carefully."
+OBPP_PLACEHOLDER = "[OBPP PARTNER NAME TO BE CONFIRMED]"
+
+# key: (name, status, who, risk/scope text, url, partner)
+PRODUCTS = {
+    "mf": ("Mutual funds (SIP, lump sum, STP, SWP)", ACTIVE, ARN_LINE, MF_RISK, "/services/mutual-funds/", ""),
+    "pms": ("Portfolio Management Services (PMS)", ACTIVE, "APMI-Registered PMS Distributor · APRN10835",
+            "PMS investments are subject to market risks. Minimum investment ₹50 lakh. Returns are not guaranteed; read the Disclosure Document and agreement before investing.",
+            "/services/pms/", ""),
+    "bonds": ("Bonds", PARTNER, "Through a SEBI-registered Online Bond Platform Provider (OBPP)",
+              "Kakani Wealth is not an OBPP or stockbroker and does not accept your money. Bonds are not mutual funds or deposits and are not insured. They carry credit, interest-rate and liquidity risk; returns are not guaranteed. Read the offer document and check the credit rating before investing.",
+              "/bonds/", OBPP_PLACEHOLDER),
+    "cfd": ("Corporate fixed deposits", PARTNER, "Through a SEBI-registered Online Bond Platform Provider (OBPP)",
+            "Corporate FDs are not bank deposits and are not insured by DICGC. Repayment depends on the issuer; check the credit rating and terms. Kakani Wealth does not accept your money.",
+            "/fixed-deposits/corporate-fd/", OBPP_PLACEHOLDER),
+    "sif": ("Specialised Investment Funds (SIF)", SOON, "Specialised Investment Funds",
+            "SIF distribution through Kakani Wealth is not yet active. This page is for education; you can register your interest. Minimum investment ₹10 lakh.", "/services/sif/", ""),
+    "aif": ("Alternative Investment Funds (AIF)", SOON, "Alternative Investment Funds",
+            "AIF distribution through Kakani Wealth is not yet active. This page is for education; you can register your interest. Minimum investment ₹1 crore.", "/services/aif/", ""),
+    "nps": ("National Pension System (NPS)", SOON, "National Pension System",
+            "Kakani Wealth is not a PFRDA-registered Point of Presence (POP). This page is for education. You can open NPS through a bank, a POP or the eNPS portal.", "/nps/", ""),
+    "bankfd": ("Bank fixed deposits", SOON, "Bank fixed deposits",
+               "Bank FDs are booked directly with the bank. Kakani Wealth does not distribute bank FDs yet. Rates shown are for comparison only.", "/fixed-deposits/", ""),
+    "loans": ("Loans (business, home, personal, LAP, machinery, vehicle)", ENQUIRY, "Loans",
+              "Kakani Wealth is not a bank, NBFC, lender or loan agent and has no lender agreements yet. Forms only record your interest; we cannot promise approval, rates or pre-approval.", "/loans/", ""),
+    "ins": ("Insurance (life, health, motor, travel, home, commercial)", ENQUIRY, "Insurance",
+            "Kakani Wealth is not an IRDAI-registered insurer or insurance intermediary and does not quote, sell or solicit insurance or collect premiums. Information here is educational; forms only record your interest.", "/insurance/", ""),
+    "cards": ("Credit cards", ENQUIRY, "Credit cards",
+              "Kakani Wealth does not issue or distribute credit cards. Information here is educational; apply directly with the issuer.", "/credit-cards/", ""),
+    "score": ("Credit score help", ENQUIRY, "Credit score",
+              "Kakani Wealth does not access your credit report. Check your score free with the credit bureaus or your bank.", "/credit-score/", ""),
+}
+
+ORDER = ["mf", "pms", "bonds", "cfd", "sif", "aif", "nps", "bankfd", "loans", "ins", "cards", "score"]
+
+
+def get(key):
+    name, st, who, text, url, partner = PRODUCTS[key]
+    return dict(key=key, name=name, status=st, label=LABEL[st], short=SHORT[st], css=CSS[st], who=who, text=text, url=url, partner=partner)
+
+
+def can_transact(key):
+    return PRODUCTS[key][1] in (ACTIVE, PARTNER)
+
+
+def defaults_js():
+    """Build-time defaults exposed to the browser (window.KW_PRODUCT_DEFAULTS) so the runtime override knows the baseline."""
+    import json
+    d = {k: dict(status=v[1], partner=v[5]) for k, v in PRODUCTS.items()}
+    return json.dumps(dict(products=d, label=LABEL, short=SHORT, css=CSS), ensure_ascii=False)
+
+
+# ---------------------------------------------------------------- shared enquiry-form parts
+CONSENT_VERSION = "2026-12-v1"
+CONSENT_TEXT = ("I agree to be contacted by Kakani Financial Services by call, WhatsApp, SMS or email about this enquiry. "
+                "This is not consent to marketing; I can withdraw it any time.")
+CONSENT_HTML = (f'<label class="consent"><input type="checkbox" name="consent" required /> <span>{CONSENT_TEXT} '
+                f'<a href="/legal/consent-policy/">Consent policy</a></span></label>')
+HONEYPOT = '<label class="kw-hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label>'
+FORM_NOTE = ('<p class="small-note">Your enquiry is saved securely first and you get a reference number. WhatsApp is optional. '
+             'We never ask for OTPs, passwords, PAN, Aadhaar or card numbers in enquiry forms. <a href="/legal/privacy-policy/">Privacy</a></p>')

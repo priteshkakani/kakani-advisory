@@ -140,39 +140,140 @@ def account_page():
     _page("account/index.html", f"My Account | {B.SITE}", main, "account")
 
 
+def _crm_script():
+    return f'<script type="module" src="/assets/crm.js?v={B._v("assets/crm.js")}"></script>'
+
+
 def admin_page():
-    main = f'''    <main>
-      <section class="page-hero page-hero-sm">
-        <div class="wrap"><h1>Leads &amp; pipeline</h1><p class="hero-lede">Every enquiry from kakaniwealth.com, with stages, owners, follow-ups and sources.</p></div>
-      </section>
-      <section class="section">
-        <div class="wrap">
+    T = lambda i, head, body: f'<div class="table-wrap"><table class="mk-table crm-table"><thead><tr>{"".join(f"<th>{h}</th>" for h in head)}</tr></thead><tbody id="{i}">{body}</tbody></table></div>'
+    main = f'''    <main class="crm-main">
+      <section class="section crm-sec">
+        <div class="wrap crm-wrap">
           {UNCONFIGURED}
-          <p id="adm-loading" data-needs-config>Checking access…</p>
-          <div id="adm-denied" class="info-note" hidden>This account is not an admin. To grant access, add this user ID to <code>firestore.rules</code> and publish the rules: <code id="adm-uid"></code></div>
-          <div id="adm" hidden>
-            <div class="adm-stats"><div><span>Total enquiries</span><b id="adm-total"></b></div><div><span>Last 7 days</span><b id="adm-week"></b></div><div><span>Open pipeline</span><b id="adm-open"></b></div><div><span>Converted</span><b id="adm-conv"></b></div><div><span>Follow-ups due</span><b id="adm-due"></b></div><div><span>WhatsApp clicks (30d)</span><b id="adm-wa"></b></div><div><span>Registered users</span><b id="adm-users"></b></div></div>
-            <div class="adm-stages" id="adm-stages"></div>
-            <div class="adm-bar">
-              <input id="adm-search" type="search" placeholder="Search name, phone, product…" />
-              <select id="adm-kind"><option value="">All forms</option><option value="invest">Investments</option><option value="loan">Loans</option><option value="card">Credit cards</option>
-                <option value="insurance">Insurance</option><option value="score">Credit score</option><option value="plan">Goal-based investing</option><option value="call">Call requests</option><option value="partner">Partners</option><option value="bot">Kakani Bot</option><option value="contact">Contact</option></select>
-              <span id="adm-count" class="small-note"></span><span id="adm-saved" class="small-note adm-saved"></span>
-              <button class="btn btn-accent" id="adm-csv" type="button">Download CSV</button>
-              <button class="btn btn-primary" id="adm-signout" type="button">Sign Out</button>
-            </div>
-            <div class="table-wrap"><table class="mk-table adm-table"><thead><tr><th>Date</th><th>Name</th><th>Contact</th><th>Enquiry</th><th>Source</th><th>Stage</th><th>Follow-up</th><th>Owner</th><th>Notes</th></tr></thead><tbody id="adm-body"></tbody></table></div>
-            <h3 class="sub-h">Lead sources</h3>
-            <div class="table-wrap"><table class="mk-table"><thead><tr><th>Source</th><th>Enquiries</th><th>Converted</th><th>WhatsApp clicks (30d)</th></tr></thead><tbody id="adm-src"></tbody></table></div>
-            <p class="small-note">Tip: share links with UTM tags so sources show up here, e.g. kakaniwealth.com/?utm_source=instagram&amp;utm_medium=bio.</p>
+          <p id="crm-loading" data-needs-config>Checking access…</p>
+          <div id="crm-denied" class="info-note" hidden>The account <b id="crm-denied-email"></b> does not have CRM access. Ask Pritesh to invite this Google account from the Team tab, then sign in again.
+            <p><a class="btn btn-primary" href="/login/?next=/admin/">Sign in with another account</a></p></div>
+          <div id="crm" hidden>
+            <header class="crm-top"><div><h1>Kakani Wealth CRM</h1><p class="small-note" id="crm-who"></p></div>
+              <div class="crm-row"><button type="button" class="btn btn-primary" id="crm-notify" hidden>Enable new-lead alerts</button><button type="button" class="btn btn-accent" id="crm-new-lead" data-need="founder manager exec">+ Add lead</button><button type="button" class="link-btn" id="crm-signout">Sign out</button></div></header>
+            <nav class="crm-tabs" role="tablist">
+              <button type="button" class="crm-tab is-on" data-panel="p-dash">Dashboard</button>
+              <button type="button" class="crm-tab" data-panel="p-leads">Leads</button>
+              <button type="button" class="crm-tab" data-panel="p-partners" data-need="founder manager viewer">Partners</button>
+              <button type="button" class="crm-tab" data-panel="p-comms" data-need="founder manager viewer">Commissions</button>
+              <button type="button" class="crm-tab" data-panel="p-products" data-need="founder">Products</button>
+              <button type="button" class="crm-tab" data-panel="p-team" data-need="founder">Team</button>
+              <button type="button" class="crm-tab" data-panel="p-audit" data-need="founder manager">Audit log</button>
+              <button type="button" class="crm-tab" data-panel="p-playbook">Playbook</button>
+            </nav>
+
+            <section class="crm-panel" id="p-dash">
+              <div class="adm-stats crm-tiles" id="crm-tiles"></div>
+              <div class="crm-cols">
+                <div><h3 class="sub-h">Reminders</h3><div id="crm-reminders"></div><p class="small-note">The CRM runs in your browser on Firebase's free plan, so alerts appear while this page is open (enable new-lead alerts above). Check this list each morning.</p></div>
+                <div><h3 class="sub-h">Leads by product</h3>{T("crm-by-product", ["Product", "Leads"], "")}
+                  <h3 class="sub-h">Leads by city</h3>{T("crm-by-city", ["City", "Leads"], "")}</div>
+              </div>
+              <h3 class="sub-h">Salesperson performance</h3>{T("crm-by-person", ["Person", "Leads", "Contact rate", "Converted"], "")}
+              <div data-need="founder manager viewer"><h3 class="sub-h">Leads by marketing source</h3>{T("crm-src", ["Source", "Leads", "Qualified", "Converted", "WhatsApp clicks (30d)"], "")}
+                <p class="small-note">Share links with UTM tags so sources show here, e.g. kakaniwealth.com/?utm_source=instagram&amp;utm_medium=bio.</p>
+                <h3 class="sub-h">Revenue by product (commission received, net of clawbacks)</h3>{T("crm-rev", ["Product", "Net received"], "")}</div>
+              <div data-need="founder"><h3 class="sub-h">Marketing spend and operating expenses</h3>
+                <form id="crm-finance-form" class="crm-inline"><input type="month" name="month" required><input type="number" name="spend" min="0" placeholder="Marketing spend ₹"><input type="number" name="opex" min="0" placeholder="Operating expenses ₹"><button class="btn btn-primary" type="submit">Save month</button></form>
+                {T("crm-finance", ["Month", "Marketing spend", "Operating expenses"], "")}</div>
+            </section>
+
+            <section class="crm-panel" id="p-leads" hidden>
+              <div class="adm-stages" id="crm-stages"></div>
+              <div class="adm-bar crm-filters">
+                <input id="f-q" type="search" placeholder="Search name, phone, reference…" />
+                <select id="f-product"></select><select id="f-city"></select><select id="f-owner"></select><select id="f-src"></select>
+                <span id="crm-count" class="small-note"></span>
+                <button class="btn btn-primary" id="crm-csv" type="button">Export CSV</button>
+              </div>
+              {T("crm-body", ["Received", "Name", "Enquiry", "Source", "Stage", "Owner", "Follow-up"], "")}
+            </section>
+
+            <section class="crm-panel" id="p-partners" hidden>
+              <div class="crm-row"><p class="small-note">Banks, NBFCs, housing finance companies, AMCs and platforms, insurers and intermediaries, OBPPs, stockbrokers and DPs, PFRDA POPs. Add a partner only after verifying its registration on the regulator's website. Payout terms here are confidential and never shown publicly.</p>
+                <button type="button" class="btn btn-accent" id="crm-partner-new" data-need="founder manager">+ Add partner</button></div>
+              {T("crm-partners", ["Partner", "Registration", "Agreement", "Permitted products", "Leads", ""], "")}
+            </section>
+
+            <section class="crm-panel" id="p-comms" hidden>
+              <div class="crm-row"><p class="small-note">Record expected commission when a transaction completes, the amount actually received when paid, and clawbacks or reversals as separate entries.</p>
+                <button type="button" class="btn btn-accent" id="crm-comm-new" data-need="founder manager">+ Record commission</button></div>
+              {T("crm-comms", ["Date", "Type", "Product", "Partner", "Lead", "Amount", "Status", "Note", ""], "")}
+            </section>
+
+            <section class="crm-panel" id="p-products" hidden>
+              <p class="small-note">Changes apply to every page of the website within 5 minutes, without a code change. Switch a product off immediately if a registration, agreement or approval lapses. Only enter a partner name you have verified.</p>
+              <form id="crm-products-form">{T("crm-products", ["Product", "Status", "Partner (public)", "Disclosure text override"], "")}<button class="btn btn-accent" type="submit">Save product availability</button></form>
+              <ul class="checks small-note"><li><b>Available now (ACTIVE):</b> our own verified registration.</li><li><b>Via partner (PARTNER_ENABLED):</b> verified agreement with an authorised partner and an approved customer journey.</li><li><b>Enquiry only:</b> collect interest; no solicitation, recommendation or transaction.</li><li><b>Coming soon:</b> education and interest registration only.</li></ul>
+            </section>
+
+            <section class="crm-panel" id="p-team" hidden>
+              <form id="crm-invite-form" class="crm-inline"><input name="name" placeholder="Name" maxlength="80" required><input name="email" type="email" placeholder="Their Google account email" required>
+                <select name="role"><option value="manager">Sales manager</option><option value="exec">Sales executive</option><option value="referrer">Referral partner</option><option value="viewer">Read-only reporting</option><option value="founder">Founder / super admin</option></select>
+                <button class="btn btn-accent" type="submit">Invite</button></form>
+              <p class="small-note">The person signs in at kakaniwealth.com/login with that Google account and opens /admin/ (staff) or /partner-portal/ (referral partners). Sales executives see only leads assigned to them.</p>
+              {T("crm-team", ["Name", "Email", "Role", "Status", ""], "")}
+            </section>
+
+            <section class="crm-panel" id="p-audit" hidden>
+              <p class="small-note">Every change to leads, partners, commissions, product availability and team permissions. Entries cannot be edited or deleted.</p>
+              {T("crm-audit", ["When", "Who", "Action", "Record", "Detail"], "")}
+            </section>
+
+            <section class="crm-panel" id="p-playbook" hidden>
+              <h3 class="sub-h">Operating playbook and sales scripts</h3>
+              <form id="crm-playbook-form"><div id="crm-playbook"></div><button class="btn btn-accent" type="submit" data-need="founder manager">Save playbook</button></form>
+              <h3 class="sub-h">Message templates</h3><p class="small-note">Open a lead and tap a template to send it on WhatsApp to that customer. Templates never include amounts or financial details.</p>
+              <div id="crm-templates"></div>
+            </section>
+          </div>
+          <aside class="crm-drawer" id="crm-drawer" hidden><div class="crm-drawer-in" id="crm-drawer-body"></div></aside>
+          <div class="crm-modal" id="crm-modal" hidden><div class="crm-modal-in" id="crm-modal-body"></div></div>
+          <p class="crm-toast" id="crm-toast" role="status" hidden></p>
+        </div>
+      </section>
+    </main>
+    {_crm_script()}'''
+    _page("admin/index.html", f"CRM | {B.SITE}", main, "admin")
+
+
+def portal_page():
+    main = f'''    <main>
+      <section class="page-hero page-hero-sm"><div class="wrap"><h1>Referral partner portal</h1><p class="hero-lede">Refer a customer who has agreed to be contacted, and track their status.</p></div></section>
+      <section class="section">
+        <div class="wrap narrow">
+          {UNCONFIGURED}
+          <p id="crm-loading" data-needs-config>Checking access…</p>
+          <div id="crm-denied" class="info-note" hidden>The account <b id="crm-denied-email"></b> is not a referral partner. To apply, see <a href="/partner/">Partner with us</a>.</div>
+          <div id="portal" hidden>
+            <p>Signed in as <b id="portal-who"></b> · <button type="button" class="link-btn" id="portal-signout">Sign out</button></p>
+            <form id="portal-form" class="contact-form">
+              <h3>Refer a customer</h3>
+              <label>Customer name<input name="name" required maxlength="100"></label>
+              <div class="form-row"><label>Customer mobile<input name="phone" type="tel" required pattern="[+0-9 ]{{10,}}"></label><label>City<input name="city" required maxlength="60"></label></div>
+              <label>Interested in<select name="product"><option>Mutual funds / SIP</option><option>PMS (₹50 lakh+)</option><option>Bonds / corporate FDs</option><option>Business loan (enquiry)</option><option>Home loan (enquiry)</option><option>Insurance (information)</option><option>Other</option></select></label>
+              <label><span>Note <span class="opt">(optional)</span></span><input name="note" maxlength="300"></label>
+              <label class="consent"><input type="checkbox" required> <span>The customer has agreed to be contacted by Kakani Wealth about this. I have not given any investment advice or collected money or documents. <a href="/legal/referral-partner-terms/">Referral terms</a></span></label>
+              <button class="btn btn-accent" type="submit">Submit referral</button>
+              <div id="portal-out" role="status"></div>
+            </form>
+            <h3 class="sub-h">Your referrals</h3>
+            <div class="table-wrap"><table class="mk-table"><thead><tr><th>Date</th><th>Reference</th><th>Customer</th><th>Product</th><th>Status</th></tr></thead><tbody id="portal-list"></tbody></table></div>
           </div>
         </div>
       </section>
-    </main>'''
-    _page("admin/index.html", f"Admin | {B.SITE}", main, "admin")
+    </main>
+    {_crm_script()}'''
+    _page("partner-portal/index.html", f"Referral Partner Portal | {B.SITE}", main, "portal")
 
 
 def build_all():
     login_page()
     account_page()
     admin_page()
+    portal_page()

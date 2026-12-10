@@ -232,27 +232,26 @@
       if (flow.phase === "contact") return finish();
     }
 
-    function finish() {
+    async function finish() {
       const d = data, f = flow;
-      const lines = [`Hi Kakani Wealth, (via Kakani Bot) — ${f.title}`];
-      const lbl = { goal: "Goal", horizon: "Horizon", amount: "Amount", risk: "Risk", suggested: "Suggested category", request: "Request", folio: "Scheme / folio",
-        tenure: "Tenure", age: "Senior citizen", interest: "Type", name: "Name", phone: "Mobile", city: "City" };
-      Object.keys(lbl).forEach((k) => {
-        if (d[k] == null || d[k] === "") return;
-        let v = d[k];
-        if (k === "amount" && typeof v === "number") v = inr(v) + (f.name === "sip" ? "/month" : "");
-        lines.push(`${lbl[k]}: ${v}`);
-      });
-      const url = `https://wa.me/${WA}?text=${encodeURIComponent(lines.join("\n"))}`;
+      const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let rnd = "";
+      crypto.getRandomValues(new Uint8Array(5)).forEach((x) => (rnd += A[x % A.length]));
+      const ref = `KW-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${rnd}`;
+      // The WhatsApp link carries only the reference and topic: no amounts or other financial details in a URL.
+      const url = `https://wa.me/${WA}?text=${encodeURIComponent(`Hi Kakani Wealth, (via Kakani Bot) ${f.title}\nReference: ${ref}\nName: ${d.name}`)}`;
+      let res = { ok: false };
       try {
-        if (window.kwSaveLead) window.kwSaveLead({ ...(window.kwSource ? window.kwSource() : {}), channel: "bot",
+        if (window.kwDB) res = await window.kwDB.saveLead({ ...(window.kwSource ? window.kwSource() : {}), channel: "bot", leadId: ref, consentVersion: "bot-2026-12-v1",
           name: d.name, phone: d.phone, city: d.city, product: f.product, interest: d.request || f.interest,
           amount: typeof d.amount === "number" ? String(d.amount) : d.amount, tenure: d.tenure || d.horizon, purpose: d.goal, age: d.age,
           folio: d.folio, request: d.request, note: [d.risk && "Risk: " + d.risk, d.suggested && "Suggested: " + d.suggested].filter(Boolean).join(" · "),
           form: "kakani-bot", page: document.title.split(" | ")[0],
         });
-      } catch (e) { /* lead saving is best-effort */ }
-      say(`Thanks, ${esc(d.name.split(" ")[0])}! Tap below to send this to us on WhatsApp. A real person replies, usually within a few working hours.<br>
+      } catch (e) { res = { ok: false }; }
+      say(res.ok
+        ? `Thanks, ${esc(d.name.split(" ")[0])}! Your request is saved. Reference <b>${ref}</b>. A real person will contact you, usually within one working day. WhatsApp is optional:<br>
+        <a class="kwbot-wa" href="${url}" target="_blank" rel="noopener noreferrer">Continue on WhatsApp</a>`
+        : `Thanks, ${esc(d.name.split(" ")[0])}! I couldn't save this online just now, so please send it to us on WhatsApp so it isn't lost.<br>
         <a class="kwbot-wa" href="${url}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>`);
       say(f.product === "Mutual funds"
         ? `<b>What happens next:</b> we check your KYC, confirm the scheme with you, and send a secure transaction link from the exchange platform. You approve it with an OTP and pay from your own bank account (UPI, net banking or mandate) straight to the fund house. We never handle your money.`

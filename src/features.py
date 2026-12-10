@@ -1,5 +1,6 @@
 """Turtlemint-inspired features: product-first quote box, how-it-works, expert call booking,
 service requests & claims help, learn hub, partner programme, term cover calculator support."""
+import products as _P
 import html
 import build as B
 import market as M
@@ -52,12 +53,12 @@ def quote_box():
             <div class="q-fields"><label>Full name<input name="name" required autocomplete="name" /></label>
             <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ]{{10,}}" autocomplete="tel" /></label>
             {spec}</div>
-            <label class="consent"><input type="checkbox" name="consent" required checked /> <span>I agree to be contacted about this enquiry.</span></label>
-            <div class="q-actions"><button class="btn btn-accent" type="submit">Send to Pritesh</button><a class="text-link" href="{link}">Compare {E(n)} →</a></div>
+            {_P.HONEYPOT}{_P.CONSENT_HTML}
+            <div class="q-actions"><button class="btn btn-accent" type="submit">Send enquiry</button><a class="text-link" href="{link}">Compare {E(n)} →</a></div>
             {note}
           </form>'''
     return f'''<div class="quote-box">
-          <p class="q-title">Get a quote or compare</p>
+          <p class="q-title">Enquire or compare</p>
           <div class="qtabs" role="tablist" aria-label="Products">{tabs}</div>
           {panels}
         </div>'''
@@ -146,16 +147,16 @@ def home_extras():
 
 
 # ---------------------------------------------------------------- pages
-def _form(kind, title, fields, button="Send On WhatsApp"):
+def _form(kind, title, fields, button="Send enquiry"):
     return f'''<form class="contact-form lead-form" data-kind="{kind}">
             <h3>{title}</h3>
             <label>Full name<input name="name" required autocomplete="name" /></label>
             <div class="form-row"><label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ]{{10,}}" autocomplete="tel" /></label>
             <label><span>Email <span class="opt">(optional)</span></span><input name="email" type="email" autocomplete="email" /></label></div>
             {fields}
-            <label class="consent"><input type="checkbox" name="consent" required /> <span>I agree to be contacted by Kakani Financial Services about this request.</span></label>
+            {_P.HONEYPOT}{_P.CONSENT_HTML}
             <button class="btn btn-accent" type="submit">{button}</button>
-            <p class="small-note">Opens WhatsApp with your details filled in. We never ask for OTPs, passwords or card numbers.</p>
+            {_P.FORM_NOTE}
           </form>'''
 
 
@@ -296,7 +297,7 @@ def partner_page():
           <div><p class="eyebrow eyebrow-light">What You Get</p><h2>Partner benefits</h2>
             <ol class="how-list">{"".join(f"<li><span>{i+1:02d}</span>{p}</li>" for i, p in enumerate(perks))}</ol>
             <p class="small-note" style="color:#cfdbe6">Compliance note: SEBI and AMFI rules allow mutual fund commission to be shared only with AMFI-registered distributors. Partners without an ARN can collaborate on a no-fee basis, or get NISM-certified and registered with our help.</p></div>
-          {_form("partner", "Partner application", fields, "Apply On WhatsApp")}
+          {_form("partner", "Partner application", fields, "Send application")}
         </div>
       </section>
 {B.disclaimer()}
