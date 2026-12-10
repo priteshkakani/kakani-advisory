@@ -121,8 +121,8 @@ PAGES = [
         S("What we do not do", UL("Approve or sanction loans, or promise approval.", "Quote final interest rates; rates shown are indicative market ranges for education.", "Claim you are pre-approved.", "Collect fees, EMIs or repayments.", "Run a digital lending app.")),
         S("If this changes", "Before we pass any enquiry to a lender, this page will name each lender (bank, NBFC or housing finance company) we have an agreement with, our role, and the grievance officer for the lender, as required under the Reserve Bank of India (Digital Lending) Directions, 2025 where they apply."),
     ]),
-    ("bond-distribution", "Bond Distribution Disclosure", "How bonds and corporate FDs reach you through a partner platform.", [
-        S("Arrangement", f"Bonds and corporate FDs are offered through a SEBI-registered Online Bond Platform Provider (OBPP): {TBC('PARTNER NAME, SEBI REGISTRATION NUMBER AND EXCHANGE TO BE CONFIRMED')}. Transactions are executed on the OBPP's platform under its registration."),
+    ("bond-distribution", "Bond Distribution Disclosure", "Current status of bond and corporate FD information on this website.", [
+        S("Current status", "Kakani Wealth is not an Online Bond Platform Provider (OBPP). No OBPP partner is currently identified as active on this website. Bond and corporate FD pages are educational and enquiry-only; no transaction is offered through Kakani Wealth unless an authorised arrangement is confirmed and disclosed here."),
         S("Our role", "We explain the product and the process and help you with the platform's onboarding. Kakani Wealth is not an OBPP or stockbroker, does not hold securities and never accepts your money."),
         S("What to check for every bond", UL("Issuer and instrument type", "Credit rating and rating agency", "Coupon, yield to maturity and payment frequency", "Maturity date and any call or put options", "Secured or unsecured", "Minimum investment", "Liquidity before maturity", "Tax treatment of interest and gains", "Offer document or information memorandum")),
         S("Risks", P.PRODUCTS["bonds"][3]),
