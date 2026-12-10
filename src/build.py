@@ -225,6 +225,7 @@ def page(title, desc, main, body_attr=""):
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Kakani Wealth" />
     <meta property="og:locale" content="en_IN" />
+    <meta name="google-site-verification" content="c-WWZmkA6d7mGPMfeQZfq2tpjxftPoxfUqdYVQ3mANQ" />
     <meta property="og:url" content="__PAGEURL__" />
     <meta property="og:title" content="{title}" />
     <meta property="og:description" content="{desc}" />
