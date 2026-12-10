@@ -63,7 +63,7 @@ try {
   const leadId = successText.match(/KW-\d{6}-[A-Z0-9]{5}/)?.[0];
   assert(leadId, "Successful submission must return the saved lead reference");
 
-  const stored = await fetch(`http://127.0.0.1:8080/v1/projects/demo-kakaniwealth/databases/(default)/documents/leads/${leadId}`);
+  const stored = await fetch(`http://127.0.0.1:8080/v1/projects/demo-kakaniwealth/databases/(default)/documents/leads/${leadId}`, { headers: { Authorization: "Bearer owner" } });
   assert.equal(stored.status, 200, "Lead must exist in Firestore emulator after the form reports success");
   const body = await stored.json();
   assert.equal(body.fields.consent.booleanValue, true, "Persisted lead must include explicit consent");
