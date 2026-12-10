@@ -22,4 +22,5 @@ window.KW_FIREBASE = {
 
 // Google Calendar appointment schedule booking link (Calendar > Create > Appointment schedule > Share > Booking page link).
 // Leave as null to show the call-request form instead.
-window.KW_BOOKING = null;
+window.KW_BOOKING = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ31g-yyrqlv0ZwGTVxFnfbmpfgSdMXNlVSezmNK4WSXW-mSoH5XtmVyH76T77lsJfgUNqBBEQ7x";
+// Short link to share anywhere: https://calendar.app.google/ypAoWSe52HVD9JE17

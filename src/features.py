@@ -170,7 +170,7 @@ def expert_call_page():
               ("Your requirements first", "If a product doesn't match what you've told us, we'll say so."), ("Written summary", "A short WhatsApp summary of what we discussed and next steps.")]
     cards = "".join(f'<article class="mini-card"><h3>{t}</h3><p>{d}</p></article>' for t, d in expect)
     main = f'''    <main>
-{M.hero("Talk to Pritesh", "Book a free call with Pritesh Kakani", "A 20-minute, no-obligation conversation about mutual funds, PMS, bonds or corporate FDs, at a time that suits you. Loans and insurance questions are welcome for general information.", [("Talk to Pritesh", None)], "#book", "Choose A Slot")}
+{M.hero("Talk to Pritesh", "Book a free call with Pritesh Kakani", "A 30-minute, no-obligation conversation about mutual funds, PMS, bonds or corporate FDs, at a time that suits you. Loans and insurance questions are welcome for general information.", [("Talk to Pritesh", None)], "#book", "Choose A Slot")}
       <section class="section">
         <div class="wrap">
           <div class="section-head center"><p class="eyebrow">What To Expect</p><h2>A useful conversation, not a sales pitch</h2></div>
@@ -189,7 +189,7 @@ def expert_call_page():
         <div class="wrap split split-top" id="booking-alt">
           <div><p class="eyebrow eyebrow-light">Prefer WhatsApp?</p><h2>Request your call</h2>
             <p class="lede" style="color:#cfdbe6">We'll confirm the slot on WhatsApp within one working day. Calls are with Pritesh Kakani, AMFI-registered MFD (ARN-373766).</p>
-            <ul class="hero-badges"><li><b>✓</b> Free</li><li><b>✓</b> 20 minutes</li><li><b>✓</b> English · Hindi · Marathi</li></ul></div>
+            <ul class="hero-badges"><li><b>✓</b> Free</li><li><b>✓</b> 30 minutes</li><li><b>✓</b> English · Hindi · Marathi</li></ul></div>
           {_form("expert", "Book a call", fields, "Request Call")}
         </div>
       </section>
