@@ -99,7 +99,7 @@
               <div class="form-row"><label>Customer mobile<input name="phone" type="tel" required pattern="[+0-9 ]{10,}"></label><label>City<input name="city" required maxlength="60"></label></div>
               <label>Interested in<select name="product"><option>Mutual funds / SIP</option><option>PMS (₹50 lakh+)</option><option>Bonds / corporate FDs</option><option>Business loan (enquiry)</option><option>Home loan (enquiry)</option><option>Insurance (information)</option><option>Other</option></select></label>
               <label><span>Note <span class="opt">(optional)</span></span><input name="note" maxlength="300"></label>
-              <label class="consent"><input type="checkbox" required> <span>The customer has agreed to be contacted by Kakani Wealth about this. I have not given any investment advice or collected money or documents. <a href="/legal/referral-partner-terms/">Referral terms</a></span></label>
+              <label class="consent"><input type="checkbox" name="consent" required> <span>The customer has agreed to be contacted by Kakani Wealth about this. I have not given any investment advice or collected money or documents. <a href="/legal/referral-partner-terms/">Referral terms</a></span></label>
               <button class="btn btn-accent" type="submit">Submit referral</button>
               <div id="portal-out" role="status"></div>
             </form>
@@ -109,7 +109,7 @@
         </div>
       </section>
     </main>
-    <script type="module" src="/assets/crm.js?v=01aee5ed"></script>
+    <script type="module" src="/assets/crm.js?v=20261210-consent1"></script>
 
     <footer class="site-footer">
       <div class="wrap footer-grid footer-grid-6">

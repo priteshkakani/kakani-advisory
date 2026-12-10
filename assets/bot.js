@@ -224,8 +224,8 @@
         if (flow.noLead) { delete flow.phase; setTimeout(() => menu("Anything else I can help with?"), 300); return; }
         flow.phase = "ask";
         typing(() => {
-          say(flow.name === "service" ? "Shall I send this request to the Kakani Wealth team?" : "Would you like our team to help you set this up?");
-          setChips(["Yes, go ahead", "No, back to menu"]);
+          say("To follow up on this request, may Kakani Wealth use your name and mobile number to contact you by call or WhatsApp? Your details will be used for this enquiry only, not for marketing.");
+          setChips(["Yes, I consent", "No, back to menu"]);
         });
         return;
       }
@@ -241,7 +241,7 @@
       const url = `https://wa.me/${WA}?text=${encodeURIComponent(`Hi Kakani Wealth, (via Kakani Bot) ${f.title}\nReference: ${ref}\nName: ${d.name}`)}`;
       let res = { ok: false };
       try {
-        if (window.kwDB) res = await window.kwDB.saveLead({ ...(window.kwSource ? window.kwSource() : {}), channel: "bot", leadId: ref, consentVersion: "bot-2026-12-v1",
+        if (window.kwDB) res = await window.kwDB.saveLead({ ...(window.kwSource ? window.kwSource() : {}), channel: "bot", leadId: ref, consent: d.consent === true, consentVersion: d.consentVersion || "bot-2026-12-v2",
           name: d.name, phone: d.phone, city: d.city, product: f.product, interest: d.request || f.interest,
           amount: typeof d.amount === "number" ? String(d.amount) : d.amount, tenure: d.tenure || d.horizon, purpose: d.goal, age: d.age,
           folio: d.folio, request: d.request, note: [d.risk && "Risk: " + d.risk, d.suggested && "Suggested: " + d.suggested].filter(Boolean).join(" · "),
@@ -325,7 +325,7 @@
       t = String(t).trim(); if (!t) return;
       user(t); chips.innerHTML = "";
       if (flow && flow.phase === "ask") {
-        if (/^yes/i.test(t)) { flow.phase = "contact"; step = 0; return next(); }
+        if (/^yes/i.test(t)) { data.consent = true; data.consentVersion = "bot-2026-12-v2"; flow.phase = "contact"; step = 0; return next(); }
         delete flow.phase; flow = null; return menu("No problem. Anything else?");
       }
       if (flow && /^(back to menu|menu|cancel|exit)$/i.test(t)) { delete flow.phase; flow = null; return menu("Sure. What would you like to do?"); }

@@ -33,6 +33,16 @@ async function start() {
   const auth = AU.getAuth(app);
   auth.languageCode = "en";
   const db = FS.getFirestore(app);
+  // Explicitly opt into emulators only from loopback hosts; production config never enables this.
+  if (CFG.useEmulators === true && ["localhost", "127.0.0.1"].includes(location.hostname)) {
+    const emulators = CFG.emulators || {};
+    if (emulators.firestore && emulators.firestore.host && Number(emulators.firestore.port)) {
+      FS.connectFirestoreEmulator(db, emulators.firestore.host, Number(emulators.firestore.port));
+    }
+    if (emulators.auth && emulators.auth.host && Number(emulators.auth.port)) {
+      AU.connectAuthEmulator(auth, `http://${emulators.auth.host}:${Number(emulators.auth.port)}`, { disableWarnings: true });
+    }
+  }
   let user = null, profile = null;
 
   const nextUrl = () => {
@@ -61,6 +71,7 @@ async function start() {
     const rec = {};
     LEAD_KEYS.forEach((k) => { if (data[k] != null && String(data[k]).trim() !== "") rec[k] = String(data[k]).trim().slice(0, 500); });
     const digits = String(rec.phone || "").replace(/\D/g, "");
+    if (data.consent !== true) return { ok: false, code: "consent" };
     if (!rec.name || digits.length < 10 || !/^KW-\d{6}-[A-Z0-9]{5}$/.test(data.leadId || "")) return { ok: false, code: "invalid" };
     rec.name = rec.name.slice(0, 100); rec.phone = rec.phone.slice(0, 20);
     if (rec.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(rec.email)) delete rec.email;
@@ -69,7 +80,7 @@ async function start() {
     rec.leadId = data.leadId;
     rec.phoneKey = digits.slice(-10);
     rec.stage = "new";
-    rec.consent = true; rec.consentVersion = String(data.consentVersion || "").slice(0, 20); rec.consentAt = FS.serverTimestamp();
+    rec.consent = data.consent; rec.consentVersion = String(data.consentVersion || "").slice(0, 20); rec.consentAt = FS.serverTimestamp();
     if (data.partnerConsent != null) rec.partnerConsent = !!data.partnerConsent;
     rec.createdAt = FS.serverTimestamp();
     if (user && !data.referredBy && !data.createdBy) rec.uid = user.uid;
@@ -95,13 +106,26 @@ async function start() {
   };
   window.kwDB = { saveLead };
 
-  /* ---------- retry enquiries that could not be saved earlier on this device ---------- */
+  /* ---------- retry pending enquiries for up to seven days ---------- */
   try {
-    const q = JSON.parse(localStorage.getItem("kw_pending") || "[]");
-    if (q.length) {
+    const raw = JSON.parse(localStorage.getItem("kw_pending") || "[]");
+    if (Array.isArray(raw) && raw.length) {
+      const now = Date.now(), ttl = 7 * 24 * 60 * 60 * 1000;
+      const pending = raw.map((item) => {
+        if (item && item.record && Number.isFinite(Number(item.queuedAt))) return { queuedAt: Number(item.queuedAt), record: item.record };
+        // Migrate the older raw-record format without extending its retention window.
+        const m = /^KW-(\d{2})(\d{2})(\d{2})-/.exec(String(item && item.leadId || ""));
+        return m ? { queuedAt: Date.UTC(2000 + Number(m[1]), Number(m[2]) - 1, Number(m[3])), record: item } : null;
+      }).filter((item) => item && item.record && item.queuedAt > 0 && item.queuedAt <= now && now - item.queuedAt <= ttl);
       const left = [];
-      for (const r of q) { const res = await saveLead(r); if (!res.ok && res.code === "error") left.push(r); }
+      for (const item of pending) {
+        if (item.record.consent !== true) continue;
+        const res = await saveLead(item.record);
+        if (!res.ok && res.code === "error") left.push(item);
+      }
       left.length ? localStorage.setItem("kw_pending", JSON.stringify(left.slice(-5))) : localStorage.removeItem("kw_pending");
+    } else if (Array.isArray(raw)) {
+      localStorage.removeItem("kw_pending");
     }
   } catch (e) {}
 
@@ -323,10 +347,24 @@ async function applyProducts(FS, db) {
   } catch (e) {}
   if (!cfg) {
     try { const s = await FS.getDoc(FS.doc(db, "config", "products")); cfg = s.exists() ? s.data().items || {} : {}; sessionStorage.setItem("kw_products", JSON.stringify({ t: Date.now(), v: cfg })); }
-    catch (e) { return; }
+    catch (e) { cfg = {}; }
   }
   window.KW_PRODUCTS_LIVE = cfg;
-  const live = (k) => ({ ...(D.products[k] || {}), ...(cfg[k] || {}) });
+  const live = (k) => {
+    const p = { ...(D.products[k] || {}), ...(cfg[k] || {}) };
+    // Safety guard: an unnamed or placeholder partner must never appear as an active transaction route.
+    if ((k === "bonds" || k === "cfd") &&
+        (!p.partner || String(p.partner).trim() === "" || String(p.partner).includes("[") ||
+         String(p.partner).toLowerCase().includes("to be confirmed"))) {
+      p.status = "ENQUIRY_ONLY";
+      p.partner = "";
+      p.who = k === "bonds" ? "Educational information only" : "Product information only";
+      p.text = k === "bonds"
+        ? "No transaction partner is currently identified on this website. This page is educational only; no bond transaction is offered through Kakani Wealth at present. Bonds carry credit, interest-rate and liquidity risk; returns are not guaranteed."
+        : "No corporate FD distribution partner is currently identified on this website. This page is for product information and interest registration only. Corporate FDs are not bank deposits and repayment depends on the issuer.";
+    }
+    return p;
+  };
   const canAct = (st) => st === "ACTIVE" || st === "PARTNER_ENABLED";
   document.querySelectorAll("[data-pkey]").forEach((el) => {
     const k = el.dataset.pkey, p = live(k); if (!p.status) return;
