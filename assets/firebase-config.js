@@ -1,7 +1,14 @@
 // Firebase settings for sign-in and the enquiry database.
 // Leave as null until the Firebase project is set up (see AUTH_SETUP.md).
 // Then paste the web app config from Firebase console > Project settings > Your apps.
-window.KW_FIREBASE = null;
+window.KW_FIREBASE = {
+  apiKey: "AIzaSyCFspcIexxEWj4yp4QdE-d2FJSnNrcDlDQ",
+  authDomain: "kakaniwealth.firebaseapp.com",
+  projectId: "kakaniwealth",
+  storageBucket: "kakaniwealth.firebasestorage.app",
+  messagingSenderId: "325940355384",
+  appId: "1:325940355384:web:88ef7af301b392350761cd",
+};
 /* Example:
 window.KW_FIREBASE = {
   apiKey: "AIza...",
