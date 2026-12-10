@@ -89,15 +89,16 @@ def fd_rates_block():
     top = sorted(FD_RATES, key=lambda r: -r["general"])[:4]
     big = sorted([r for r in FD_RATES if r["type"] != "Small finance bank"], key=lambda r: -r["general"])[:4]
     card = lambda r: (f'<div class="fd-rate"><span class="fd-bank">{r["bank"]}</span><span class="fd-type">{r["type"]}</span>'
-                      f'<span class="fd-g"><b>{r["general"]:.2f}%</b> regular</span><span class="fd-s">{r["senior"]:.2f}% senior</span></div>')
+                      f'<span class="fd-g"><b>{r["general"]:.2f}%</b> regular</span><span class="fd-s">{r["senior"]:.2f}% senior</span>'
+                      f'<span class="fd-note">{r.get("tenure", "Specific tenure; confirm with issuer")}</span></div>')
     return f'''      <section class="section fd-rates-sec">
         <div class="wrap">
-          <div class="section-head center"><p class="eyebrow">Top FD Rates · {AS_OF}</p><h2>Highest fixed deposit rates right now</h2></div>
+          <div class="section-head center"><p class="eyebrow">FD Rate Snapshot · {AS_OF}</p><h2>Reported fixed deposit rates</h2></div>
           <h3 class="fd-sub">Small finance banks</h3>
           <div class="fd-rates">{"".join(card(r) for r in top)}</div>
           <h3 class="fd-sub">Large public &amp; private banks</h3>
           <div class="fd-rates">{"".join(card(r) for r in big)}</div>
-          <p class="info-note" style="margin-top:1rem">Highest published card rates for deposits below ₹3 crore, for specific tenures, compiled from public sources in {AS_OF}. Rates change often; confirm on the bank's website. Bank FDs are booked directly with the bank. <a href="/fixed-deposits/compare-fd-rates/">See the full comparison →</a></p>
+          <p class="info-note" style="margin-top:1rem">Dated reference snapshot for deposits below ₹3 crore, compiled from public comparisons reported by Upstox, Paisabazaar, Policybazaar and Stable Money in {AS_OF}. These are not live quotes or issuer confirmations. Rates depend on tenure, deposit size and depositor category; verify the current rate card and premature-withdrawal terms with the bank before booking. Bank FDs are booked directly with the bank. <a href="/fixed-deposits/compare-fd-rates/">See the full comparison →</a></p>
         </div>
       </section>'''
 
@@ -107,19 +108,19 @@ def fds():
     build_home("fixed-deposits/index.html", dict(
         crumb="Fixed Deposits", title="Fixed Deposits: Compare FD Rates, Senior Citizen &amp; Corporate FDs | Kakani Wealth", desc=H["lede"],
         h1='Earn more on your savings with the <span>right FD</span>',
-        sub="Compare bank, small finance bank, corporate and post office deposits, check senior citizen rates, and see when bonds or debt funds fit better.",
-        badges=[(f"{max(r['general'] for r in FD_RATES):.2f}%", "top regular FD rate*"), ("₹5 lakh", "DICGC cover per bank"), (str(sum(len(x[2]) for x in DL.FD_DIRECTORY[:2])), "FD guides")],
+        sub="Compare bank, small finance bank, corporate and post office deposits, and understand senior citizen rates. Rate figures are a dated reference snapshot, not live quotes; verify the exact tenure and issuer rate card before booking.",
+        badges=[(f"{max(r['general'] for r in FD_RATES):.2f}%", "top regular rate · 5-year tenure*"), ("₹5 lakh", "DICGC cover per bank"), (str(sum(len(x[2]) for x in DL.FD_DIRECTORY[:2])), "FD guides")],
         tiles=FD_TILES, visible=12,
         quick=[("percent", "Compare FD Rates", "/fixed-deposits/compare-fd-rates/"), ("calc", "FD Calculator", C + "fd-calculator/"),
                ("layers", "Explore Bonds", "/bonds/"), ("phone", "Book Free Expert Call", "/expert-call/")],
         directory=DL.FD_DIRECTORY, dir_h2="Explore fixed deposits",
         calcs=[("FD Calculator", C + "fd-calculator/"), ("RD Calculator", C + "rd-calculator/"), ("SIP Calculator", C + "sip-calculator/"), ("Income Tax Calculator", C + "income-tax-calculator/")],
         calc_h2="Deposit calculators",
-        why=[("percent", "Rates in one place", "Published FD rates across public, private and small finance banks, with the tenure each applies to."),
+        why=[("percent", "Rate snapshot", "A dated reference comparison across public, private and small finance banks. Always verify the exact tenure and current issuer card."),
              ("shield", "Safety explained", "DICGC insurance, credit ratings and issuer risk explained simply, so higher rates don't hide surprises."), WHY_COMMON],
         guide_intro=H["intro"] + [f"*Highest regular rate in our {AS_OF} comparison, at a small finance bank on a specific tenure."],
         guide_rows=H["guide"], guide_h2="Which deposit fits you?",
-        form="invest", form_h2="Want help placing your savings?", form_text="Tell us your amount and goal. We'll compare FDs, bonds and debt funds and help you invest in rated corporate FDs and bonds.",
+        form="invest", form_h2="Want help understanding fixed-income options?", form_text="Tell us your amount and goal. We can explain bank FD comparisons, bond and corporate FD features and risks. Any transaction route for bonds or corporate FDs will only be presented if an authorised partner arrangement is active and disclosed.",
         faqs=H["faqs"], note=None, extra=fd_rates_block()))
 
 
