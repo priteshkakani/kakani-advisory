@@ -50,7 +50,7 @@ def quote_box():
         note = f'<p class="q-note">{INS_TAB_NOTE}</p>' if kind == "insurance" else ""
         panels += f'''<form class="lead-form quote-form" data-kind="{kind}" data-panel="{k}"{" hidden" if i else ""}>
             <div class="q-fields"><label>Full name<input name="name" required autocomplete="name" /></label>
-            <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ()-]{{10,}}" autocomplete="tel" /></label>
+            <label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ()\-]{{10,}}" autocomplete="tel" /></label>
             {spec}</div>
             <label class="consent"><input type="checkbox" name="consent" required checked /> <span>I agree to be contacted about this enquiry.</span></label>
             <div class="q-actions"><button class="btn btn-accent" type="submit">Send to Pritesh</button><a class="text-link" href="{link}">Compare {E(n)} →</a></div>
@@ -150,7 +150,7 @@ def _form(kind, title, fields, button="Send On WhatsApp"):
     return f'''<form class="contact-form lead-form" data-kind="{kind}">
             <h3>{title}</h3>
             <label>Full name<input name="name" required autocomplete="name" /></label>
-            <div class="form-row"><label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ()-]{{10,}}" autocomplete="tel" /></label>
+            <div class="form-row"><label>Mobile<input name="phone" type="tel" required inputmode="numeric" pattern="[+0-9 ()\-]{{10,}}" autocomplete="tel" /></label>
             <label><span>Email <span class="opt">(optional)</span></span><input name="email" type="email" autocomplete="email" /></label></div>
             {fields}
             <label class="consent"><input type="checkbox" name="consent" required /> <span>I agree to be contacted by Kakani Financial Services about this request.</span></label>
@@ -161,25 +161,33 @@ def _form(kind, title, fields, button="Send On WhatsApp"):
 
 def expert_call_page():
     slots = ["10 AM – 12 PM", "12 – 2 PM", "2 – 4 PM", "4 – 6 PM", "6 – 8 PM"]
-    fields = (_sel("topic", "Topic", ["Start a SIP / mutual funds", "Portfolio review", "Retirement planning", "Children's education", "PMS / AIF / SIF", "Fixed deposits / bonds",
+    fields = (_sel("topic", "Topic", ["Start a SIP / mutual funds", "Review my mutual fund holdings", "Investing for retirement", "Investing for children's education", "PMS (₹50 lakh+)", "Bonds / corporate FDs", "SIF / AIF (register interest)",
                                       "NRI investing", "Tax saving", "Loans", "Insurance (information)", "Other"], True) +
               '<div class="form-row"><label>Preferred date<input name="date" type="date" required class="date-min-today" /></label>' + _sel("slot", "Time slot", slots, True) + "</div>" +
               '<div class="form-row">' + _sel("language", "Language", ["English", "Hindi", "Marathi"]) + _sel("mode", "Call type", ["Phone call", "WhatsApp video", "Google Meet", "In person (Ahilyanagar)"]) + "</div>" +
               '<label><span>What would you like to discuss? <span class="opt">(optional)</span></span><textarea name="note" rows="3" maxlength="500"></textarea></label>')
-    expect = [("Understand you", "Your goals, timelines, existing investments and comfort with risk."), ("Clear options", "Suitable product categories with costs, lock-ins, taxation and risks explained."),
+    expect = [("Understand you", "Your goals, timelines, existing investments and comfort with risk."), ("Clear information", "Product categories with costs, lock-ins, taxation and risks explained, plus the commission we receive."),
               ("Your requirements first", "If a product doesn't match what you've told us, we'll say so."), ("Written summary", "A short WhatsApp summary of what we discussed and next steps.")]
     cards = "".join(f'<article class="mini-card"><h3>{t}</h3><p>{d}</p></article>' for t, d in expect)
     main = f'''    <main>
-{M.hero("Free Expert Call", "Book a free call with an expert", "A 20-minute, no-obligation conversation about investments, planning, loans or insurance, at a time that suits you.", [("Book An Expert Call", None)], "#apply", "Choose A Slot")}
+{M.hero("Talk to Pritesh", "Book a free call with Pritesh Kakani", "A 20-minute, no-obligation conversation about mutual funds, PMS, bonds or corporate FDs, at a time that suits you. Loans and insurance questions are welcome for general information.", [("Talk to Pritesh", None)], "#book", "Choose A Slot")}
       <section class="section">
         <div class="wrap">
           <div class="section-head center"><p class="eyebrow">What To Expect</p><h2>A useful conversation, not a sales pitch</h2></div>
           <div class="mini-grid">{cards}</div>
         </div>
       </section>
+      <section class="section booking-sec" id="book" hidden>
+        <div class="wrap">
+          <div id="booking-embed" class="booking-embed" hidden>
+            <div class="section-head center"><p class="eyebrow">Pick A Time</p><h2>Book a slot in Pritesh's calendar</h2><p class="lede">You'll get a calendar invite and reminder by email.</p></div>
+            <iframe title="Book a call with Pritesh Kakani" loading="lazy" style="border:0;width:100%;height:640px;border-radius:16px;background:#fff"></iframe>
+          </div>
+        </div>
+      </section>
       <section class="section process" id="apply">
-        <div class="wrap split split-top">
-          <div><p class="eyebrow eyebrow-light">Pick A Time</p><h2>Request your call</h2>
+        <div class="wrap split split-top" id="booking-alt">
+          <div><p class="eyebrow eyebrow-light">Prefer WhatsApp?</p><h2>Request your call</h2>
             <p class="lede" style="color:#cfdbe6">We'll confirm the slot on WhatsApp within one working day. Calls are with Pritesh Kakani, AMFI-registered MFD (ARN-373766).</p>
             <ul class="hero-badges"><li><b>✓</b> Free</li><li><b>✓</b> 20 minutes</li><li><b>✓</b> English · Hindi · Marathi</li></ul></div>
           {_form("expert", "Book a call", fields, "Request Call")}
@@ -187,7 +195,7 @@ def expert_call_page():
       </section>
 {B.disclaimer()}
     </main>'''
-    B.write("expert-call/index.html", B.page(f"Book A Free Expert Call | {B.SITE}", "Book a free, no-obligation call about investments, planning, loans or insurance.", main))
+    B.write("expert-call/index.html", B.page(f"Talk to Pritesh: Book A Free Call | {B.SITE}", "Book a free, no-obligation call with Pritesh Kakani, AMFI-Registered Mutual Fund Distributor, about mutual funds, PMS, bonds and corporate FDs.", main))
 
 
 def service_page():

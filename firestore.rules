@@ -37,8 +37,12 @@ service cloud.firestore {
     match /leads/{id} {
       allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'city', 'country', 'product', 'interest', 'amount', 'mode',
             'loan_amount', 'tenure', 'employment', 'income', 'offer', 'existing_card', 'age', 'cover', 'purpose', 'time', 'note', 'form', 'page', 'uid', 'createdAt',
-            'members', 'reg_no', 'topic', 'date', 'slot', 'language', 'request', 'folio', 'profession', 'arn'])
-        && request.resource.data.size() <= 30
+            'members', 'reg_no', 'topic', 'date', 'slot', 'language', 'request', 'folio', 'profession', 'arn',
+            'src', 'medium', 'campaign', 'referrer', 'landing', 'channel', 'stage'])
+        && request.resource.data.size() <= 40
+        && request.resource.data.stage == 'new'
+        && (!('src' in request.resource.data) || str(request.resource.data.src, 80))
+        && (!('landing' in request.resource.data) || str(request.resource.data.landing, 200))
         && str(request.resource.data.name, 100) && request.resource.data.name.size() > 0
         && str(request.resource.data.phone, 20) && request.resource.data.phone.size() >= 10
         && (!('note' in request.resource.data) || str(request.resource.data.note, 500))
@@ -46,6 +50,15 @@ service cloud.firestore {
         && (request.resource.data.uid == null || (signedIn() && request.resource.data.uid == request.auth.uid));
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow update, delete: if isAdmin();
+    }
+
+    // Anonymous interaction events (e.g. WhatsApp button clicks) for lead-source analytics
+    match /events/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['type', 'label', 'page', 'src', 'createdAt'])
+        && str(request.resource.data.type, 30) && str(request.resource.data.label, 60)
+        && str(request.resource.data.page, 120) && str(request.resource.data.src, 60)
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isAdmin();
     }
   }
 }

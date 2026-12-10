@@ -491,7 +491,7 @@
       const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
       let win = null;
       try { win = window.open(url, "_blank", "noopener"); } catch (err) { win = null; }
-      if (window.kwSaveLead) window.kwSaveLead({ ...Object.fromEntries(d.entries()), form: "contact", page: document.title.split(" | ")[0] });
+      if (window.kwSaveLead) window.kwSaveLead({ ...Object.fromEntries(d.entries()), ...(window.kwSource ? window.kwSource() : {}), channel: "form", form: "contact", page: document.title.split(" | ")[0] });
       let out = cf.querySelector(".cf-out");
       if (!out) { out = document.createElement("p"); out.className = "cf-out"; cf.appendChild(out); }
       out.innerHTML = `<a class="btn btn-primary" href="${url}" target="_blank" rel="noopener noreferrer">${win ? "WhatsApp didn't open? Tap here" : "Open WhatsApp To Send →"}</a>`;
@@ -520,7 +520,7 @@
       const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
       let win = null;
       try { win = window.open(url, "_blank", "noopener"); } catch (err) { win = null; }
-      if (window.kwSaveLead) window.kwSaveLead({ ...Object.fromEntries(d.entries()), form: lf.dataset.kind, page: document.title.split(" | ")[0] });
+      if (window.kwSaveLead) window.kwSaveLead({ ...Object.fromEntries(d.entries()), ...(window.kwSource ? window.kwSource() : {}), channel: "form", form: lf.dataset.kind, page: document.title.split(" | ")[0] });
       out.innerHTML = `<a class="btn btn-primary" href="${url}" target="_blank" rel="noopener noreferrer">${win ? "WhatsApp didn't open? Tap here" : "Open WhatsApp To Send →"}</a>`;
     });
   });
@@ -737,4 +737,36 @@
     tabs.forEach((x) => { const on = x === t; x.classList.toggle("is-on", on); x.setAttribute("aria-selected", String(on));
       document.getElementById(x.getAttribute("aria-controls")).hidden = !on; });
   }));
+})();
+
+/* Lead source tracking (first touch, kept 90 days) */
+(() => {
+  try {
+    const KEY = "kw_src", now = Date.now(), q = new URLSearchParams(location.search);
+    let s = JSON.parse(localStorage.getItem(KEY) || "null");
+    const fresh = q.get("utm_source") || q.get("gclid") || q.get("fbclid");
+    if (!s || now - s.ts > 90 * 864e5 || fresh) {
+      const ref = document.referrer && !document.referrer.includes(location.hostname) ? new URL(document.referrer).hostname : "";
+      s = { src: q.get("utm_source") || (q.get("gclid") ? "google-ads" : q.get("fbclid") ? "facebook" : ref || "direct"),
+            medium: q.get("utm_medium") || (ref ? "referral" : "none"), campaign: q.get("utm_campaign") || "", referrer: ref, landing: location.pathname, ts: now };
+      localStorage.setItem(KEY, JSON.stringify(s));
+    }
+    window.kwSource = () => { const { src, medium, campaign, referrer, landing } = s; return { src, medium, campaign, referrer, landing }; };
+  } catch (e) { window.kwSource = () => ({ src: "unknown" }); }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href*="wa.me/"]');
+    if (a && window.kwTrack) window.kwTrack("wa_click", (a.textContent || "").trim().slice(0, 60));
+  }, true);
+})();
+
+/* Appointment booking embed (Google Calendar appointment schedule) */
+(() => {
+  const box = document.getElementById("booking-embed");
+  const url = window.KW_BOOKING;
+  if (!box || !url) { document.querySelectorAll('a[href="#book"]').forEach((x) => (x.href = "#apply")); return; }
+  box.hidden = false;
+  box.closest("section").hidden = false;
+  box.querySelector("iframe").src = url + (url.includes("?") ? "&" : "?") + "gv=true";
+  const alt = document.getElementById("booking-alt");
+  if (alt) alt.classList.add("booking-alt-secondary");
 })();

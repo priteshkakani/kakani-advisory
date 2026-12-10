@@ -245,7 +245,7 @@
       });
       const url = `https://wa.me/${WA}?text=${encodeURIComponent(lines.join("\n"))}`;
       try {
-        if (window.kwSaveLead) window.kwSaveLead({
+        if (window.kwSaveLead) window.kwSaveLead({ ...(window.kwSource ? window.kwSource() : {}), channel: "bot",
           name: d.name, phone: d.phone, city: d.city, product: f.product, interest: d.request || f.interest,
           amount: typeof d.amount === "number" ? String(d.amount) : d.amount, tenure: d.tenure || d.horizon, purpose: d.goal, age: d.age,
           folio: d.folio, request: d.request, note: [d.risk && "Risk: " + d.risk, d.suggested && "Suggested: " + d.suggested].filter(Boolean).join(" · "),

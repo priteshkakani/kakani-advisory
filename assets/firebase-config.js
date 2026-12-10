@@ -12,3 +12,7 @@ window.KW_FIREBASE = {
   appId: "1:1234567890:web:abc123"
 };
 */
+
+// Google Calendar appointment schedule booking link (Calendar > Create > Appointment schedule > Share > Booking page link).
+// Leave as null to show the call-request form instead.
+window.KW_BOOKING = null;

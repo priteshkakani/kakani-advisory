@@ -143,7 +143,7 @@ def account_page():
 def admin_page():
     main = f'''    <main>
       <section class="page-hero page-hero-sm">
-        <div class="wrap"><h1>Leads dashboard</h1><p class="hero-lede">Enquiries from every form on kakaniwealth.com.</p></div>
+        <div class="wrap"><h1>Leads &amp; pipeline</h1><p class="hero-lede">Every enquiry from kakaniwealth.com, with stages, owners, follow-ups and sources.</p></div>
       </section>
       <section class="section">
         <div class="wrap">
@@ -151,16 +151,20 @@ def admin_page():
           <p id="adm-loading" data-needs-config>Checking access…</p>
           <div id="adm-denied" class="info-note" hidden>This account is not an admin. To grant access, add this user ID to <code>firestore.rules</code> and publish the rules: <code id="adm-uid"></code></div>
           <div id="adm" hidden>
-            <div class="adm-stats"><div><span>Total enquiries</span><b id="adm-total"></b></div><div><span>Last 7 days</span><b id="adm-week"></b></div><div><span>Registered users</span><b id="adm-users"></b></div></div>
+            <div class="adm-stats"><div><span>Total enquiries</span><b id="adm-total"></b></div><div><span>Last 7 days</span><b id="adm-week"></b></div><div><span>Open pipeline</span><b id="adm-open"></b></div><div><span>Converted</span><b id="adm-conv"></b></div><div><span>Follow-ups due</span><b id="adm-due"></b></div><div><span>WhatsApp clicks (30d)</span><b id="adm-wa"></b></div><div><span>Registered users</span><b id="adm-users"></b></div></div>
+            <div class="adm-stages" id="adm-stages"></div>
             <div class="adm-bar">
               <input id="adm-search" type="search" placeholder="Search name, phone, product…" />
               <select id="adm-kind"><option value="">All forms</option><option value="invest">Investments</option><option value="loan">Loans</option><option value="card">Credit cards</option>
-                <option value="insurance">Insurance</option><option value="score">Credit score</option><option value="plan">Planning</option><option value="contact">Contact</option></select>
-              <span id="adm-count" class="small-note"></span>
+                <option value="insurance">Insurance</option><option value="score">Credit score</option><option value="plan">Goal-based investing</option><option value="call">Call requests</option><option value="partner">Partners</option><option value="bot">Kakani Bot</option><option value="contact">Contact</option></select>
+              <span id="adm-count" class="small-note"></span><span id="adm-saved" class="small-note adm-saved"></span>
               <button class="btn btn-accent" id="adm-csv" type="button">Download CSV</button>
               <button class="btn btn-primary" id="adm-signout" type="button">Sign Out</button>
             </div>
-            <div class="table-wrap"><table class="mk-table adm-table"><thead><tr><th>Date</th><th>Name</th><th>Mobile</th><th>Email</th><th>City</th><th>Form</th><th>Product / details</th><th>Page</th><th>User</th></tr></thead><tbody id="adm-body"></tbody></table></div>
+            <div class="table-wrap"><table class="mk-table adm-table"><thead><tr><th>Date</th><th>Name</th><th>Contact</th><th>Enquiry</th><th>Source</th><th>Stage</th><th>Follow-up</th><th>Owner</th><th>Notes</th></tr></thead><tbody id="adm-body"></tbody></table></div>
+            <h3 class="sub-h">Lead sources</h3>
+            <div class="table-wrap"><table class="mk-table"><thead><tr><th>Source</th><th>Enquiries</th><th>Converted</th><th>WhatsApp clicks (30d)</th></tr></thead><tbody id="adm-src"></tbody></table></div>
+            <p class="small-note">Tip: share links with UTM tags so sources show up here, e.g. kakaniwealth.com/?utm_source=instagram&amp;utm_medium=bio.</p>
           </div>
         </div>
       </section>

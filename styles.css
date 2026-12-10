@@ -912,3 +912,19 @@ p { margin: 0; }
 .kwh-copy .hero-actions { justify-content: flex-start; }
 .kwh-promise b { display: inline; font-family: var(--sans); font-size: inherit; }
 .tb-name { font-size: 1rem; }
+
+/* CRM admin */
+.adm-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .8rem; }
+.adm-stages { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.2rem 0; }
+.adm-stage { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: .45rem .9rem; font: 600 .85rem var(--sans); color: var(--navy); cursor: pointer; display: inline-flex; gap: .5rem; align-items: center; }
+.adm-stage b { background: #eef2f5; border-radius: 999px; padding: .05rem .5rem; font-size: .78rem; }
+.adm-stage.is-on { background: var(--navy); color: #fff; border-color: var(--navy); } .adm-stage.is-on b { background: rgba(255,255,255,.2); }
+.adm-due { border-color: #e0a020; }
+.adm-table td { vertical-align: top; font-size: .85rem; }
+.adm-table select, .adm-table input, .adm-table textarea { font: inherit; font-size: .82rem; padding: .3rem .4rem; border: 1px solid var(--line); border-radius: 6px; max-width: 160px; }
+.adm-table textarea { min-width: 180px; }
+.adm-overdue { background: #fff6e6; }
+.adm-cal { text-decoration: none; }
+.adm-saved { color: #137a49; font-weight: 600; }
+.booking-sec { padding-bottom: 0; }
+.booking-embed[hidden] { display: none; }

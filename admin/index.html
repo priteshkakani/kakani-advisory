@@ -27,7 +27,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css?v=36a7d6e6" />
+    <link rel="stylesheet" href="/styles.css?v=acd42cd7" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"FinancialService","name":"Kakani Wealth","legalName":"Kakani Financial Services","url":"https://kakaniwealth.com/","logo":"https://kakaniwealth.com/assets/icons/icon-512.png","image":"https://kakaniwealth.com/assets/og-image.jpg","slogan":"Your Money. Your Goals. Better Financial Decisions.","telephone":"+91-8618302179","email":"priteshkakani@outlook.com","founder":{"@type":"Person","name":"Pritesh Kakani"},"address":{"@type":"PostalAddress","addressLocality":"Ahilyanagar","addressRegion":"Maharashtra","addressCountry":"IN"},"sameAs":["https://www.linkedin.com/company/144237225/","https://www.instagram.com/kakaniwealth/"]}</script>
     <meta name="theme-color" content="#0b2540" />
@@ -84,7 +84,7 @@
 
     <main>
       <section class="page-hero page-hero-sm">
-        <div class="wrap"><h1>Leads dashboard</h1><p class="hero-lede">Enquiries from every form on kakaniwealth.com.</p></div>
+        <div class="wrap"><h1>Leads &amp; pipeline</h1><p class="hero-lede">Every enquiry from kakaniwealth.com, with stages, owners, follow-ups and sources.</p></div>
       </section>
       <section class="section">
         <div class="wrap">
@@ -94,16 +94,20 @@
           <p id="adm-loading" data-needs-config>Checking access…</p>
           <div id="adm-denied" class="info-note" hidden>This account is not an admin. To grant access, add this user ID to <code>firestore.rules</code> and publish the rules: <code id="adm-uid"></code></div>
           <div id="adm" hidden>
-            <div class="adm-stats"><div><span>Total enquiries</span><b id="adm-total"></b></div><div><span>Last 7 days</span><b id="adm-week"></b></div><div><span>Registered users</span><b id="adm-users"></b></div></div>
+            <div class="adm-stats"><div><span>Total enquiries</span><b id="adm-total"></b></div><div><span>Last 7 days</span><b id="adm-week"></b></div><div><span>Open pipeline</span><b id="adm-open"></b></div><div><span>Converted</span><b id="adm-conv"></b></div><div><span>Follow-ups due</span><b id="adm-due"></b></div><div><span>WhatsApp clicks (30d)</span><b id="adm-wa"></b></div><div><span>Registered users</span><b id="adm-users"></b></div></div>
+            <div class="adm-stages" id="adm-stages"></div>
             <div class="adm-bar">
               <input id="adm-search" type="search" placeholder="Search name, phone, product…" />
               <select id="adm-kind"><option value="">All forms</option><option value="invest">Investments</option><option value="loan">Loans</option><option value="card">Credit cards</option>
-                <option value="insurance">Insurance</option><option value="score">Credit score</option><option value="plan">Planning</option><option value="contact">Contact</option></select>
-              <span id="adm-count" class="small-note"></span>
+                <option value="insurance">Insurance</option><option value="score">Credit score</option><option value="plan">Goal-based investing</option><option value="call">Call requests</option><option value="partner">Partners</option><option value="bot">Kakani Bot</option><option value="contact">Contact</option></select>
+              <span id="adm-count" class="small-note"></span><span id="adm-saved" class="small-note adm-saved"></span>
               <button class="btn btn-accent" id="adm-csv" type="button">Download CSV</button>
               <button class="btn btn-primary" id="adm-signout" type="button">Sign Out</button>
             </div>
-            <div class="table-wrap"><table class="mk-table adm-table"><thead><tr><th>Date</th><th>Name</th><th>Mobile</th><th>Email</th><th>City</th><th>Form</th><th>Product / details</th><th>Page</th><th>User</th></tr></thead><tbody id="adm-body"></tbody></table></div>
+            <div class="table-wrap"><table class="mk-table adm-table"><thead><tr><th>Date</th><th>Name</th><th>Contact</th><th>Enquiry</th><th>Source</th><th>Stage</th><th>Follow-up</th><th>Owner</th><th>Notes</th></tr></thead><tbody id="adm-body"></tbody></table></div>
+            <h3 class="sub-h">Lead sources</h3>
+            <div class="table-wrap"><table class="mk-table"><thead><tr><th>Source</th><th>Enquiries</th><th>Converted</th><th>WhatsApp clicks (30d)</th></tr></thead><tbody id="adm-src"></tbody></table></div>
+            <p class="small-note">Tip: share links with UTM tags so sources show up here, e.g. kakaniwealth.com/?utm_source=instagram&amp;utm_medium=bio.</p>
           </div>
         </div>
       </section>
@@ -193,10 +197,10 @@
       <svg viewBox="0 0 24 24" width="28" height="28" fill="#fff" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>
     </a>
 
-    <script src="/script.js?v=f3f86c9a"></script>
-    <script src="/assets/firebase-config.js?v=299596e3"></script>
-    <script type="module" src="/assets/auth.js?v=9a7fd0c9"></script>
-    <script src="/assets/bot.js?v=4fa3ec85" defer></script>
+    <script src="/script.js?v=cf774be1"></script>
+    <script src="/assets/firebase-config.js?v=00b734b6"></script>
+    <script type="module" src="/assets/auth.js?v=81cec656"></script>
+    <script src="/assets/bot.js?v=59fa44ef" defer></script>
     <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));</script>
   </body>
 </html>
