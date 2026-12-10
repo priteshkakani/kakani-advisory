@@ -3,3 +3,7 @@
 .idea/
 *.log
 __pycache__/
+node_modules/
+tests/rules/node_modules/
+firebase-debug.log
+firestore-debug.log

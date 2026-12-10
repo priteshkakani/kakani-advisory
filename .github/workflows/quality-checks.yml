@@ -35,7 +35,9 @@ jobs:
           python -m compileall -q src
           python src/build.py
       - name: Validate generated pages and disclosures
-        run: python tests/build-checks.py
+        run: |
+          python tests/build-checks.py
+          python tests/test_site.py
       - name: Check JavaScript syntax
         run: |
           node --check script.js
@@ -43,6 +45,9 @@ jobs:
           node --check assets/bot.js
           node --check tests/browser-e2e.mjs
           node --check tests/firestore-rules.mjs
+          node --check tests/rules/rules.test.mjs
+          node --check assets/auth.js
+          node --check assets/analytics.js
       - name: Commit generated HTML when a source push changes it
         if: github.event_name == 'push' && github.ref_name != 'main'
         run: |
@@ -74,4 +79,9 @@ jobs:
           cat /tmp/kakani-http.log
           exit 1
       - name: Test Firestore security rules and browser-to-Firestore lead submission
-        run: npx firebase-tools emulators:exec --only firestore --project demo-kakaniwealth "node tests/firestore-rules.mjs && node tests/browser-e2e.mjs"
+        run: npx firebase-tools emulators:exec --only firestore --project demo-kakaniwealth "node tests/firestore-rules.mjs && node --test tests/rules/rules.test.mjs && node tests/browser-e2e.mjs"
+      - name: Browser tests with simulated Firebase (forms, CRM roles, statuses, layout)
+        run: |
+          pip install playwright==1.47.0
+          python -m playwright install chromium
+          python tests/e2e/test_e2e.py

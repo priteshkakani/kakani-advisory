@@ -67,7 +67,7 @@ const pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "No data yet");
 const digits = (p) => String(p || "").replace(/\D/g, "").slice(-10);
 const ownerDefaultName = "Pritesh Kakani";
 
-let FB, me = null, role = "", myName = "", LEADS = [], STAFF = [], PARTNERS = [], COMMS = [], AUDIT = [], EVENTS = [], PRODUCTS = {}, FINANCE = {}, PLAYBOOK = null;
+let RATES = [], FB, me = null, role = "", myName = "", LEADS = [], STAFF = [], PARTNERS = [], COMMS = [], AUDIT = [], EVENTS = [], PRODUCTS = {}, FINANCE = {}, PLAYBOOK = null;
 let FILTER = { stage: "", due: false, q: "", product: "", city: "", owner: "", src: "" }, unsub = null, firstSnap = true;
 
 const can = {
@@ -130,6 +130,7 @@ async function startAdmin() {
   const loads = [
     FS.getDocs(FS.collection(db, "staff")).then((s) => (STAFF = s.docs.map((d) => ({ uid: d.id, ...d.data() })))).catch(() => {}),
     FS.getDoc(FS.doc(db, "config", "products")).then((s) => (PRODUCTS = s.exists() ? s.data().items || {} : {})).catch(() => {}),
+    FS.getDocs(FS.collection(db, "rates")).then((s) => (RATES = s.docs.map((d) => ({ id: d.id, ...d.data() })))).catch(() => {}),
     FS.getDoc(FS.doc(db, "config", "playbook")).then((s) => (PLAYBOOK = s.exists() && Array.isArray(s.data().sections) ? s.data().sections.map((x) => [x.h, x.t]) : null)).catch(() => {}),
   ];
   if (can.report()) loads.push(
@@ -175,6 +176,34 @@ function renderAll() {
   if (can.founder()) { renderProducts(); renderTeam(); renderFinance(); }
   if (can.manage()) renderAudit();
   renderPlaybook(); renderTemplates();
+  if (can.manage()) renderRates();
+}
+
+/* ---------- deposit rates ---------- */
+const RATE_CATS = ["Public sector bank", "Private bank", "Small finance bank", "Post Office", "Corporate"];
+const rateStale = (r) => !r.checked || (r.validUntil && today() > r.validUntil) || (Date.now() - new Date(r.checked + "T00:00:00")) / 864e5 > 45;
+function renderRates() {
+  const rows = RATES.slice().sort((a, b) => RATE_CATS.indexOf(a.category) - RATE_CATS.indexOf(b.category) || String(a.issuer).localeCompare(b.issuer));
+  $("#crm-rates").innerHTML = rows.length ? rows.map((r) => `<tr><td><b>${esc(r.issuer)}</b></td><td>${esc(r.category)}</td><td>${esc(r.tenure)}</td><td class="num">${r.general != null ? esc(r.general) + "%" : "–"}</td><td class="num">${r.senior != null ? esc(r.senior) + "%" : "–"}</td>
+    <td>${r.sourceUrl ? `<a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">${esc(r.source || "link")}</a>` : esc(r.source || "")}${r.verified ? "" : ' <span class="crm-warn">unverified</span>'}</td><td>${esc(r.checked || "")}</td>
+    <td>${r.active === false ? "Hidden" : rateStale(r) ? '<span class="crm-dup">Stale: shows "verify"</span>' : "Live"}</td><td><button type="button" class="link-btn" data-rate="${r.id}">Edit</button></td></tr>`).join("")
+    : '<tr><td colspan="9">No rates in the database yet, so the website shows its built-in defaults. Click "Load current website defaults" to start editing them here.</td></tr>';
+}
+function rateForm(r = {}) {
+  const f = (k, label, type = "text", extra = "") => `<label>${label}<input name="${k}" type="${type}" value="${esc(r[k] ?? "")}" ${extra}></label>`;
+  openModal(r.id ? "Edit deposit rate" : "Add deposit rate", `<form id="crm-rate-form" class="crm-grid" data-id="${r.id || ""}">
+    ${f("issuer", "Bank or issuer", "text", 'required maxlength="80"')}
+    <label>Category<select name="category">${RATE_CATS.map((c) => `<option${c === r.category ? " selected" : ""}>${c}</option>`).join("")}</select></label>
+    ${f("tenure", "Tenure", "text", 'required maxlength="60"')}
+    ${f("general", "Regular rate % p.a.", "number", 'step="0.01" min="0" max="20"')}${f("senior", "Senior citizen rate % p.a.", "number", 'step="0.01" min="0" max="20"')}
+    ${f("minDeposit", "Minimum deposit", "text", 'maxlength="60"')}${f("payout", "Payout frequency", "text", 'maxlength="80"')}
+    ${f("premature", "Premature withdrawal", "text", 'maxlength="120"')}${f("dicgc", "Deposit insurance (DICGC)", "text", 'maxlength="120"')}
+    ${f("source", "Source name", "text", 'required maxlength="160"')}${f("sourceUrl", "Source link", "url", 'maxlength="300"')}
+    ${f("checked", "Date checked", "date", "required")}${f("validUntil", "Valid until (optional)", "date")}
+    <label class="crm-wide">Note<input name="note" maxlength="200" value="${esc(r.note || "")}"></label>
+    <label><span><input type="checkbox" name="verified" ${r.verified ? "checked" : ""}> Verified on the issuer's site or an official notification</span></label>
+    <label><span><input type="checkbox" name="active" ${r.active === false ? "" : "checked"}> Show on website</span></label>
+    <div class="crm-wide crm-row"><button class="btn btn-accent" type="submit">Save rate</button>${r.id && can.founder() ? '<button type="button" class="link-btn crm-danger" id="crm-rate-del">Delete</button>' : ""}</div></form>`);
 }
 
 /* ---------- dashboard ---------- */
@@ -436,6 +465,7 @@ function bindAdmin() {
   $$(".crm-tab").forEach((b) => b.addEventListener("click", () => {
     $$(".crm-tab").forEach((x) => x.classList.toggle("is-on", x === b));
     $$(".crm-panel").forEach((p) => (p.hidden = p.id !== b.dataset.panel));
+    $("#crm-drawer").hidden = true;
     document.title = "Kakani Wealth CRM";
   }));
   $("#crm-stages").addEventListener("click", (e) => {
@@ -466,6 +496,24 @@ function bindAdmin() {
     }
     const pe = e.target.closest("[data-partner]"); if (pe) { partnerForm(PARTNERS.find((p) => p.id === pe.dataset.partner)); return; }
     if (e.target.id === "crm-partner-new") { partnerForm(); return; }
+    const re_ = e.target.closest("[data-rate]"); if (re_) { rateForm(RATES.find((r) => r.id === re_.dataset.rate)); return; }
+    if (e.target.id === "crm-rate-new") { rateForm({ checked: today(), active: true }); return; }
+    if (e.target.id === "crm-rate-import") {
+      if (RATES.length && !confirmInline(e.target, "Click again to add the defaults alongside existing rates")) return;
+      const defs = JSON.parse($("#fd-defaults").textContent);
+      try {
+        const b = FS.writeBatch(db);
+        defs.forEach((d) => b.set(FS.doc(FS.collection(db, "rates")), { ...d, active: true, updatedAt: FS.serverTimestamp(), updatedBy: me.uid }));
+        await b.commit(); await audit("rates.import", "rates", `${defs.length} default rates loaded`);
+        RATES = (await FS.getDocs(FS.collection(db, "rates"))).docs.map((d) => ({ id: d.id, ...d.data() })); renderRates(); toast("Defaults loaded. Verify each rate and update its source.");
+      } catch (err) { toast(nice(err), true); }
+      return;
+    }
+    if (e.target.id === "crm-rate-del") {
+      const id = $("#crm-rate-form").dataset.id; if (!confirmInline(e.target, "Click again to delete")) return;
+      try { await FS.deleteDoc(FS.doc(db, "rates", id)); await audit("rates.delete", id, ""); RATES = RATES.filter((r) => r.id !== id); renderRates(); closeModal(); } catch (err) { toast(nice(err), true); }
+      return;
+    }
     const ce = e.target.closest("[data-comm]"); if (ce) { commForm(COMMS.find((c) => c.id === ce.dataset.comm)); return; }
     if (e.target.id === "crm-comm-new") { commForm(); return; }
     if (e.target.id === "crm-partner-del") {
@@ -537,6 +585,21 @@ function bindAdmin() {
         if (f.dataset.id) { await FS.setDoc(FS.doc(db, "commissions", f.dataset.id), rec, { merge: true }); Object.assign(COMMS.find((c) => c.id === f.dataset.id), rec); await audit("commission.update", rec.leadRef || f.dataset.id, `${rec.kind} ${rec.amount}`); }
         else { const r = await FS.addDoc(FS.collection(db, "commissions"), { ...rec, createdAt: FS.serverTimestamp() }); COMMS.push({ id: r.id, ...rec }); await audit("commission.create", rec.leadRef || r.id, `${rec.kind} ${rec.amount}`); }
         renderComms(); renderDash(); closeModal(); toast("Saved");
+      } catch (err) { toast(nice(err), true); }
+    }
+    if (f.id === "crm-rate-form") {
+      e.preventDefault();
+      const fd = new FormData(f), str = (k, n) => (fd.get(k) || "").toString().trim().slice(0, n);
+      const rec = { issuer: str("issuer", 80), category: str("category", 40), tenure: str("tenure", 60), general: num(fd.get("general")), senior: num(fd.get("senior")),
+        minDeposit: str("minDeposit", 60), payout: str("payout", 80), premature: str("premature", 120), dicgc: str("dicgc", 120), source: str("source", 160), sourceUrl: str("sourceUrl", 300),
+        checked: str("checked", 10), validUntil: str("validUntil", 10), note: str("note", 200), verified: !!fd.get("verified"), active: !!fd.get("active"), updatedAt: FS.serverTimestamp(), updatedBy: me.uid };
+      if (rec.sourceUrl && !/^https:\/\//.test(rec.sourceUrl)) { toast("Source link must start with https://", true); return; }
+      try {
+        const old = RATES.find((r) => r.id === f.dataset.id);
+        if (f.dataset.id) { await FS.setDoc(FS.doc(db, "rates", f.dataset.id), rec); Object.assign(old, rec); }
+        else { const r = await FS.addDoc(FS.collection(db, "rates"), rec); RATES.push({ id: r.id, ...rec }); }
+        await audit("rates." + (f.dataset.id ? "update" : "create"), rec.issuer + " " + rec.tenure, old ? `regular ${old.general} → ${rec.general}, senior ${old.senior} → ${rec.senior}, checked ${rec.checked}` : `regular ${rec.general}, senior ${rec.senior}`);
+        renderRates(); closeModal(); toast("Rate saved");
       } catch (err) { toast(nice(err), true); }
     }
     if (f.id === "crm-products-form") {

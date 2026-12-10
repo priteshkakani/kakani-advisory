@@ -14,8 +14,9 @@ def availability_page():
       <section class="section">
         <div class="wrap narrow">
           <div class="table-wrap"><table class="mk-table avail-table"><thead><tr><th>Product</th><th>Status</th><th>Details</th></tr></thead><tbody>{rows}</tbody></table></div>
+          {__import__("landing").roles_table()}
           <h3 class="sub-h">What the labels mean</h3>
-          <ul class="checks">{"".join(f'<li><b>{P.SHORT[st]}:</b> {P.MEANING[st]}</li>' for st in (P.ACTIVE, P.PARTNER, P.ENQUIRY, P.SOON))}</ul>
+          <ul class="checks">{"".join(f'<li><b>{P.SHORT[st]}:</b> {P.MEANING[st]}</li>' for st in P.STATUSES)}</ul>
           <p class="small-note">Statuses are reviewed whenever a registration, agreement or approval changes, and a product is switched off immediately if one lapses.</p>
           <p class="info-note">Kakani Wealth is the brand name of Pritesh Kakani (trading as Kakani Financial Services), an AMFI-Registered Mutual Fund Distributor (ARN-373766, EUIN E717134) and an APMI-Registered PMS Distributor (APRN10835). We are not a SEBI-registered investment adviser; any guidance is incidental to distribution. See our <a href="/commission-disclosure/">commission disclosure</a>.</p>
         </div>
@@ -31,7 +32,7 @@ def commission_page():
         ("Direct plans", "Every scheme also has a <b>direct plan</b> with a lower expense ratio and no distributor commission, which you can buy directly from the AMC or other platforms. Over long periods the cost difference can be meaningful; we're happy to show you the comparison for any scheme."),
         ("Scheme-wise commission", "Commission rates differ by fund house, scheme and category, and change from time to time. Before you invest, ask us and we'll share the trail commission we receive on the schemes you're considering. Your Consolidated Account Statement (CAS) also shows the commission paid by AMCs in respect of your investments."),
         ("PMS", "For PMS investments made through us, the portfolio manager pays us a distribution fee as set out in the PMS disclosure document and agreement. We'll tell you the amount before you invest."),
-        ("Bonds and corporate FDs", "Bonds and corporate FDs are transacted on a SEBI-registered Online Bond Platform Provider (OBPP). We may receive a fee from the platform or the issuer, and disclose it before you invest."),
+        ("Bonds and corporate FDs", "No bond or corporate FD transaction is offered through Kakani Wealth at present, and we receive no payment for them. If an authorised Online Bond Platform Provider arrangement becomes active, any fee from the platform or the issuer will be disclosed before you invest."),
         ("Enquiry-only products", "We don't sell loans, insurance or credit cards and receive no payment for them."),
         ("Managing conflicts of interest", "Because commission can differ between products, there is a potential conflict of interest. We manage it by basing product discussions on your stated requirements and eligibility, disclosing commission, explaining direct-plan alternatives, and placing transactions only on your instruction."),
         ("Not an investment adviser", "We are a mutual fund and PMS distributor, not a SEBI-registered investment adviser. We don't charge advisory fees, and any guidance is incidental to distribution."),

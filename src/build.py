@@ -61,6 +61,7 @@ def esc(t):
 
 def header():
     import market as M
+    import nav as N
     dd = lambda label, items: (f'<div class="nav-dd"><button class="nav-link dd-toggle" type="button" aria-expanded="false">{label} <span class="caret">▾</span></button>'
                                f'<div class="dd-menu">' + "".join(f'<a href="{u}">{t}</a>' for u, t in items) + '</div></div>')
     calc = [(f"/calculators/{CALC_SLUG[c]}/", n) for c, n in CALCS]
@@ -71,12 +72,9 @@ def header():
     return f"""    <div class="topbar">
       <div class="wrap topbar-inner">
         <div class="topbar-contact">
-          <a href="tel:+918618302179">📞 {PHONE}</a>
-          <a href="mailto:{EMAIL}">✉ {EMAIL}</a>
-          <a href="/expert-call/">📅 Talk to Pritesh</a>
-          <a href="/service-requests/">🛠 Service &amp; Claims</a>
-          <a href="/kakani-bot/">💬 Kakani Bot</a>
-          <a href="/app/">📱 Get The App</a>
+          <a href="tel:+918618302179">{PHONE}</a>
+          <a href="mailto:{EMAIL}">{EMAIL}</a>
+          <a href="/service-requests/">Service &amp; claims</a>
         </div>
         <p class="topbar-reg">{REG}</p>
       </div>
@@ -93,17 +91,11 @@ def header():
         </a>
 
         <nav class="nav" id="primary-nav" aria-label="Primary">
-          {mega("Investments")}
-          {mega("Loans")}
-          {mega("Credit Cards")}
-          {mega("Insurance")}
-          {dd("Credit Score", M.MEGA["Credit Score"][0][1])}
-          {dd("Calculators", calc)}
-          {dd("Goals &amp; Tools", M.PLAN_NAV)}
+          {N.header_nav()}
         </nav>
 
         <a class="nav-signin" href="/login/" hidden>Sign In</a>
-        <a class="btn btn-accent header-cta" href="/expert-call/">Talk to Pritesh</a>
+        <a class="btn btn-accent header-cta" href="/expert-call/">Book a Consultation</a>
 
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
           <span></span><span></span><span></span>
@@ -745,7 +737,7 @@ def market_hero():
             <p class="tb-products">Mutual Funds · Bonds · Fixed Deposits · Loans · Insurance</p>
             <h1>Your Money. Your Goals.<br /><span>Better Financial Decisions.</span></h1>
             <p class="hero-sub">Mutual funds, fixed-income products and financial services, with transparent information and personal assistance.</p>
-            <div class="hero-actions"><a class="btn btn-accent" href="/investments/">Explore Investments</a><a class="btn btn-light" href="/expert-call/">Talk to Pritesh</a></div>
+            <div class="hero-actions"><a class="btn btn-accent" href="/expert-call/">Book a Consultation</a><a class="btn btn-light" href="/product-availability/">See what we offer</a></div>
             <p class="kwh-promise"><b>Our promise:</b> transparent financial products, clear disclosures and personal assistance.</p>
             <p class="amfi-tagline">AMFI-Registered Mutual Fund Distributor · ARN-373766 · EUIN E717134 · APMI-Registered PMS Distributor · APRN10835</p>
           </div>
@@ -753,9 +745,9 @@ def market_hero():
             <div class="fh-top"><img src="/assets/pritesh-kakani.jpg" alt="Pritesh Kakani" width="96" height="128" />
               <div><p class="fh-label">Founded by</p><p class="fh-name">Pritesh Kakani</p><p class="fh-cred">IIT Kharagpur · B.Tech + M.Tech</p><p class="fh-cred">AMFI-Registered Mutual Fund Distributor</p></div></div>
             <dl class="fh-status">
-              <div><dt><span class="dot-st st-on"></span>Available now</dt><dd>Mutual funds · PMS · Bonds · Corporate FDs</dd></div>
-              <div><dt><span class="dot-st st-soon"></span>Coming soon</dt><dd>SIF · AIF · Bank FDs</dd></div>
-              <div><dt><span class="dot-st st-info"></span>Information only</dt><dd>Loans · Insurance · Credit cards</dd></div>
+              <div><dt><span class="dot-st st-on"></span>We distribute</dt><dd>Mutual funds (ARN) · PMS (APRN)</dd></div>
+              <div><dt><span class="dot-st st-soon"></span>Coming soon</dt><dd>SIF · AIF · NPS</dd></div>
+              <div><dt><span class="dot-st st-info"></span>Enquiry or information only</dt><dd>Bonds · Corporate FDs · Loans · Insurance · Bank &amp; Post Office FDs · Credit cards</dd></div>
             </dl>
             <a class="fh-link" href="/product-availability/">See exactly what we offer →</a>
           </aside>
@@ -879,7 +871,7 @@ def sitemap():
     import datetime
     urls = []
     for dp, dn, fn in os.walk(ROOT):
-        if ".git" in dp or "/src" in dp or any(x in dp for x in ("/login", "/account", "/admin", "/offline", "/partner-portal")):
+        if ".git" in dp or "/src" in dp or any(x in dp for x in ("/login", "/account", "/admin", "/offline", "/partner-portal")) or __import__("re").search(r"/loans/\d", dp):
             continue
         for f in fn:
             if f == "index.html":
@@ -912,6 +904,8 @@ if __name__ == "__main__":
     features.bot_page()
     import legal
     legal.build_all()
+    import nav
+    nav.calculators_hub()
     import nps
     nps.build_all()
     import local

@@ -131,6 +131,12 @@ async function start() {
 
   /* ---------- product availability override from /admin/ (config/products) ---------- */
   applyProducts(FS, db);
+  if (document.getElementById("fd-data")) {
+    FS.getDocs(FS.collection(db, "rates")).then((snap) => {
+      const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((r) => r.active !== false);
+      if (rows.length) { window.kwLiveRates = rows; if (window.kwFdInit) window.kwFdInit(rows); }
+    }).catch(() => {});
+  }
 
   const loadProfile = async () => {
     if (!user) { profile = null; return; }
@@ -250,8 +256,10 @@ async function start() {
       const q = FS.query(FS.collection(db, "leads"), FS.where("uid", "==", user.uid));
       const rows = (await FS.getDocs(q)).docs.map((d) => d.data()).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
       $("#acct-enq").innerHTML = rows.length
-        ? rows.map((r) => `<tr><td>${fmtDate(r.createdAt)}</td><td>${esc(r.product || r.interest || r.purpose || r.form || "Enquiry")}</td><td>${esc(r.offer || r.amount || r.loan_amount || r.cover || "")}</td><td>${esc(r.page || "")}</td></tr>`).join("")
+        ? rows.map((r) => `<tr><td>${fmtDate(r.createdAt)}</td><td>${esc(r.leadId || "")}</td><td>${esc(r.product || r.interest || r.purpose || r.form || "Enquiry")}</td><td>${esc(CUSTOMER_STATUS(r.stage))}</td></tr>`).join("")
         : '<tr><td colspan="4">No enquiries yet. Explore <a href="/investments/">investments</a>, <a href="/loans/">loans</a> or <a href="/insurance/">insurance</a> and send one.</td></tr>';
+      const refs = rows.map((r) => r.leadId).filter(Boolean).join(", ");
+      if (refs && $("#acct-erase")) $("#acct-erase").href = `mailto:priteshkakani@outlook.com?subject=${encodeURIComponent("Delete my enquiries")}&body=${encodeURIComponent("Please delete my enquiries: " + refs)}`;
     } catch (e) { $("#acct-enq").innerHTML = '<tr><td colspan="4">Could not load enquiries.</td></tr>'; }
     loadReminders();
   }
@@ -338,6 +346,13 @@ function niceError(e) {
 }
 
 /* Runtime product availability: the founder can change a product's status from /admin/ and every page follows. */
+function CUSTOMER_STATUS(st) {
+  if (!st || st === "new" || st === "assigned") return "Received";
+  if (["lost", "not_eligible"].includes(st)) return "Closed";
+  if (["completed", "comm_pending", "comm_received", "won"].includes(st)) return "Completed";
+  if (st === "later") return "On hold";
+  return "In progress";
+}
 async function applyProducts(FS, db) {
   const D = window.KW_PRODUCT_DEFAULTS; if (!D) return;
   let cfg = null;
@@ -353,7 +368,7 @@ async function applyProducts(FS, db) {
   const live = (k) => {
     const p = { ...(D.products[k] || {}), ...(cfg[k] || {}) };
     // Safety guard: an unnamed or placeholder partner must never appear as an active transaction route.
-    if ((k === "bonds" || k === "cfd") &&
+    if ((k === "bonds" || k === "cfd") && (p.status === "ACTIVE" || p.status === "PARTNER_ENABLED") &&
         (!p.partner || String(p.partner).trim() === "" || String(p.partner).includes("[") ||
          String(p.partner).toLowerCase().includes("to be confirmed"))) {
       p.status = "ENQUIRY_ONLY";
@@ -365,19 +380,22 @@ async function applyProducts(FS, db) {
     }
     return p;
   };
-  const canAct = (st) => st === "ACTIVE" || st === "PARTNER_ENABLED";
+  const formLabel = (st) => ({ ACTIVE: "Book a consultation", PARTNER_ENABLED: "Book a consultation", ENQUIRY_ONLY: "Register interest", COMING_SOON: "Register interest", INFORMATION_ONLY: "Ask a question" }[st] || "");
   document.querySelectorAll("[data-pkey]").forEach((el) => {
     const k = el.dataset.pkey, p = live(k); if (!p.status) return;
     if (el.classList.contains("avail")) {
-      el.className = el.className.replace(/avail-(active|partner|enquiry|soon)/, "avail-" + D.css[p.status]);
+      el.className = el.className.replace(/avail-(active|partner|enquiry|info|soon|disabled)/, "avail-" + D.css[p.status]);
       const lb = el.querySelector("[data-kw-label]"); if (lb) lb.textContent = D.label[p.status];
       const tx = el.querySelector("[data-kw-text]"); if (tx && p.text) tx.textContent = p.text;
       const pt = el.querySelector("[data-kw-partner]");
       if (pt) { const show = p.status === "PARTNER_ENABLED" && p.partner && !p.partner.startsWith("["); pt.hidden = !show; if (show) pt.textContent = "Partner: " + p.partner; }
     } else if (el.matches("form")) {
       const b = el.querySelector('button[type="submit"]');
-      if (b) b.textContent = canAct(p.status) ? "Send enquiry" : "Register interest";
       el.dataset.pstatus = p.status;
+      if (p.status === "DISABLED") {
+        el.hidden = true;
+        if (!el.nextElementSibling || !el.nextElementSibling.classList.contains("kw-off")) el.insertAdjacentHTML("afterend", '<p class="info-note kw-off">Enquiries for this product are switched off for now. <a href="/product-availability/">See what we offer</a>.</p>');
+      } else if (b) b.textContent = formLabel(p.status);
     } else if (el.matches(".st-badge")) {
       el.className = "st-badge sb-" + D.css[p.status]; el.textContent = D.short[p.status];
     }

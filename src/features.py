@@ -339,24 +339,25 @@ def fd_compare_page():
              ("Complete KYC with the bank", "Most banks now open FDs online with Aadhaar-based video KYC, without opening a savings account in many cases."),
              ("Receive your FD receipt", "The bank issues the receipt directly to you. Interest and maturity are paid into your own bank account.")]
     st = "".join(f'<li class="hiw-step"><span class="hiw-no">{i+1}</span><h3>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(steps))
-    faqs = [("Which bank gives the highest FD rate?", f"In this {AS_OF} reference snapshot, Suryoday Small Finance Bank is listed at 8.25% for regular depositors on a 5-year tenure. This is not a live quote; senior-citizen rates and other banks' rates apply to different tenures and conditions. Confirm the exact rate and eligibility on the issuer's official website before booking."),
+    faqs = [("Which deposits pay the most?", f"In secondary-source data compiled in {AS_OF}, small finance banks published the highest card rates, and the Post Office 5-year Time Deposit paid 7.5% for October–December 2026. Rates change often, so verify with the issuer before investing."),
             ("Are small finance bank FDs safe?", "They are RBI-regulated scheduled banks, and deposits are insured by DICGC up to ₹5 lakh per depositor per bank, like any other bank."),
-            ("Can Kakani Wealth book a bank FD for me?", "No. Bank FDs are booked directly with the bank. Kakani Wealth provides comparison information only and does not book bank FDs."),
+            ("Can Kakani Wealth book a bank FD for me?", "No. Bank and Post Office deposits are opened directly with the bank or India Post. Kakani Wealth provides comparison information only. Bonds and corporate FDs are information and enquiry only on this website; no transaction partner is currently identified."),
+            ("Are corporate FDs insured like bank FDs?", "No. Corporate FDs are not covered by DICGC deposit insurance; repayment depends on the issuing company. Check the credit rating and terms."),
             ("What is the difference between cumulative and payout FDs?", "Cumulative FDs reinvest interest and pay everything at maturity, so they earn more. Payout FDs pay interest monthly or quarterly for regular income.")]
     main = f'''    <main>
-{M.hero("Fixed Deposits", "Compare FD rates across banks", f"Indicative FD rates for regular and senior citizens across public, private and small finance banks, compiled {AS_OF}. Figures are not live quotes; confirm current issuer terms before booking.", [("Fixed Deposits", "/fixed-deposits/"), ("Compare FD Rates", None)], "#rates", "Compare Rates")}
+{M.hero("Fixed Deposits", "Compare deposit rates: banks and Post Office", "Indicative regular and senior citizen rates for banks and Post Office Time Deposits, each with its source and check date. Not live quotes; confirm with the issuer before booking.", [("Fixed Deposits", "/fixed-deposits/"), ("Compare FD Rates", None)], "#rates", "Compare Rates")}
       <section class="section fd-sec" id="rates">
         <div class="wrap">
-          <p class="info-note">Indicative rates reported by third-party public sources for deposits below ₹3 crore, compiled {AS_OF}. This is not a live feed or an issuer-confirmed rate card. Tenure, deposit size, customer category and special conditions affect the actual rate. Confirm directly with the bank before booking. Kakani Financial Services does not distribute bank FDs; this table is for education and comparison only.</p>
+          <p class="info-note">These are not live quotes or a live feed. Each rate shows its source, the date it was checked and whether it was verified with the issuer. A rate older than 45 days, or past its validity date, is replaced by "Please verify with the issuer". DICGC insures bank deposits (including small finance banks) up to ₹5 lakh per depositor per bank; Post Office deposits are Government small savings schemes; corporate FDs carry no deposit insurance. Kakani Financial Services does not distribute bank or Post Office deposits. This table is for comparison only.</p>
           <div class="fd-bar">
-            <div class="chips" id="fd-type"><button type="button" class="chip is-on" data-type="">All banks</button><button type="button" class="chip" data-type="Small finance bank">Small finance banks</button><button type="button" class="chip" data-type="Private">Private banks</button><button type="button" class="chip" data-type="Public sector">Public sector</button></div>
+            <div class="chips" id="fd-type"><button type="button" class="chip is-on" data-type="">All</button><button type="button" class="chip" data-type="Small finance bank">Small finance banks</button><button type="button" class="chip" data-type="Private bank">Private banks</button><button type="button" class="chip" data-type="Public sector bank">Public sector</button><button type="button" class="chip" data-type="Post Office">Post Office</button></div>
             <div class="seg-toggle" role="radiogroup" aria-label="Depositor type"><button type="button" class="seg-btn is-on" data-cit="general" role="radio" aria-checked="true">Regular</button><button type="button" class="seg-btn" data-cit="senior" role="radio" aria-checked="false">Senior citizen (60+)</button></div>
           </div>
           <div class="fd-grid">
             <div class="fd-list" id="fd-list"></div>
             <aside class="fd-calc" id="fd-calc">
               <h3>FD calculator</h3>
-              <label>Bank<select id="fc-bank"></select></label>
+              <label>Deposit<select id="fc-bank"></select></label>
               <div class="fc-rate"><span>Interest rate</span><b id="fc-rate"></b></div>
               <label>Deposit amount <output id="fc-amt-o"></output><input type="range" id="fc-amt" min="10000" max="5000000" step="10000" value="100000" /></label>
               <label>Tenure <output id="fc-yrs-o"></output><input type="range" id="fc-yrs" min="1" max="10" step="1" value="3" /></label>
@@ -388,7 +389,7 @@ def fd_compare_page():
 {M.related(["dicgc-fd-insurance", "senior-citizen-fd", "corporate-fd", "fd-vs-mutual-funds", "calc-fd"])}
 {B.disclaimer(M.E(M.DG.INFO_ONLY_DEP))}
     </main>'''
-    B.write("fixed-deposits/compare-fd-rates/index.html", B.page(f"Compare FD Rates ({AS_OF}) | {B.SITE}", f"Compare the highest FD interest rates for regular and senior citizens across banks, {AS_OF}, with an FD calculator.", main))
+    B.write("fixed-deposits/compare-fd-rates/index.html", B.page(f"Compare FD Rates: Banks and Post Office ({AS_OF}) | {B.SITE}", f"Bank, small finance bank and Post Office deposit rates for regular and senior citizens, each with source and check date, plus an FD calculator.", main))
 
 
 _old_build_all = build_all
@@ -472,7 +473,7 @@ def bot_page():
             ("Additional purchase", "Top up an existing folio in a few taps."),
             ("Switch & STP", "Move money between schemes, at once or in instalments."),
             ("Redemption & SWP", "Withdraw, or set up a regular payout. Money goes only to your registered bank account."),
-            ("FDs & bonds", "See the highest bank FD rates, then get help booking an FD or choosing bonds."),
+            ("FDs & bonds", "Compare reported deposit rates with sources, and learn how bonds work (information only)."),
             ("SIP calculator", "Quick projections right inside the chat."),
             ("Answers 24×7", "KYC, taxation, ELSS, exit loads, direct vs regular, NRI investing and more.")]
     cards = "".join(f'<article class="mini-card"><h3>{t}</h3><p>{d}</p></article>' for t, d in acts)

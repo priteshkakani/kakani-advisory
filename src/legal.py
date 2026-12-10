@@ -68,7 +68,7 @@ PAGES = [
              "To send marketing only if you separately opt in; you can opt out any time.")),
         S("Who we share it with",
           "Only as needed for what you asked: the AMC, RTA, exchange platform or portfolio manager when you invest, and our team members who handle your enquiry. We do not currently share bond or corporate FD enquiries with a transaction platform because no such partner is identified on this website. If that changes, the partner and purpose will be shown before you are asked for specific consent.",
-          "Service providers may include Google Firebase (database and sign-in), Google Calendar (if you book a call), GitHub Pages (website hosting) and WhatsApp (only if you choose to message us). Actual storage location depends on the Firebase project configuration. Pending enquiry data in your browser is not proof of receipt by Kakani Wealth."),
+          "Service providers may include Google Firebase (database and sign-in), Google Calendar (if you book a call), GitHub Pages (website hosting) and WhatsApp (only if you choose to message us). Our Firestore database is located in Mumbai, India (asia-south1); Firebase sign-in data is processed by Google. Pending enquiry data in your browser is not proof of receipt by Kakani Wealth."),
         S("How long we keep it", "See our <a href=\"/legal/data-retention/\">Data Retention and Deletion Policy</a>."),
         S("Your rights",
           UL("Ask what personal data we hold about you and how it is used.",

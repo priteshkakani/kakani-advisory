@@ -153,6 +153,18 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // ------------------------------------------------------------ deposit rates shown on the FD comparison (public read, managers edit)
+    match /rates/{r} {
+      allow read: if true;
+      allow create, update: if isManager()
+        && request.resource.data.keys().hasOnly(['issuer', 'category', 'tenure', 'general', 'senior', 'minDeposit', 'payout', 'premature', 'dicgc',
+             'source', 'sourceUrl', 'checked', 'validUntil', 'note', 'verified', 'active', 'updatedAt', 'updatedBy'])
+        && str(request.resource.data.issuer, 80) && str(request.resource.data.source, 160) && str(request.resource.data.checked, 10)
+        && (request.resource.data.general == null || (request.resource.data.general is number && request.resource.data.general >= 0 && request.resource.data.general <= 20))
+        && (request.resource.data.senior == null || (request.resource.data.senior is number && request.resource.data.senior >= 0 && request.resource.data.senior <= 20));
+      allow delete: if isFounder();
+    }
+
     // ------------------------------------------------------------ institutional partners (banks, NBFCs, AMCs, OBPPs, insurers, POPs)
     match /partners/{p} {
       allow read: if canReport();
