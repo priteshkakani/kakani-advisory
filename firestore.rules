@@ -1,12 +1,12 @@
 rules_version = '2';
 
 // Kakani Wealth Firestore rules. Publish in Firebase console > Firestore Database > Rules.
-// Replace REPLACE_WITH_ADMIN_UID with your own user ID (shown on /admin/ after you sign in).
+// Admin: priteshgkakani@gmail.com. Published to Firebase project kakaniwealth on 10 Dec 2026.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && request.auth.uid in ['REPLACE_WITH_ADMIN_UID']; }
+    function isAdmin() { return signedIn() && request.auth.uid in ['mlWrkruqWTdJG5NnkAsHwpdRCvH3']; }
     function str(v, max) { return v is string && v.size() <= max; }
 
     // One profile per signed-in user
