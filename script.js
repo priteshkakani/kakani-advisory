@@ -1,6 +1,13 @@
 (() => {
   const WA_NUMBER = "918618302179";
 
+  // Correct legacy static form notes across pages until the next full site rebuild.
+  const oldLeadNote = "Your enquiry is saved securely first and you get a reference number. WhatsApp is optional.";
+  const accurateLeadNote = "We try to save your enquiry securely. A reference number is shown only after a successful save. If saving fails, use the WhatsApp option. WhatsApp is optional.";
+  document.querySelectorAll(".small-note").forEach((note) => {
+    if (note.innerHTML.includes(oldLeadNote)) note.innerHTML = note.innerHTML.replace(oldLeadNote, accurateLeadNote);
+  });
+
   /* ---------- Header & nav ---------- */
   const header = document.querySelector(".site-header");
   const nav = document.getElementById("primary-nav");
