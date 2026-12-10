@@ -906,6 +906,8 @@ if __name__ == "__main__":
     legal.build_all()
     import nav
     nav.calculators_hub()
+    import review
+    review.build_all()
     import nps
     nps.build_all()
     import local

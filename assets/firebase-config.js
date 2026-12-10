@@ -24,3 +24,6 @@ window.KW_FIREBASE = {
 // Leave as null to show the call-request form instead.
 window.KW_BOOKING = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ31g-yyrqlv0ZwGTVxFnfbmpfgSdMXNlVSezmNK4WSXW-mSoH5XtmVyH76T77lsJfgUNqBBEQ7x";
 // Short link to share anywhere: https://calendar.app.google/ypAoWSe52HVD9JE17
+
+// Google Business Profile review link (from the profile: "Ask for reviews" > copy link). Empty until the profile is verified.
+window.KW_REVIEW_URL = "";

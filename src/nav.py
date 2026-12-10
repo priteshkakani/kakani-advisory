@@ -39,7 +39,7 @@ NAV = [
                            ("/commission-disclosure/", "How we are paid"), ("/legal/", "Legal and disclosures"), ("/partner/", "Partner with us")]),
     ]),
     ("Contact", [
-        ("Get in touch", [("/expert-call/", "Book a consultation"), ("/#contact", "Send an enquiry"), ("/service-requests/", "Service requests and claims"),
+        ("Get in touch", [("/expert-call/", "Book a consultation"), ("/#contact", "Send an enquiry"), ("/service-requests/", "Service requests and claims"), ("/review/", "Review us on Google"),
                           ("https://wa.me/918618302179", "WhatsApp +91 86183 02179"), ("/raipur/", "Serving Raipur"), ("/dhamtari/", "Serving Dhamtari")]),
     ]),
 ]
