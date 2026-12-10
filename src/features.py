@@ -339,12 +339,12 @@ def fd_compare_page():
              ("Complete KYC with the bank", "Most banks now open FDs online with Aadhaar-based video KYC, without opening a savings account in many cases."),
              ("Receive your FD receipt", "The bank issues the receipt directly to you. Interest and maturity are paid into your own bank account.")]
     st = "".join(f'<li class="hiw-step"><span class="hiw-no">{i+1}</span><h3>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(steps))
-    faqs = [("Which bank gives the highest FD rate?", f"As of {AS_OF}, small finance banks in this table offer the highest rates, around 7.4%–8.25% for regular depositors. Large banks offer about 6.4%–6.6%. Rates change often, so confirm on the bank's website."),
+    faqs = [("Which bank gives the highest FD rate?", f"The rates in this table are indicative figures compiled from third-party public reporting for {AS_OF}; they are not live quotes or issuer-confirmed rates. The highest rate depends on tenure, deposit size, customer category and current issuer terms. Confirm the exact rate and eligibility on the issuer's official website before booking."),
             ("Are small finance bank FDs safe?", "They are RBI-regulated scheduled banks, and deposits are insured by DICGC up to ₹5 lakh per depositor per bank, like any other bank."),
             ("Can Kakani Wealth book a bank FD for me?", "Bank FDs are booked directly with the bank. We help you compare and choose, and we can invest for you in rated corporate FDs and bonds."),
             ("What is the difference between cumulative and payout FDs?", "Cumulative FDs reinvest interest and pay everything at maturity, so they earn more. Payout FDs pay interest monthly or quarterly for regular income.")]
     main = f'''    <main>
-{M.hero("Fixed Deposits", "Compare FD rates across banks", f"Highest FD rates for regular and senior citizens across public, private and small finance banks, updated {AS_OF}. Calculate your maturity amount in one click.", [("Fixed Deposits", "/fixed-deposits/"), ("Compare FD Rates", None)], "#rates", "Compare Rates")}
+{M.hero("Fixed Deposits", "Compare FD rates across banks", f"Indicative FD rates for regular and senior citizens across public, private and small finance banks, compiled {AS_OF}. Figures are not live quotes; confirm current issuer terms before booking.", [("Fixed Deposits", "/fixed-deposits/"), ("Compare FD Rates", None)], "#rates", "Compare Rates")}
       <section class="section fd-sec" id="rates">
         <div class="wrap">
           <p class="info-note">Highest published card rates for deposits below ₹3 crore, compiled from public sources in {AS_OF}. Rates apply to specific tenures and change frequently; confirm on the bank's website before investing. Kakani Financial Services does not distribute bank FDs. This table is for comparison only.</p>
