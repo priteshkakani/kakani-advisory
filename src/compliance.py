@@ -103,6 +103,8 @@ def apply(rel, html):
         href = "/expert-call/"
     html = GENERIC.sub(lambda m: f'<a class="btn btn-accent" href="{href}">{label}</a>', html)
     html = bond_section(rel, html)
+    import landing
+    html = landing.apply(rel, html)
     html = stamp(rel, html)
     k = status_key(rel)
     if k:

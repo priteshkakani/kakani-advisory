@@ -14,6 +14,7 @@ def availability_page():
       <section class="section">
         <div class="wrap narrow">
           <div class="table-wrap"><table class="mk-table avail-table"><thead><tr><th>Product</th><th>Status</th><th>Details</th></tr></thead><tbody>{rows}</tbody></table></div>
+          {__import__("landing").roles_table()}
           <h3 class="sub-h">What the labels mean</h3>
           <ul class="checks">{"".join(f'<li><b>{P.SHORT[st]}:</b> {P.MEANING[st]}</li>' for st in P.STATUSES)}</ul>
           <p class="small-note">Statuses are reviewed whenever a registration, agreement or approval changes, and a product is switched off immediately if one lapses.</p>

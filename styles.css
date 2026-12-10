@@ -1029,3 +1029,11 @@ p { margin: 0; }
 .fd-rate.is-stale b { font-size: .95rem; color: #9a6a06; }
 .fd-sub small { font-weight: 500; color: #5f6d7a; font-size: .8rem; }
 .review-stamp { margin: 1.5rem auto 0; } .review-stamp p { font-size: .85rem; color: #5f6d7a; border-top: 1px solid #e3e8ee; padding-top: .8rem; margin: 0; }
+.dot-st.st-partner { background: #1f6fb2; }
+.cta-band { margin-top: 2.2rem; background: #f7f8fa; border: 1px solid #e3e8ee; border-radius: 14px; padding: 1.2rem 1.4rem; }
+.cta-band-h { font-weight: 700; margin: 0 0 .7rem; color: var(--navy, #0e2a47); }
+.cta-band-links { display: flex; flex-wrap: wrap; gap: .6rem; }
+.cta-band-links a { border: 1px solid #cfd8e2; border-radius: 999px; padding: .55rem 1rem; text-decoration: none; color: var(--navy, #0e2a47); font-weight: 600; font-size: .92rem; background: #fff; }
+.cta-band-links a small { font-weight: 500; color: #5f6d7a; }
+.cta-band-links a.cta-band-main { background: var(--accent, #f0a93b); border-color: transparent; }
+.glance-table th { width: 30%; text-align: left; vertical-align: top; } .roles-table th { text-align: left; } .glance .st-badge { font-size: .75rem; vertical-align: middle; }
