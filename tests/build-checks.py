@@ -66,3 +66,5 @@ for rel, html in [("home", home), ("bonds", (ROOT / "bonds/index.html").read_tex
             assert target.exists(), f"Dangling local link in {rel}: {href}"
 
 print("Build/content checks passed.")
+
+# The conversational assistant must ask for affirmative contact permission before storing its details.\n
