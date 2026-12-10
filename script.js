@@ -760,7 +760,7 @@
 })();
 
 /* Appointment booking embed (Google Calendar appointment schedule) */
-(() => {
+window.addEventListener("load", () => {
   const box = document.getElementById("booking-embed");
   const url = window.KW_BOOKING;
   if (!box || !url) { document.querySelectorAll('a[href="#book"]').forEach((x) => (x.href = "#apply")); return; }
@@ -769,4 +769,4 @@
   box.querySelector("iframe").src = url + (url.includes("?") ? "&" : "?") + "gv=true";
   const alt = document.getElementById("booking-alt");
   if (alt) alt.classList.add("booking-alt-secondary");
-})();
+});
