@@ -67,4 +67,8 @@ for rel, html in [("home", home), ("bonds", (ROOT / "bonds/index.html").read_tex
 
 print("Build/content checks passed.")
 
-# The conversational assistant must ask for affirmative contact permission before storing its details.\n
+bot = (ROOT / "assets/bot.js").read_text(encoding="utf-8")
+assert "Yes, I consent" in bot, "Kakani Bot must ask for explicit contact consent"
+assert "consent: d.consent === true" in bot, "Kakani Bot must pass explicit consent to Firebase"
+
+print("Build/content checks passed.")
