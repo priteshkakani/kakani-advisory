@@ -465,6 +465,7 @@ function bindAdmin() {
   $$(".crm-tab").forEach((b) => b.addEventListener("click", () => {
     $$(".crm-tab").forEach((x) => x.classList.toggle("is-on", x === b));
     $$(".crm-panel").forEach((p) => (p.hidden = p.id !== b.dataset.panel));
+    $("#crm-drawer").hidden = true;
     document.title = "Kakani Wealth CRM";
   }));
   $("#crm-stages").addEventListener("click", (e) => {

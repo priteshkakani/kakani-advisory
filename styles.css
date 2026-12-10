@@ -1037,3 +1037,4 @@ p { margin: 0; }
 .cta-band-links a small { font-weight: 500; color: #5f6d7a; }
 .cta-band-links a.cta-band-main { background: var(--accent, #f0a93b); border-color: transparent; }
 .glance-table th { width: 30%; text-align: left; vertical-align: top; } .roles-table th { text-align: left; } .glance .st-badge { font-size: .75rem; vertical-align: middle; }
+.fd-grid > * { min-width: 0; } .fd-calc select, #fc-bank { width: 100%; max-width: 100%; text-overflow: ellipsis; }

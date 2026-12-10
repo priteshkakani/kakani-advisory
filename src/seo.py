@@ -9,7 +9,7 @@ NOINDEX = ("404.html", "offline/", "admin/", "login/", "account/", "partner-port
 SECTION_NAMES = {"loans": "Loans", "insurance": "Insurance", "mutual-funds": "Mutual Funds", "bonds": "Bonds", "fixed-deposits": "Fixed Deposits",
                  "credit-cards": "Credit Cards", "credit-score": "Credit Score", "services": "Services", "calculators": "Calculators", "legal": "Legal",
                  "learn": "Learn", "investments": "Investments", "nps": "NPS", "about": "About", "raipur": "Raipur", "dhamtari": "Dhamtari"}
-TODAY = datetime.date.today().isoformat()
+TODAY = "2026-12-10"  # date of the last content review; update when content is reviewed (keeps builds reproducible)
 
 
 def _text(s):
