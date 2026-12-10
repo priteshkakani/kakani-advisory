@@ -27,7 +27,6 @@ MEANING = {
 
 ARN_LINE = "AMFI-Registered Mutual Fund Distributor · ARN-373766 · EUIN E717134"
 MF_RISK = "Mutual fund investments are subject to market risks, read all scheme related documents carefully."
-OBPP_PLACEHOLDER = ""
 
 # key: (name, status, who, risk/scope text, url, partner)
 PRODUCTS = {
@@ -38,7 +37,7 @@ PRODUCTS = {
     "bonds": ("Bonds", ENQUIRY, "Educational information only",
               "No transaction partner is currently identified on this website. This page is educational only; no bond transaction is offered through Kakani Wealth at present. Bonds are not deposits and are not insured. They carry credit, interest-rate and liquidity risk; returns are not guaranteed. Read the offer document and check the credit rating before investing.",
               "/bonds/", ""),
-    "cfd": ("Corporate fixed deposits", ENQUIRY, "Educational information only",
+    "cfd": ("Corporate fixed deposits", ENQUIRY, "Product information only",
             "No corporate FD distribution partner is currently identified on this website. This page is for product information and interest registration only. Corporate FDs are not bank deposits and are not insured by DICGC. Repayment depends on the issuer; check the credit rating and terms.",
             "/fixed-deposits/corporate-fd/", ""),
     "sif": ("Specialised Investment Funds (SIF)", SOON, "Specialised Investment Funds",
