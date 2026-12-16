@@ -283,6 +283,8 @@ def write(rel, html):
     html = pillar.enhance(rel, html)
     import tools
     html = tools.enhance(rel, html)
+    import compare
+    html = compare.enhance(rel, html)
     html = compliance.apply(rel, html)
     html = seo.enhance(rel, html)
     path = os.path.join(ROOT, rel)
@@ -929,4 +931,6 @@ if __name__ == "__main__":
     pillar.build_all()
     import tools
     tools.build_all()
+    import compare
+    compare.build_all()
     sitemap()

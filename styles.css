@@ -1198,3 +1198,20 @@ p { margin: 0; }
 #claim-new[hidden], #claim-signin[hidden] { display: none !important; }
 @media (min-width: 1341px) { .header-support { display: none; } }
 @media (min-width: 1441px) { .site-header .nav { gap: .95rem; } .site-header .header-inner { gap: 1.2rem; } }
+
+/* ---- Comparison tables ---- */
+.cmp-controls { display: flex; flex-wrap: wrap; gap: .8rem; margin-bottom: .6rem; }
+.cmp-fs { border: 1px solid var(--line); border-radius: 14px; padding: .6rem 1rem .7rem; background: #fff; margin: 0; flex: 1 1 260px; min-width: 0; }
+.cmp-fs legend { font-weight: 700; color: var(--navy); padding: 0 .3rem; font-size: .9rem; }
+.cmp-fs label { display: inline-flex; align-items: center; gap: .4rem; margin: .25rem .9rem .25rem 0; font-size: .9rem; cursor: pointer; }
+.cmp-table td, .cmp-table th { vertical-align: top; font-size: .92rem; }
+.cmp-table tr[hidden] { display: none; }
+.cmp-th { background: none; border: 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer; padding: 0; text-align: left; }
+.cmp-th.is-sorted { color: var(--accent); }
+.cmp-bar { position: sticky; top: 90px; z-index: 6; display: flex; align-items: center; gap: 1rem; background: var(--navy); color: #fff; padding: .6rem 1rem; border-radius: 12px; margin: .6rem 0; }
+.cmp-bar[hidden], .cmp-side[hidden] { display: none !important; }
+.cmp-bar .link-btn { color: #cfe; }
+.cmp-side { background: #fff; border: 2px solid var(--teal); border-radius: 14px; padding: 1rem; margin: .8rem 0 1rem; }
+.cmp-side-h { display: flex; justify-content: space-between; align-items: center; }
+.cmp-side-h h3 { margin: 0; }
+.cmp-side-t th { width: 180px; }

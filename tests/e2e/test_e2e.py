@@ -210,11 +210,31 @@ async def main():
         ok(await pg.locator(".topbar a[href='/support/']").count() == 1 and await pg.locator(".header-cta").inner_text() == "Talk to Expert", "Support and Talk to Expert on top")
         await ctx.close()
 
+        # ---- comparators: checkbox filter, checkbox sort, header sort, side-by-side
+        ctx = await ctx_for(b); pg = await ctx.new_page(); await pg.goto(base + "/loans/personal-loan/"); await pg.wait_for_timeout(500)
+        w = pg.locator("#cmp-pl")
+        ok(await w.locator("tbody tr:not([hidden])").count() == 13, "personal loan comparator lists 13 lenders")
+        await w.locator(".cmp-f[value='NBFC']").check(); await pg.wait_for_timeout(100)
+        ok(await w.locator("tbody tr:not([hidden])").count() == 2, "checkbox filter: NBFCs only")
+        await w.locator(".cmp-f[value='NBFC']").uncheck(); await w.locator(".cmp-s[value='rate']").check(); await pg.wait_for_timeout(100)
+        rates = await w.locator("tbody tr").evaluate_all("rs=>rs.map(r=>+r.dataset.rate)")
+        ok(rates == sorted(rates), "checkbox sort: lowest rate first")
+        await w.locator(".cmp-th[data-k='fee']").click(); await pg.wait_for_timeout(100)
+        fees = await w.locator("tbody tr").evaluate_all("rs=>rs.map(r=>+r.dataset.fee)")
+        ok(fees == sorted(fees), "header sort: processing fee")
+        await w.locator(".cmp-pick").nth(0).check(); await w.locator(".cmp-pick").nth(1).check(); await w.locator(".cmp-go").click(); await pg.wait_for_timeout(200)
+        ok(await w.locator(".cmp-side").is_visible() and await w.locator(".cmp-side-t tr").count() >= 6, "side-by-side compare")
+        await pg.goto(base + "/insurance/compare-insurers/"); await pg.wait_for_timeout(400)
+        ok(await pg.locator("#cmp-life tbody tr").count() == 22 and await pg.locator("#cmp-gen tbody tr").count() == 24 and await pg.locator("#cmp-health tbody tr").count() == 5, "insurer comparators complete")
+        await pg.locator("#cmp-gen .cmp-f[value='psu']").check(); await pg.wait_for_timeout(100)
+        ok(await pg.locator("#cmp-gen tbody tr:not([hidden])").count() == 4, "general insurers PSU filter")
+        await ctx.close()
+
         # ---- layout: no horizontal scroll
         for w in (360, 390, 768, 1366):
             ctx = await ctx_for(b, width=w); pg = await ctx.new_page(); bad = []
             for u in ["/", "/mutual-funds/", "/services/pms/", "/bonds/", "/fixed-deposits/compare-fd-rates/", "/loans/business-loan/", "/insurance/health-insurance/",
-                      "/legal/privacy-policy/", "/calculators/", "/admin/", "/account/", "/nps/", "/claims/", "/claims/new/", "/support/", "/loans/", "/credit-score/"]:
+                      "/legal/privacy-policy/", "/calculators/", "/admin/", "/account/", "/nps/", "/claims/", "/claims/new/", "/support/", "/loans/", "/credit-score/", "/loans/personal-loan/", "/insurance/compare-insurers/"]:
                 await pg.goto(base + u); await pg.wait_for_timeout(250)
                 if await pg.evaluate("document.documentElement.scrollWidth") > w + 1: bad.append(u)
             ok(not bad, f"no horizontal scroll at {w}px {bad}")

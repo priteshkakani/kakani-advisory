@@ -23,7 +23,7 @@ NAV = [
                           ("/loans/commercial-vehicle-loan/", "Commercial vehicle loan"), ("/loans/loan-against-property/", "Loan against property")]),
         ("For you", [("/loans/home-loan/", "Home loan"), ("/loans/personal-loan/", "Personal loan"), ("/loans/car-loan/", "Car loan"), ("/loans/education-loan/", "Education loan"),
                      ("/loans/gold-loan/", "Gold loan"), ("/loans/", "All loans")]),
-        ("Loan tools", [("/loans/#loan-finder", "Loan finder and eligibility"), ("/calculators/emi-calculator/", "EMI calculator"), ("/loans/#prepay-calc", "Prepayment savings"),
+        ("Loan tools", [("/loans/personal-loan/#pl-compare", "Compare personal loan rates"), ("/loans/#loan-finder", "Loan finder and eligibility"), ("/calculators/emi-calculator/", "EMI calculator"), ("/loans/#prepay-calc", "Prepayment savings"),
                         ("/loans/#bt-calc", "Balance transfer savings"), ("/calculators/loan-eligibility-calculator/", "Loan eligibility calculator"), ("/loans/mudra-loan/", "Mudra loan")]),
     ]),
     ("Credit Score", [
@@ -36,7 +36,7 @@ NAV = [
         ("Life and health", [("/insurance/term-insurance/", "Term insurance"), ("/insurance/health-insurance/", "Health insurance"), ("/insurance/family-floater-health-insurance/", "Family floater"),
                              ("/insurance/senior-citizen-health-insurance/", "Senior citizen health")]),
         ("Motor, travel and more", [("/insurance/car-insurance/", "Car insurance"), ("/insurance/two-wheeler-insurance/", "Two-wheeler insurance"), ("/insurance/travel-insurance/", "Travel insurance"),
-                                    ("/insurance/home-insurance/", "Home insurance"), ("/insurance/", "All insurance")]),
+                                    ("/insurance/home-insurance/", "Home insurance"), ("/insurance/compare-insurers/", "Compare insurers"), ("/insurance/", "All insurance")]),
     ]),
     ("Claims", [
         ("Claim help", [("/claims/", "Claim help centre"), ("/claims/new/", "Request claim help"), ("/account/#claims", "Track my claim status"), ("/claims/#pl-documents", "Documents checklist")]),
