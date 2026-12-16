@@ -26,7 +26,7 @@
     <meta name="twitter:image" content="https://kakaniwealth.com/assets/og-image.jpg" />
     <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/styles.css?v=9568c253" />
+    <link rel="stylesheet" href="/styles.css?v=fe1b8287" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"FinancialService","name":"Kakani Wealth","legalName":"Kakani Financial Services","url":"https://kakaniwealth.com/","logo":"https://kakaniwealth.com/assets/icons/icon-512.png","image":"https://kakaniwealth.com/assets/og-image.jpg","slogan":"Your Money. Your Goals. Better Financial Decisions.","telephone":"+91-8618302179","email":"priteshkakani@outlook.com","founder":{"@type":"Person","name":"Pritesh Kakani"},"address":{"@type":"PostalAddress","addressLocality":"Ahilyanagar","addressRegion":"Maharashtra","addressCountry":"IN"},"areaServed":{"@type":"Country","name":"India"},"sameAs":["https://www.linkedin.com/company/144237225/","https://www.instagram.com/kakaniwealth/"]}</script>
     <meta name="theme-color" content="#0b2540" />
@@ -106,12 +106,45 @@
 
       <section class="section cc-explorer" id="card-finder">
         <div class="wrap">
-          <div class="section-head center"><p class="eyebrow">Credit cards · information only</p><h2>American Express cards</h2>
-            <p class="lede">Compare fees, key benefits and lounge access across popular Indian credit cards. Each card shows where the details came from and when we checked them.</p></div>
-          
-          <div class="cc-grid" id="cc-grid"><article class="cc-tile" data-issuer="american-express" data-cats="rewards-credit-cards" data-annual="4500" data-checked="2026-12-10"><div class="cc-art cc-art-american-express" aria-hidden="true"><span class="cc-art-issuer">American Express</span><span class="cc-art-chip"></span><span class="cc-art-name">Membership Rewards</span></div><div class="cc-body"><h3><a href="/credit-cards/cards/amex-membership-rewards/">American Express Membership Rewards Credit Card</a></h3><p class="cc-issuer">American Express · American Express</p><dl class="cc-kv"><div><dt>Fees</dt><dd>₹1,000 joining · ₹4,500 annual (+ GST)</dd></div><div><dt>Key benefit</dt><dd>Membership Rewards points with monthly spend bonuses; new applications currently paused</dd></div><div><dt>Lounge</dt><dd>None</dd></div></dl><div class="cc-tags"><span class="cc-tag">Rewards</span></div><p class="cc-src">Issuer source · checked 2026-12-10</p><div class="cc-actions"><a class="btn btn-primary" href="/credit-cards/cards/amex-membership-rewards/">View details</a><label class="cc-cmp"><input type="checkbox" value="amex-membership-rewards" class="cc-cmp-box"> Compare</label></div></div></article></div>
-          <div class="cc-cmpbar" id="cc-cmpbar" hidden><span id="cc-cmp-n"></span><a class="btn btn-accent" id="cc-cmp-go" href="/credit-cards/compare/">Compare selected</a></div>
-          <p class="info-note" style="margin-top:1.2rem">Kakani Wealth does not issue, sell or arrange credit cards and earns nothing from them. Card terms change often; confirm fees, rewards, caps and eligibility on the issuer's website before you apply directly with the issuer. Fees shown are before 18% GST. No ranking or rating is implied by the order.</p>
+          <div class="ms-head"><h2>American Express cards</h2>
+            <p>Compare fees, key benefits and lounge access across popular Indian credit cards. Each card shows where the details came from and when we checked them.</p></div>
+          <div class="ccf-grid">
+            <aside class="ccf-side" aria-label="Filters">
+            <div class="ccf-head"><h3>Filters</h3><span><button type="button" class="link-btn ccf-clear">Clear all</button> <button type="button" class="btn btn-ghost-dark btn-sm ccf-toggle" aria-expanded="false">Show filters</button></span></div>
+            <fieldset><legend>Banks</legend><label><input type="checkbox" class="ccf" data-g="issuer" value="american-express"> American Express</label></fieldset>
+            <fieldset><legend>Categories</legend><p class="small-note">Max. 3 selections</p><label><input type="checkbox" class="ccf" data-g="cat" value="rewards-credit-cards"> Rewards</label></fieldset>
+            <fieldset><legend>Annual fee</legend><label><input type="checkbox" class="ccf" data-g="fee" value="0-0"> Lifetime free</label><label><input type="checkbox" class="ccf" data-g="fee" value="1-500"> Up to ₹500</label><label><input type="checkbox" class="ccf" data-g="fee" value="501-1000"> ₹501 – ₹1,000</label><label><input type="checkbox" class="ccf" data-g="fee" value="1001-99999"> Above ₹1,000</label></fieldset>
+          </aside>
+            <div>
+              <div class="ccf-bar"><span class="cc-count" id="cc-count">1 cards</span><label>Sort by <select id="cc-sort"><option value="">Default order</option><option value="annual">Lowest annual fee</option><option value="joining">Lowest joining fee</option></select></label></div>
+              <div class="cc-grid cc-list" id="cc-grid"><article class="cc-tile cc-row" data-issuer="american-express" data-cats="rewards-credit-cards" data-annual="4500" data-joining="1000" data-checked="2026-12-10"><div class="ccr-art"><div class="cc-art cc-art-american-express" aria-hidden="true"><span class="cc-art-issuer">American Express</span><span class="cc-art-chip"></span><span class="cc-art-name">Membership Rewards</span></div></div><div class="cc-body"><h3><a href="/credit-cards/cards/amex-membership-rewards/">American Express Membership Rewards Credit Card</a></h3><div class="cc-tags"><span class="cc-tag">Rewards</span></div><ul class="ccr-bens"><li>First-year fee ₹1,000; ₹4,500 from the second year</li><li>Renewal fee waived on ₹1.5 lakh annual spend</li><li>American Express has temporarily paused new proprietary card applications in India</li></ul></div><dl class="ccr-fees"><div><dt>Joining fee</dt><dd>₹1,000 + GST</dd></div><div><dt>Annual / renewal fee <span class="ccr-i" title="Renewal fee fully waived on ₹1.5 lakh spend in the previous membership year; 50% waived on lower qualifying spend">ⓘ</span></dt><dd>₹4,500 + GST</dd></div></dl><div class="ccr-act"><button type="button" class="link-btn ccr-more" aria-expanded="false">Read more <span aria-hidden="true">▾</span></button><a class="btn btn-accent btn-sm" href="/credit-cards/cards/amex-membership-rewards/">View card details</a><label class="ccr-cmp"><input type="checkbox" value="amex-membership-rewards" class="cc-cmp-box"><span>+ Compare</span></label></div><div class="ccr-detail" hidden><dl><div><dt>Best for</dt><dd>Existing cardholders who value points transfers</dd></div><div><dt>Joining fee</dt><dd>₹1,000 + GST</dd></div><div><dt>Annual fee</dt><dd>₹4,500 + GST · Renewal fee fully waived on ₹1.5 lakh spend in the previous membership year; 50% waived on lower qualifying spend</dd></div><div><dt>Network</dt><dd>American Express</dd></div><div><dt>Lounge access</dt><dd>None</dd></div></dl><h4>Key features and benefits</h4><ul><li>First-year fee ₹1,000; ₹4,500 from the second year</li><li>Renewal fee waived on ₹1.5 lakh annual spend</li><li>American Express has temporarily paused new proprietary card applications in India</li><li>Acceptance is narrower than Visa or Mastercard at some merchants</li></ul><p class="cc-src">Issuer source: <a href="https://www.americanexpress.com/in/credit-cards/membership-rewards-card/" target="_blank" rel="noopener nofollow">American Express India: Membership Rewards Credit Card page and application notice</a> · checked 2026-12-10. Apply only on the issuer's own website.</p></div></article></div>
+              <p class="cc-empty small-note" hidden>No cards match these filters. <button type="button" class="link-btn ccf-clear">Clear filters</button></p>
+            </div>
+          </div>
+          <div class="cc-cmpbar" id="cc-cmpbar" hidden><span id="cc-cmp-n"></span><a class="btn btn-accent" id="cc-cmp-go" href="/credit-cards/compare/">Compare now</a><button type="button" class="link-btn ccf-uncmp">Clear</button></div>
+          <p class="info-note" style="margin-top:1.2rem">Kakani Wealth does not issue, sell or arrange credit cards and earns nothing from them. Card terms change often; confirm fees, rewards, caps and eligibility on the issuer's website before you apply directly with the issuer. Fees shown are before 18% GST. The order is not a ranking.</p>
+        </div>
+      </section>
+      <section class="section ms-sec ms-alt" id="cc-how">
+        <div class="wrap">
+          <div class="ms-head"><h2>How to apply for a credit card</h2><p>Apply directly with the bank; it takes a few minutes online.</p></div>
+          <ol class="st-row">
+            <li class="st-item"><span class="st-n">1</span><h3>Shortlist 2–3 cards</h3><p>Filter by bank, category and fee, then compare them side by side.</p></li>
+            <li class="st-item"><span class="st-n">2</span><h3>Check your credit health</h3><p>Most cards want a score of 750 or more. <a href="/credit-score/#score-check">Free self-check</a>.</p></li>
+            <li class="st-item"><span class="st-n">3</span><h3>Apply on the bank's site</h3><p>Keep PAN, Aadhaar-linked mobile and income proof ready; complete video KYC if asked.</p></li>
+            <li class="st-item"><span class="st-n">4</span><h3>Read the Key Fact Statement</h3><p>Check fees, interest, reward caps and waiver rules before you activate.</p></li>
+          </ol>
+        </div>
+      </section>
+      <section class="section ms-sec" id="cc-choose">
+        <div class="wrap">
+          <div class="ms-head"><h2>How we chose these cards, and how you should</h2></div>
+          <div class="fx-grid">
+            <article class="fx-card"><span class="fx-ic" aria-hidden="true">💰</span><h3>Value across categories</h3><p>Where you actually spend: online, groceries, fuel, travel or bills. Match the card's best rates to your top two categories.</p></article>
+            <article class="fx-card"><span class="fx-ic" aria-hidden="true">📏</span><h3>Reward rates and caps</h3><p>A 5% rate with a ₹500 monthly cap is worth less than it looks. Check caps and excluded categories such as rent, wallet loads and fuel.</p></article>
+            <article class="fx-card"><span class="fx-ic" aria-hidden="true">🤝</span><h3>Co-brand benefits</h3><p>Partner cards (Amazon, Flipkart, Airtel, Tata Neu) pay most on that partner. Pick one only if you use the partner often.</p></article>
+            <article class="fx-card"><span class="fx-ic" aria-hidden="true">⚖️</span><h3>Fees versus benefits</h3><p>Add up a year of likely rewards and subtract the fee you will really pay after any spend-based waiver.</p></article>
+          </div>
         </div>
       </section>
 
@@ -225,7 +258,7 @@
 
     <script>window.KW_PRODUCT_DEFAULTS={"products": {"mf": {"status": "ACTIVE", "partner": ""}, "pms": {"status": "ACTIVE", "partner": ""}, "bonds": {"status": "ENQUIRY_ONLY", "partner": ""}, "cfd": {"status": "ENQUIRY_ONLY", "partner": ""}, "sif": {"status": "COMING_SOON", "partner": ""}, "aif": {"status": "COMING_SOON", "partner": ""}, "nps": {"status": "COMING_SOON", "partner": ""}, "bankfd": {"status": "INFORMATION_ONLY", "partner": ""}, "loans": {"status": "ENQUIRY_ONLY", "partner": ""}, "ins": {"status": "ENQUIRY_ONLY", "partner": ""}, "cards": {"status": "INFORMATION_ONLY", "partner": ""}, "score": {"status": "INFORMATION_ONLY", "partner": ""}}, "label": {"ACTIVE": "Available through Kakani Wealth", "PARTNER_ENABLED": "Available via an authorised partner", "ENQUIRY_ONLY": "Enquiry only", "INFORMATION_ONLY": "Information only", "COMING_SOON": "Coming soon", "DISABLED": "Not available"}, "short": {"ACTIVE": "Available now", "PARTNER_ENABLED": "Via partner", "ENQUIRY_ONLY": "Enquiry only", "INFORMATION_ONLY": "Information only", "COMING_SOON": "Coming soon", "DISABLED": "Not available"}, "css": {"ACTIVE": "active", "PARTNER_ENABLED": "partner", "ENQUIRY_ONLY": "enquiry", "INFORMATION_ONLY": "info", "COMING_SOON": "soon", "DISABLED": "disabled"}};</script>
     <script src="/assets/analytics.js?v=74e7dfd7" defer></script>
-    <script src="/script.js?v=43e687b8" defer></script>
+    <script src="/script.js?v=1e6d06ed" defer></script>
     <script src="/assets/firebase-config.js?v=a0f88e2c" defer></script>
     <script type="module" src="/assets/auth.js?v=866073e4"></script>
     <script src="/assets/bot.js?v=f5b8cc60" defer></script>
