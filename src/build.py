@@ -77,6 +77,14 @@ def header():
           <a href="/support/" class="tb-strong">Support</a>
           <a href="/account/#claims">Track claim</a>
           <a href="/expert-call/" class="tb-strong">Talk to an Expert</a>
+          <div class="tb-app"><a href="/app/" class="tb-app-btn" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true">📲</span> Get the App</a>
+            <div class="tb-app-pop" role="dialog" aria-label="Get the Kakani Wealth app">
+              <div class="tb-app-art" aria-hidden="true"><div class="tb-phone"><div class="tb-ph-top">Hi there 👋</div><div class="tb-ph-hero">Your money,<br>one place</div><div class="tb-ph-grid"><span>📈<i>SIP</i></span><span>🏦<i>FDs</i></span><span>🛡️<i>Insure</i></span><span>💳<i>Loans</i></span></div></div></div>
+              <div class="tb-app-txt"><h2>Get the <b>Kakani Wealth</b> app</h2><p>Track your enquiries and claims, book a call and use every calculator, in one place.</p>
+                <img src="/assets/app-qr.svg" width="170" height="170" alt="QR code to open the Kakani Wealth app page">
+                <p class="tb-app-scan">Scan with your phone camera, then tap <b>Install</b> or <b>Add to Home Screen</b>.</p>
+                <a class="btn btn-accent btn-sm" href="/app/">Open app page</a></div>
+            </div></div>
         </div>
         <p class="topbar-reg">{REG}</p>
       </div>
