@@ -1235,3 +1235,47 @@ document.querySelectorAll(".dd-menu.mega2").forEach((m) => {
   const show = (i) => { m.querySelectorAll("[data-p]").forEach((el) => el.classList.toggle("is-on", el.dataset.p === i)); };
   m.querySelectorAll(".m2-tab").forEach((t) => { t.addEventListener("mouseenter", () => show(t.dataset.p)); t.addEventListener("focus", () => show(t.dataset.p)); });
 });
+
+/* ---- Credit card list (Paisabazaar style): checkbox filters, sort, read more, compare tray ---- */
+(function () {
+  var list = document.getElementById("cc-grid");
+  if (!list || !document.querySelector(".ccf-side")) return;
+  var count = document.getElementById("cc-count"), empty = document.querySelector(".cc-empty"), sortSel = document.getElementById("cc-sort");
+  var rows = Array.prototype.slice.call(list.querySelectorAll(".cc-row"));
+  rows.forEach(function (r, i) { r.dataset.i = i; });
+  function vals(g) { return Array.prototype.slice.call(document.querySelectorAll(".ccf[data-g='" + g + "']:checked")).map(function (x) { return x.value; }); }
+  function apply() {
+    var iss = vals("issuer"), cats = vals("cat"), fees = vals("fee"), n = 0;
+    rows.forEach(function (r) {
+      var a = +r.dataset.annual, rc = " " + r.dataset.cats + " ";
+      var ok = (!iss.length || iss.indexOf(r.dataset.issuer) > -1) &&
+        (!cats.length || cats.some(function (c) { return rc.indexOf(" " + c + " ") > -1; })) &&
+        (!fees.length || fees.some(function (f) { var p = f.split("-"); return a >= +p[0] && a <= +p[1]; }));
+      r.hidden = !ok; if (ok) n++;
+    });
+    count.textContent = n + (n === 1 ? " card" : " cards");
+    if (empty) empty.hidden = n > 0;
+    var k = sortSel.value;
+    rows.slice().sort(function (x, y) { return k ? (+x.dataset[k] - +y.dataset[k]) || (x.dataset.i - y.dataset.i) : x.dataset.i - y.dataset.i; }).forEach(function (r) { list.appendChild(r); });
+  }
+  document.addEventListener("change", function (e) {
+    if (!e.target.classList.contains("ccf")) return;
+    if (e.target.dataset.g === "cat" && vals("cat").length > 3) { e.target.checked = false; count.textContent = "You can pick up to 3 categories"; return; }
+    apply();
+  });
+  sortSel.addEventListener("change", apply);
+  document.querySelectorAll(".ccf-clear").forEach(function (b) { b.addEventListener("click", function () { document.querySelectorAll(".ccf:checked").forEach(function (x) { x.checked = false; }); apply(); }); });
+  var q = new URLSearchParams(location.search);
+  ["issuer", "cat"].forEach(function (g) { var v = q.get(g); if (v) { var el = document.querySelector(".ccf[data-g='" + g + "'][value='" + v + "']"); if (el) el.checked = true; } });
+  apply();
+  list.addEventListener("click", function (e) {
+    var b = e.target.closest(".ccr-more"); if (!b) return;
+    var d = b.closest(".cc-row").querySelector(".ccr-detail"), open = d.hidden;
+    d.hidden = !open; b.setAttribute("aria-expanded", open); b.firstChild.textContent = open ? "Show less " : "Read more ";
+  });
+  var un = document.querySelector(".ccf-uncmp");
+  if (un) un.addEventListener("click", function () { document.querySelectorAll(".cc-cmp-box:checked").forEach(function (x) { x.checked = false; x.dispatchEvent(new Event("change", { bubbles: true })); }); });
+})();
+document.querySelectorAll(".ccf-toggle").forEach(function (b) {
+  b.addEventListener("click", function () { var s = b.closest(".ccf-side"), o = s.classList.toggle("is-open"); b.setAttribute("aria-expanded", o); b.textContent = o ? "Hide filters" : "Show filters"; });
+});

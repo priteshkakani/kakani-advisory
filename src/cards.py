@@ -31,36 +31,76 @@ def art(c, big=False):
 
 
 def tile(c):
-    cats = "".join(f'<span class="cc-tag">{CAT_LABEL[x]}</span>' for x in c["cats"][:3])
-    return (f'<article class="cc-tile" data-issuer="{c["issuer"]}" data-cats="{" ".join(c["cats"])}" data-annual="{c["annual"]}" data-checked="{c["checked"]}">'
-            f'{art(c)}<div class="cc-body"><h3><a href="/credit-cards/cards/{c["slug"]}/">{E(c["name"])}</a></h3>'
-            f'<p class="cc-issuer">{E(ISSUERS[c["issuer"]])} · {E(c["network"])}</p>'
-            f'<dl class="cc-kv"><div><dt>Fees</dt><dd>{fee_line(c)}</dd></div><div><dt>Key benefit</dt><dd>{E(c["headline"])}</dd></div>'
-            f'<div><dt>Lounge</dt><dd>{E(c["lounge"])}</dd></div></dl>'
-            f'<div class="cc-tags">{cats}</div>'
-            f'<p class="cc-src">{"Issuer source" if c["verified"] else "Secondary source"} · checked {c["checked"]}</p>'
-            f'<div class="cc-actions"><a class="btn btn-primary" href="/credit-cards/cards/{c["slug"]}/">View details</a>'
-            f'<label class="cc-cmp"><input type="checkbox" value="{c["slug"]}" class="cc-cmp-box"> Compare</label></div></div></article>')
+    cats = "".join(f'<span class="cc-tag">{CAT_LABEL[x].replace(" credit cards", "").replace(" cards", "")}</span>' for x in c["cats"][:3])
+    bens = "".join(f"<li>{E(x)}</li>" for x in c["benefits"][:3])
+    allb = "".join(f"<li>{E(x)}</li>" for x in c["benefits"])
+    url = f'/credit-cards/cards/{c["slug"]}/'
+    jf = "Free" if c["joining"] == 0 else inr(c["joining"]) + " + GST"
+    af = "Free" if c["annual"] == 0 else inr(c["annual"]) + " + GST"
+    return (f'<article class="cc-tile cc-row" data-issuer="{c["issuer"]}" data-cats="{" ".join(c["cats"])}" data-annual="{c["annual"]}" data-joining="{c["joining"]}" data-checked="{c["checked"]}">'
+            f'<div class="ccr-art">{art(c)}</div>'
+            f'<div class="cc-body"><h3><a href="{url}">{E(c["name"])}</a></h3><div class="cc-tags">{cats}</div>'
+            f'<ul class="ccr-bens">{bens}</ul></div>'
+            f'<dl class="ccr-fees"><div><dt>Joining fee</dt><dd>{jf}</dd></div><div><dt>Annual / renewal fee <span class="ccr-i" title="{E(c["waiver"] or "No waiver")}">ⓘ</span></dt><dd>{af}</dd></div></dl>'
+            f'<div class="ccr-act"><button type="button" class="link-btn ccr-more" aria-expanded="false">Read more <span aria-hidden="true">▾</span></button>'
+            f'<a class="btn btn-accent btn-sm" href="{url}">View card details</a>'
+            f'<label class="ccr-cmp"><input type="checkbox" value="{c["slug"]}" class="cc-cmp-box"><span>+ Compare</span></label></div>'
+            f'<div class="ccr-detail" hidden><dl><div><dt>Best for</dt><dd>{E(c["best_for"])}</dd></div><div><dt>Joining fee</dt><dd>{jf}</dd></div>'
+            f'<div><dt>Annual fee</dt><dd>{af}{(" · " + E(c["waiver"])) if c["waiver"] else ""}</dd></div><div><dt>Network</dt><dd>{E(c["network"])}</dd></div>'
+            f'<div><dt>Lounge access</dt><dd>{E(c["lounge"])}</dd></div></dl><h4>Key features and benefits</h4><ul>{allb}</ul>'
+            f'<p class="cc-src">{"Issuer source" if c["verified"] else "Secondary source"}: <a href="{E(c["url"])}" target="_blank" rel="noopener nofollow">{E(c["source"])}</a> · checked {c["checked"]}. Apply only on the issuer\'s own website.</p></div></article>')
 
 
 def explorer(cards=None, title="Find a credit card", sub=None, with_filters=True):
     cards = cards or CARDS
-    issuers = "".join(f'<option value="{k}">{E(v)}</option>' for k, v in ISSUERS.items())
-    cats = "".join(f'<option value="{k}">{E(v)}</option>' for k, v in CAT_LABEL.items() if any(k in c["cats"] for c in CARDS))
-    filters = f'''<div class="cc-filters" role="search">
-            <label>Category<select id="cc-f-cat"><option value="">All categories</option>{cats}</select></label>
-            <label>Issuer<select id="cc-f-issuer"><option value="">All issuers</option>{issuers}</select></label>
-            <label>Annual fee<select id="cc-f-fee"><option value="">Any</option><option value="0">Lifetime free</option><option value="500">Up to ₹500</option><option value="1000">Up to ₹1,000</option><option value="2500">Up to ₹2,500</option></select></label>
-            <span class="cc-count" id="cc-count"></span>
-          </div>''' if with_filters else ""
+    iss = "".join(f'<label><input type="checkbox" class="ccf" data-g="issuer" value="{k}"> {E(v)}</label>' for k, v in ISSUERS.items() if any(c["issuer"] == k for c in cards))
+    cats = "".join(f'<label><input type="checkbox" class="ccf" data-g="cat" value="{k}"> {E(v.replace(" credit cards", "").replace(" cards", ""))}</label>' for k, v in CAT_LABEL.items() if any(k in c["cats"] for c in cards))
+    fees = "".join(f'<label><input type="checkbox" class="ccf" data-g="fee" value="{v}"> {l}</label>' for v, l in [("0-0", "Lifetime free"), ("1-500", "Up to ₹500"), ("501-1000", "₹501 – ₹1,000"), ("1001-99999", "Above ₹1,000")])
+    side = f'''<aside class="ccf-side" aria-label="Filters">
+            <div class="ccf-head"><h3>Filters</h3><span><button type="button" class="link-btn ccf-clear">Clear all</button> <button type="button" class="btn btn-ghost-dark btn-sm ccf-toggle" aria-expanded="false">Show filters</button></span></div>
+            <fieldset><legend>Banks</legend>{iss}</fieldset>
+            <fieldset><legend>Categories</legend><p class="small-note">Max. 3 selections</p>{cats}</fieldset>
+            <fieldset><legend>Annual fee</legend>{fees}</fieldset>
+          </aside>'''
     return f'''      <section class="section cc-explorer" id="card-finder">
         <div class="wrap">
-          <div class="section-head center"><p class="eyebrow">Credit cards · information only</p><h2>{title}</h2>
-            <p class="lede">{sub or "Compare fees, key benefits and lounge access across popular Indian credit cards. Each card shows where the details came from and when we checked them."}</p></div>
-          {filters}
-          <div class="cc-grid" id="cc-grid">{"".join(tile(c) for c in cards)}</div>
-          <div class="cc-cmpbar" id="cc-cmpbar" hidden><span id="cc-cmp-n"></span><a class="btn btn-accent" id="cc-cmp-go" href="/credit-cards/compare/">Compare selected</a></div>
-          <p class="info-note" style="margin-top:1.2rem">Kakani Wealth does not issue, sell or arrange credit cards and earns nothing from them. Card terms change often; confirm fees, rewards, caps and eligibility on the issuer's website before you apply directly with the issuer. Fees shown are before 18% GST. No ranking or rating is implied by the order.</p>
+          <div class="ms-head"><h2>{title}</h2>
+            <p>{sub or "Compare fees, key benefits and lounge access across popular Indian credit cards. Each card shows where the details came from and when we checked them."}</p></div>
+          <div class="ccf-grid">
+            {side}
+            <div>
+              <div class="ccf-bar"><span class="cc-count" id="cc-count">{len(cards)} cards</span><label>Sort by <select id="cc-sort"><option value="">Default order</option><option value="annual">Lowest annual fee</option><option value="joining">Lowest joining fee</option></select></label></div>
+              <div class="cc-grid cc-list" id="cc-grid">{"".join(tile(c) for c in cards)}</div>
+              <p class="cc-empty small-note" hidden>No cards match these filters. <button type="button" class="link-btn ccf-clear">Clear filters</button></p>
+            </div>
+          </div>
+          <div class="cc-cmpbar" id="cc-cmpbar" hidden><span id="cc-cmp-n"></span><a class="btn btn-accent" id="cc-cmp-go" href="/credit-cards/compare/">Compare now</a><button type="button" class="link-btn ccf-uncmp">Clear</button></div>
+          <p class="info-note" style="margin-top:1.2rem">Kakani Wealth does not issue, sell or arrange credit cards and earns nothing from them. Card terms change often; confirm fees, rewards, caps and eligibility on the issuer's website before you apply directly with the issuer. Fees shown are before 18% GST. The order is not a ranking.</p>
+        </div>
+      </section>
+''' + GUIDE
+
+
+GUIDE = '''      <section class="section ms-sec ms-alt" id="cc-how">
+        <div class="wrap">
+          <div class="ms-head"><h2>How to apply for a credit card</h2><p>Apply directly with the bank; it takes a few minutes online.</p></div>
+          <ol class="st-row">
+            <li class="st-item"><span class="st-n">1</span><h3>Shortlist 2–3 cards</h3><p>Filter by bank, category and fee, then compare them side by side.</p></li>
+            <li class="st-item"><span class="st-n">2</span><h3>Check your credit health</h3><p>Most cards want a score of 750 or more. <a href="/credit-score/#score-check">Free self-check</a>.</p></li>
+            <li class="st-item"><span class="st-n">3</span><h3>Apply on the bank's site</h3><p>Keep PAN, Aadhaar-linked mobile and income proof ready; complete video KYC if asked.</p></li>
+            <li class="st-item"><span class="st-n">4</span><h3>Read the Key Fact Statement</h3><p>Check fees, interest, reward caps and waiver rules before you activate.</p></li>
+          </ol>
+        </div>
+      </section>
+      <section class="section ms-sec" id="cc-choose">
+        <div class="wrap">
+          <div class="ms-head"><h2>How we chose these cards, and how you should</h2></div>
+          <div class="fx-grid">
+            <article class="fx-card"><span class="fx-ic" aria-hidden="true">💰</span><h3>Value across categories</h3><p>Where you actually spend: online, groceries, fuel, travel or bills. Match the card's best rates to your top two categories.</p></article>
+            <article class="fx-card"><span class="fx-ic" aria-hidden="true">📏</span><h3>Reward rates and caps</h3><p>A 5% rate with a ₹500 monthly cap is worth less than it looks. Check caps and excluded categories such as rent, wallet loads and fuel.</p></article>
+            <article class="fx-card"><span class="fx-ic" aria-hidden="true">🤝</span><h3>Co-brand benefits</h3><p>Partner cards (Amazon, Flipkart, Airtel, Tata Neu) pay most on that partner. Pick one only if you use the partner often.</p></article>
+            <article class="fx-card"><span class="fx-ic" aria-hidden="true">⚖️</span><h3>Fees versus benefits</h3><p>Add up a year of likely rewards and subtract the fee you will really pay after any spend-based waiver.</p></article>
+          </div>
         </div>
       </section>
 '''
