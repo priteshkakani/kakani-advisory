@@ -51,7 +51,7 @@ def block(cat="", full=False):
           <aside class="mfx-side">{side}</aside>
         </div>
       </section>
-      <script src="/assets/mfx.js" defer></script>
+      <script src="/assets/mfx.js?v={B._v("assets/mfx.js")}" defer></script>
 '''
 
 
