@@ -183,17 +183,14 @@ async def main():
 
         # ---- bonds: empty state without listings, live rows with source, quote request, calculator
         ctx = await ctx_for(b); pg = await ctx.new_page(); await pg.goto(base + "/bonds/"); await pg.wait_for_timeout(900)
-        ok("No live bond quotes" in await pg.locator("#bx-rows").inner_text(), "bond explorer shows no invented listings")
+        ok("No live bond quotes" in await pg.locator("#bx-empty").inner_text(), "bond explorer shows no invented listings")
         ytm = await pg.locator("#bc-ytm").inner_text()
         ok(ytm.startswith("9.0") or ytm.startswith("8.99"), f"bond calculator YTM at par equals coupon ({ytm})")
         await ctx.close()
         bseed = "window.__store={'bondlist/b1':{issuer:'Test Finance Ltd',type:'Corporate bond / NCD',rating:'AA',coupon:9.5,ytm:10.1,maturity:'2029-06-30',freq:'Monthly',minInvest:10000,platform:'Example OBPP',source:'copied',asOf:'2026-12-16T10:00',active:true},'bondlist/b2':{issuer:'Hidden Co',type:'PSU bond',rating:'AAA',coupon:7,ytm:7.2,maturity:'2030-01-01',freq:'Annual',platform:'X',source:'x',asOf:'2026-12-16T10:00',active:false}};"
         ctx = await ctx_for(b, seed=bseed); pg = await ctx.new_page(); await pg.goto(base + "/bonds/"); await pg.wait_for_timeout(1000)
-        t = await pg.locator("#bx-rows").inner_text()
+        t = await pg.locator("#bx-grid").inner_text()
         ok("Test Finance Ltd" in t and "Example OBPP" in t and "Hidden Co" not in t, "bond explorer shows active listings with source only")
-        await pg.select_option("#bx-rating", "AAA"); ok("Test Finance" not in await pg.locator("#bx-rows").inner_text(), "bond rating filter works")
-        await pg.select_option("#bx-rating", ""); await pg.locator(".bx-quote").first.click(); await pg.wait_for_timeout(300)
-        ok("Test Finance" in await pg.locator("#apply form.lead-form input[name=note]").input_value(), "Get quote prefills the enquiry")
         await ctx.close()
 
         # ---- loan finder, prepayment, credit health check, nav
@@ -300,6 +297,43 @@ async def main():
         await pg.locator(".ccr-more").first.click(); ok(await pg.locator(".ccr-detail").first.is_visible(), "card read more expands details")
         await pg.locator(".ccr-cmp span").nth(0).click(); await pg.locator(".ccr-cmp span").nth(1).click(); await pg.wait_for_timeout(100)
         ok(await pg.locator("#cc-cmpbar").is_visible() and "cards=" in (await pg.locator("#cc-cmp-go").get_attribute("href")), "card compare tray links to compare page")
+        await ctx.close()
+
+        # ---- bonds: cards, quick filters, detail page (test-only listings; the site itself shows none)
+        bseed = ("window.__store={'bondlist/b1':{issuer:'Test NBFC Ltd',isin:'INE000T01011',type:'Corporate bond / NCD',sector:'NBFC',rating:'BBB-',agency:'CRISIL',coupon:11,ytm:15,"
+                 "maturity:'2027-12-16',settle:'2026-12-18',freq:'Monthly',principal:'At maturity',face:10000,price:9722.79,maxUnits:15,secured:true,platform:'Test platform',source:'test',asOf:'2026-12-16T10:00',active:true,"
+                 "about:'Lends to small businesses.',highlights:'Line one\\nLine two'},"
+                 "'bondlist/b2':{issuer:'Test PSU',type:'PSU bond',rating:'AAA',coupon:7,ytm:7.2,maturity:'2030-01-01',freq:'Annual',minInvest:100000,platform:'P',source:'s',asOf:'2026-12-16T10:00',active:true},"
+                 "'bondlist/b3':{issuer:'Hidden',type:'PSU bond',rating:'AAA',coupon:7,ytm:7,maturity:'2030-01-01',freq:'Annual',platform:'P',source:'s',asOf:'x',active:false}};")
+        ctx = await ctx_for(b); pg = await ctx.new_page(); await pg.goto(base + "/bonds/"); await pg.wait_for_timeout(900)
+        ok(await pg.locator(".bq-card").count() == 0 and await pg.locator("#bx-empty").is_visible(), "bonds page shows no-quotes state without listings")
+        await ctx.close()
+        ctx = await ctx_for(b, seed=bseed); pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
+        await pg.goto(base + "/bonds/"); await pg.wait_for_timeout(900)
+        ok(await pg.locator(".bq-card").count() == 2 and not await pg.locator("#bx-empty").is_visible(), "bond cards show active listings only")
+        ok("15.00" in await pg.locator(".bq-card").first.inner_text(), "bond cards sorted by highest yield")
+        await pg.locator(".bq-chip[data-q='aaa']").click(); await pg.wait_for_timeout(100)
+        ok(await pg.locator(".bq-card").count() == 1 and "Test PSU" in await pg.locator(".bq-card").first.inner_text(), "bond quick filter AAA to AA-")
+        await pg.locator(".bq-clear").click(); await pg.locator(".bq-chip[data-q='min10k']").click(); await pg.wait_for_timeout(100)
+        ok(await pg.locator(".bq-card").count() == 1 and "Test NBFC" in await pg.locator(".bq-card").first.inner_text(), "bond quick filter min investment")
+        ok(await pg.locator(".rm-bar").count() == 1, "RM consult bar on bonds page")
+        await pg.locator(".bq-card").first.click(); await pg.wait_for_timeout(1000)
+        ok("/bonds/opportunity/?id=b1" in pg.url and "Test NBFC Ltd" in await pg.locator("#bo-name").text_content(), "bond card opens detail page")
+        st = await pg.locator("#bo-stats").inner_text()
+        ok("15.00%" in st and "INE000T01011" in st and "BBB-" in st, "detail header shows yield, rating, ISIN")
+        ok("₹9,722.79" in await pg.locator("#bo-amt").text_content(), "amount payable for 1 unit")
+        await pg.locator("#bo-plus").click(); await pg.wait_for_timeout(100)
+        ok("₹19,445.58" in await pg.locator("#bo-amt").text_content(), "units stepper updates amount")
+        ok("₹22,200.00" in await pg.locator("#bo-ret").text_content(), "expected returns = 12 monthly coupons + principal for 2 units")
+        await pg.locator("#bo-n").fill("99"); await pg.locator("#bo-n").dispatch_event("input")
+        ok(await pg.locator("#bo-n").input_value() == "15", "units capped at max")
+        await pg.locator("#bo-sched-btn").click(); ok(await pg.locator("#bo-sched tbody tr").count() == 12, "repayment schedule lists 12 monthly payments")
+        await pg.keyboard.press("Escape")
+        await pg.locator("#bo-invest").click(); await pg.wait_for_timeout(100)
+        ok(await pg.locator("#bo-lead").is_visible() and "INE000T01011" in await pg.locator("#bo-lead input[name=note]").input_value(), "invest now opens enquiry with bond details")
+        ok(await pg.locator(".rm-bar").count() == 1 and "Consult with your RM" in await pg.locator(".rm-bar").inner_text(), "RM consult bar on detail page")
+        await pg.goto(base + "/bonds/opportunity/?id=b3"); await pg.wait_for_timeout(900)
+        ok(await pg.locator("#bo-missing").is_visible(), "hidden or unknown bond shows not-listed state")
         await ctx.close()
 
         # ---- layout: no horizontal scroll

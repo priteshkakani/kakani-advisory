@@ -130,7 +130,12 @@ async function start() {
 
   /* ---------- product availability override from /admin/ (config/products) ---------- */
   applyProducts(FS, db);
-  if (document.getElementById("bx-rows")) {
+  const boId = document.getElementById("bo-root") && new URLSearchParams(location.search).get("id");
+  if (boId) {
+    FS.getDoc(FS.doc(db, "bondlist", boId)).then((d) => { const b = d.exists() && d.data().active === true ? { id: d.id, ...d.data() } : null; window.kwBondOne = b || false; if (window.kwBondDetail) window.kwBondDetail(b); })
+      .catch(() => { window.kwBondOne = false; if (window.kwBondDetail) window.kwBondDetail(null); });
+  } else if (document.getElementById("bo-root")) { window.kwBondOne = false; }
+  if (document.getElementById("bx-rows") || document.getElementById("bx-grid")) {
     FS.getDocs(FS.collection(db, "bondlist")).then((snap) => {
       const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((r) => r.active === true);
       window.kwBonds = rows; if (window.kwBondInit) window.kwBondInit(rows);
