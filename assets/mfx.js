@@ -45,7 +45,7 @@
     if (data[code]) return Promise.resolve(data[code]);
     var c = store[code];
     if (c && Date.now() - c.t < TTL) { data[code] = c.f; return Promise.resolve(c.f); }
-    return fetch(API + code).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+    return fetch(API + code + "?d=" + new Date().toISOString().slice(0, 10)).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
       data[code] = calc(j); store[code] = { t: Date.now(), f: data[code] }; save(); return data[code];
     });
   }
