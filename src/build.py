@@ -288,6 +288,8 @@ def write(rel, html):
     html = mfx.enhance(rel, html)
     import pbui
     html = pbui.enhance(rel, html)
+    import modern
+    html = modern.enhance(rel, html)
     html = compliance.apply(rel, html)
     html = seo.enhance(rel, html)
     path = os.path.join(ROOT, rel)
