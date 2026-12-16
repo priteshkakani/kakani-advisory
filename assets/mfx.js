@@ -52,7 +52,16 @@
     count.textContent = "Showing " + rows.length + " funds" + (cat ? " in " + cat : "") + (asOf ? " · NAV as of " + asOf : "");
     document.querySelectorAll(".mfx-chip").forEach(function (b) { b.classList.toggle("is-on", b.dataset.cat === cat); });
   }
-  Promise.all(funds.map(function (f) { return load(f.code).catch(function () { return null; }); })).then(function () {
+  function get(code, tries) {
+    return load(code).catch(function () { return tries > 0 ? new Promise(function (r) { setTimeout(r, 800); }).then(function () { return get(code, tries - 1); }) : null; });
+  }
+  var queue = funds.slice(), done = 0;
+  function worker() {
+    var f = queue.shift();
+    if (!f) return Promise.resolve();
+    return get(f.code, 2).then(function () { done++; if (done % 4 === 0) render(); return worker(); });
+  }
+  Promise.all([worker(), worker(), worker(), worker()]).then(function () {
     if (!Object.keys(data).length) { count.textContent = "Live NAVs could not be loaded right now. Please try again later or see amfiindia.com."; return; }
     render();
   });
