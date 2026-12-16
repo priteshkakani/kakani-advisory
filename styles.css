@@ -1735,3 +1735,4 @@ body { background: #fff; }
 @media (max-width: 900px) { .topbar-contact .tb-app { margin-left: 0; } }
 .topbar-inner { display: grid !important; grid-template-columns: 1fr; row-gap: .2rem; }
 .topbar-contact { display: flex; flex-wrap: wrap; align-items: center; width: 100%; }
+.auth-otp-soon { margin-top: .9rem; background: #f6f8fc; border-radius: 10px; padding: .7rem .9rem; font-size: .9rem; }

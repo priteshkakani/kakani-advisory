@@ -255,7 +255,7 @@ async function start() {
       }
     });
 
-    $("#phone-form").addEventListener("submit", async (e) => {
+    if ($("#phone-form")) $("#phone-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const digits = $("#phone").value.replace(/\D/g, "").slice(-10);
       if (!/^[6-9]\d{9}$/.test(digits)) return msg("Enter a valid 10-digit mobile number.");
@@ -402,6 +402,10 @@ function fmtDate(ts) {
 function niceError(e) {
   const m = {
     "auth/invalid-phone-number": "That mobile number is not valid.",
+    "auth/operation-not-allowed": "Sign-in with mobile OTP isn't available yet. Please continue with Google.",
+    "auth/billing-not-enabled": "Sign-in with mobile OTP isn't available yet. Please continue with Google.",
+    "auth/captcha-check-failed": "Security check failed. Please refresh the page and try again.",
+    "auth/invalid-app-credential": "Security check failed. Please refresh the page and try again.",
     "auth/too-many-requests": "Too many attempts. Please wait a few minutes and try again.",
     "auth/invalid-verification-code": "Incorrect OTP. Please check and try again.",
     "auth/code-expired": "The OTP has expired. Please request a new one.",
