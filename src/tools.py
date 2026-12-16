@@ -8,20 +8,26 @@ import market as M
 from pillar import P
 
 # =================================================================================== BONDS
-BOND_EXPLORER = '''      <section class="section bx" id="bond-explorer">
+BOND_EXPLORER_T = '''      <section class="section bx" id="bond-explorer">
         <div class="wrap">
           <div class="section-head center"><p class="eyebrow">Bond explorer</p><h2>Browse bonds by yield, rating and tenure</h2>
             <p class="lede">Filter listed bonds and NCDs, compare yield to maturity, and request a quote. Listings appear only when they come from a SEBI-registered online bond platform, with the source and time shown on every row.</p></div>
-          <div class="bx-filters" role="search">
-            <label>Type<select id="bx-type"><option value="">All types</option><option>Corporate bond / NCD</option><option>PSU bond</option><option>Government security</option><option>State development loan</option><option>Tax-free bond</option><option>54EC bond</option></select></label>
-            <label>Rating<select id="bx-rating"><option value="">Any rating</option><option value="sov">Sovereign</option><option value="AAA">AAA</option><option value="AA+">AA+ and above</option><option value="AA">AA and above</option><option value="A">A and above</option></select></label>
-            <label>Maturity<select id="bx-tenure"><option value="">Any</option><option value="0-1">Up to 1 year</option><option value="1-3">1–3 years</option><option value="3-5">3–5 years</option><option value="5-99">Over 5 years</option></select></label>
-            <label>Interest paid<select id="bx-freq"><option value="">Any</option><option>Monthly</option><option>Quarterly</option><option>Half-yearly</option><option>Annual</option><option>Cumulative</option></select></label>
-            <label>Sort by<select id="bx-sort"><option value="ytm">Highest yield</option><option value="mat">Earliest maturity</option><option value="rating">Best rating</option></select></label>
+          <div class="bq-bar" role="search">
+            <span class="bq-label">Quick filters</span>
+            <button type="button" class="bq-chip" data-q="min10k">Min inv ≤ ~₹10k</button>
+            <button type="button" class="bq-chip" data-q="y12">Yield ≥ 12%</button>
+            <button type="button" class="bq-chip" data-q="aaa">AAA to AA-</button>
+            <button type="button" class="bq-chip" data-q="secured">Secured</button>
+            <button type="button" class="bq-chip" data-q="short">Tenure &lt; 1Y</button>
+            <button type="button" class="bq-chip" data-q="taxfree">Tax free</button>
+            <button type="button" class="bq-chip" data-q="monthly">Monthly interest</button>
+            <button type="button" class="link-btn bq-clear">Clear filters</button>
+            <label class="bq-sort"><span aria-hidden="true">⇅</span> <span class="sr-only">Sort</span><select id="bq-sort"><option value="ytm">Sort: highest yield</option><option value="tenure">Shortest tenure</option><option value="min">Lowest min. investment</option><option value="rating">Best rating</option></select></label>
           </div>
-          <div class="table-wrap"><table class="mk-table bx-table"><thead><tr><th>Issuer</th><th>Rating</th><th>Coupon</th><th>Yield (YTM)</th><th>Maturity</th><th>Interest</th><th>Min. investment</th><th>Source</th><th></th></tr></thead>
-            <tbody id="bx-rows"><tr><td colspan="9" class="bx-empty"><b>No live bond quotes right now.</b> Kakani Wealth does not have an active online bond platform partner yet, so we do not show bond prices or inventory. Request a quote below and we will share current options from a SEBI-registered platform when available, or use the government-backed options and the calculator on this page.</td></tr></tbody></table></div>
-          <p class="small-note" id="bx-count"></p>
+          <p class="bq-count" id="bq-count"></p>
+          <div class="bq-grid" id="bx-grid"></div>
+          <div class="bx-empty-card" id="bx-empty"><b>No live bond quotes right now.</b> Kakani Wealth does not have an active online bond platform partner yet, so we do not show bond prices or inventory. Request a quote below and we will share current options from a SEBI-registered platform when available, or use the government-backed options and the calculator on this page.</div>
+          <script src="/assets/bonds.js?v=BONDSV" defer></script>
           <div class="bx-gov">
             <h3>Government-backed options you can buy directly</h3>
             <div class="table-wrap"><table class="mk-table"><thead><tr><th>Option</th><th>Rate or yield</th><th>Tenure</th><th>Interest</th><th>Where to buy</th></tr></thead><tbody>
@@ -54,6 +60,8 @@ BOND_EXPLORER = '''      <section class="section bx" id="bond-explorer">
         </div>
       </section>
 '''
+
+BOND_EXPLORER = BOND_EXPLORER_T.replace('BONDSV', B._v('assets/bonds.js')) if __import__('os').path.exists(B.ROOT + '/assets/bonds.js') else BOND_EXPLORER_T
 
 # =================================================================================== LOANS
 LOAN_TOOLS = '''      <section class="section lf" id="loan-finder">

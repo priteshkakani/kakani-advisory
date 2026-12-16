@@ -923,9 +923,9 @@ window.addEventListener("load", () => {
 /* ---- Bond explorer (live listings only from the managed bondlist collection), bond calculator ---- */
 (function () {
   var tb = document.getElementById("bx-rows");
-  if (!tb) return;
   var inr = function (n) { return "₹" + Math.round(n).toLocaleString("en-IN"); };
   var esc = function (t) { var d = document.createElement("div"); d.textContent = t == null ? "" : String(t); return d.innerHTML; };
+  if (tb) {
   var RANK = { Sovereign: 0, SOV: 0, AAA: 1, "AA+": 2, AA: 3, "AA-": 4, "A+": 5, A: 6, "A-": 7 };
   var rank = function (r) { r = String(r || "").replace(/\s|\(.*\)/g, "").toUpperCase(); if (r.indexOf("SOV") === 0) return 0; return RANK[r] != null ? RANK[r] : 9; };
   var MIN = { sov: 0, AAA: 1, "AA+": 2, AA: 3, A: 6 };
@@ -968,6 +968,7 @@ window.addEventListener("load", () => {
     document.getElementById("apply").scrollIntoView({ behavior: "smooth" });
   });
 
+  }
   var form = document.getElementById("bcalc");
   if (!form) return;
   function calc() {

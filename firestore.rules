@@ -26,6 +26,7 @@ service cloud.firestore {
     function isTeam() { return isManager() || isExec() || role() == 'viewer'; }
     function str(v, max) { return v is string && v.size() <= max; }
     function optStr(d, k, max) { return !(k in d) || str(d[k], max); }
+    function optNum(d, k, max) { return !(k in d) || (d[k] is number && d[k] > 0 && d[k] <= max); }
     function now(v) { return v == request.time; }
 
     // ------------------------------------------------------------ users
@@ -192,7 +193,12 @@ service cloud.firestore {
       allow delete: if isManager();
       allow create, update: if isManager()
         && request.resource.data.keys().hasOnly(['issuer', 'isin', 'type', 'rating', 'agency', 'coupon', 'ytm', 'maturity', 'freq', 'minInvest',
-             'secured', 'platform', 'source', 'sourceUrl', 'asOf', 'active', 'note', 'updatedAt', 'updatedBy'])
+             'secured', 'platform', 'source', 'sourceUrl', 'asOf', 'active', 'note', 'updatedAt', 'updatedBy',
+             'face', 'price', 'maxUnits', 'settle', 'principal', 'sector', 'trustee', 'taxStatus', 'ratingDate', 'ratingUrl', 'about', 'highlights', 'docUrl'])
+        && optNum(request.resource.data, 'face', 10000000) && optNum(request.resource.data, 'price', 10000000) && optNum(request.resource.data, 'maxUnits', 100000)
+        && optStr(request.resource.data, 'settle', 10) && optStr(request.resource.data, 'principal', 40) && optStr(request.resource.data, 'sector', 60)
+        && optStr(request.resource.data, 'trustee', 120) && optStr(request.resource.data, 'taxStatus', 40) && optStr(request.resource.data, 'ratingDate', 10)
+        && optStr(request.resource.data, 'ratingUrl', 300) && optStr(request.resource.data, 'about', 2000) && optStr(request.resource.data, 'highlights', 2000) && optStr(request.resource.data, 'docUrl', 300)
         && str(request.resource.data.issuer, 100) && request.resource.data.issuer.size() > 1
         && optStr(request.resource.data, 'isin', 12) && str(request.resource.data.type, 40) && str(request.resource.data.rating, 20)
         && request.resource.data.ytm is number && request.resource.data.ytm > 0 && request.resource.data.ytm < 25

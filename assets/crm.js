@@ -770,6 +770,14 @@ function bondForm(b = {}) {
     ${f("maturity", "Maturity date", "date", "required")}
     <label>Interest paid<select name="freq">${["Monthly", "Quarterly", "Half-yearly", "Annual", "Cumulative"].map((t) => `<option${t === b.freq ? " selected" : ""}>${t}</option>`).join("")}</select></label>
     ${f("minInvest", "Minimum investment (₹)", "number", 'min="0" step="1"')}
+    ${f("face", "Face value per unit (₹)", "number", 'min="1" step="1"')}${f("price", "Price per unit incl. accrued interest (₹)", "number", 'min="1" step="0.01"')}
+    ${f("maxUnits", "Max units per investor", "number", 'min="1" step="1"')}${f("settle", "Settlement date", "date")}
+    <label>Principal repaid<select name="principal">${["At maturity", "Monthly", "Quarterly", "Half-yearly", "Per schedule"].map((t) => `<option${t === b.principal ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+    ${f("sector", "Sector (e.g. NBFC, PSU, Infra)", "text", 'maxlength="60"')}${f("trustee", "Debenture trustee", "text", 'maxlength="120"')}
+    <label>Tax status<select name="taxStatus">${["Taxable", "Tax-free"].map((t) => `<option${t === b.taxStatus ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+    ${f("ratingDate", "Date of rating", "date")}${f("ratingUrl", "Rating rationale link", "url", 'maxlength="300"')}${f("docUrl", "Information memorandum / KID link", "url", 'maxlength="300"')}
+    <label class="crm-wide">About the issuer<textarea name="about" maxlength="2000" rows="3">${esc(b.about || "")}</textarea></label>
+    <label class="crm-wide">Key investment highlights (one per line)<textarea name="highlights" maxlength="2000" rows="3">${esc(b.highlights || "")}</textarea></label>
     <label><span><input type="checkbox" name="secured" ${b.secured ? "checked" : ""}> Secured</span></label>
     ${f("platform", "Source platform (SEBI-registered OBPP or exchange)", "text", 'required maxlength="100"')}${f("sourceUrl", "Source link", "url", 'maxlength="300"')}
     ${f("source", "How you got it (e.g. copied from platform listing page)", "text", 'required maxlength="160"')}
@@ -808,6 +816,8 @@ async function extraSubmit(e) {
       updatedAt: FS.serverTimestamp(), updatedBy: me.uid };
     [["isin", f.isin.value.trim().toUpperCase()], ["agency", f.agency.value.trim()], ["sourceUrl", f.sourceUrl.value.trim()], ["note", f.note.value.trim()]].forEach(([k, v]) => { if (v) rec[k] = v; });
     if (f.minInvest.value) rec.minInvest = Number(f.minInvest.value);
+    ["face", "price", "maxUnits"].forEach((k) => { if (f[k].value) rec[k] = Number(f[k].value); });
+    ["settle", "principal", "sector", "trustee", "taxStatus", "ratingDate", "ratingUrl", "docUrl", "about", "highlights"].forEach((k) => { const v = f[k].value.trim(); if (v) rec[k] = v; });
     try {
       const id = f.dataset.id;
       if (id) { await FS.setDoc(FS.doc(db, "bondlist", id), rec); } else { await FS.addDoc(FS.collection(db, "bondlist"), rec); }
