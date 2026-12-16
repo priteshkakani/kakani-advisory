@@ -919,3 +919,169 @@ window.addEventListener("load", () => {
   }, { rootMargin: "-160px 0px -60% 0px" });
   document.querySelectorAll(".pl-sec").forEach(function (s) { io.observe(s); });
 })();
+
+/* ---- Bond explorer (live listings only from the managed bondlist collection), bond calculator ---- */
+(function () {
+  var tb = document.getElementById("bx-rows");
+  if (!tb) return;
+  var inr = function (n) { return "₹" + Math.round(n).toLocaleString("en-IN"); };
+  var esc = function (t) { var d = document.createElement("div"); d.textContent = t == null ? "" : String(t); return d.innerHTML; };
+  var RANK = { Sovereign: 0, SOV: 0, AAA: 1, "AA+": 2, AA: 3, "AA-": 4, "A+": 5, A: 6, "A-": 7 };
+  var rank = function (r) { r = String(r || "").replace(/\s|\(.*\)/g, "").toUpperCase(); if (r.indexOf("SOV") === 0) return 0; return RANK[r] != null ? RANK[r] : 9; };
+  var MIN = { sov: 0, AAA: 1, "AA+": 2, AA: 3, A: 6 };
+  var all = [], empty = tb.innerHTML;
+  function yearsTo(d) { return (new Date(d + "T00:00:00") - new Date()) / (365.25 * 864e5); }
+  function render() {
+    if (!all.length) { tb.innerHTML = empty; document.getElementById("bx-count").textContent = ""; return; }
+    var t = document.getElementById("bx-type").value, r = document.getElementById("bx-rating").value, ten = document.getElementById("bx-tenure").value,
+        fq = document.getElementById("bx-freq").value, so = document.getElementById("bx-sort").value;
+    var rows = all.filter(function (b) {
+      var y = yearsTo(b.maturity);
+      if (y <= 0) return false;
+      if (t && b.type !== t) return false;
+      if (r && rank(b.rating) > MIN[r]) return false;
+      if (ten) { var p = ten.split("-"); if (y < +p[0] || y > +p[1]) return false; }
+      if (fq && b.freq !== fq) return false;
+      return true;
+    }).sort(function (a, b) { return so === "mat" ? a.maturity.localeCompare(b.maturity) : so === "rating" ? rank(a.rating) - rank(b.rating) : b.ytm - a.ytm; });
+    tb.innerHTML = rows.length ? rows.map(function (b) {
+      var old = (Date.now() - new Date(b.asOf)) / 864e5 > 3;
+      var src = b.sourceUrl ? '<a href="' + esc(b.sourceUrl) + '" target="_blank" rel="noopener nofollow">' + esc(b.platform) + "</a>" : esc(b.platform);
+      return "<tr><td><b>" + esc(b.issuer) + "</b><br><span class='small-note'>" + esc(b.type) + (b.isin ? " · " + esc(b.isin) : "") + (b.secured ? " · Secured" : "") + "</span></td>" +
+        "<td>" + esc(b.rating) + " <span class='small-note'>" + esc(b.agency || "") + "</span></td><td>" + Number(b.coupon).toFixed(2) + "%</td><td><b>" + Number(b.ytm).toFixed(2) + "%</b></td>" +
+        "<td>" + new Date(b.maturity + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" }) + "</td><td>" + esc(b.freq) + "</td><td>" + (b.minInvest ? inr(b.minInvest) : "–") + "</td>" +
+        "<td class='small-note'>" + src + "<br>as of " + esc(String(b.asOf).replace("T", " ")) + (old ? "<br><b>May have changed</b>" : "") + "</td>" +
+        "<td><button type='button' class='btn btn-accent btn-sm bx-quote' data-bond='" + esc(b.issuer + (b.isin ? " (" + b.isin + ")" : "")) + "'>Get quote</button></td></tr>";
+    }).join("") : '<tr><td colspan="9" class="bx-empty">No bonds match these filters.</td></tr>';
+    document.getElementById("bx-count").textContent = rows.length + " of " + all.length + " listings shown. Indicative only; not an offer. Prices and yields change during the day.";
+  }
+  window.kwBondInit = function (rows) { all = rows || []; render(); };
+  if (window.kwBonds) window.kwBondInit(window.kwBonds);
+  ["bx-type", "bx-rating", "bx-tenure", "bx-freq", "bx-sort"].forEach(function (id) { document.getElementById(id).addEventListener("change", render); });
+  document.addEventListener("click", function (e) {
+    var q = e.target.closest(".bx-quote"); if (!q) return;
+    var f = document.querySelector("#apply form.lead-form"); if (!f) return;
+    var n = f.querySelector('input[name="note"]'); if (!n) { n = document.createElement("input"); n.type = "hidden"; n.name = "note"; f.appendChild(n); }
+    n.value = "Bond quote request: " + q.dataset.bond;
+    var p = f.querySelector('select[name="product"]'); if (p) { for (var i = 0; i < p.options.length; i++) if (/bond/i.test(p.options[i].text)) p.selectedIndex = i; }
+    var h = f.querySelector("h3"); if (h) h.textContent = "Quote request: " + q.dataset.bond;
+    document.getElementById("apply").scrollIntoView({ behavior: "smooth" });
+  });
+
+  var form = document.getElementById("bcalc");
+  if (!form) return;
+  function calc() {
+    var g = function (k) { return parseFloat(form[k].value) || 0; };
+    var face = g("face"), price = g("price"), c = g("coupon") / 100, yrs = g("years"), m = parseInt(form.freq.value, 10), tax = g("tax") / 100;
+    if (face <= 0 || price <= 0 || yrs <= 0) return;
+    var inv = face * price / 100, flows = [], total = 0, n, per;
+    if (m === 0) { var red = face * Math.pow(1 + c, yrs); flows.push([yrs, red - face, face]); }
+    else { n = Math.round(yrs * m); per = face * c / m; for (var i = 1; i <= n; i++) flows.push([i / m, per, i === n ? face : 0]); }
+    flows.forEach(function (f) { total += f[1]; });
+    var pv = function (y) { return flows.reduce(function (s, f) { return s + (f[1] + f[2]) / Math.pow(1 + y, f[0]); }, 0) - inv; };
+    var lo = -0.5, hi = 1;
+    for (var k = 0; k < 200; k++) { var mid = (lo + hi) / 2; if (pv(mid) > 0) lo = mid; else hi = mid; }
+    var ytm = (lo + hi) / 2;
+    var pct = function (x) { return (x * 100).toFixed(2) + "%"; };
+    document.getElementById("bc-ytm").textContent = pct(ytm);
+    document.getElementById("bc-cy").textContent = m === 0 ? "– (cumulative)" : pct(face * c / inv);
+    document.getElementById("bc-post").textContent = pct(ytm * (1 - tax));
+    document.getElementById("bc-inv").textContent = inr(inv);
+    document.getElementById("bc-int").textContent = inr(total);
+    document.getElementById("bc-tot").textContent = inr(total + face);
+    var now = new Date();
+    document.getElementById("bc-rows").innerHTML = flows.slice(0, 120).map(function (f, i) {
+      var d = new Date(now.getTime() + f[0] * 365.25 * 864e5);
+      return "<tr><td>" + (i + 1) + "</td><td>" + d.toLocaleDateString("en-IN", { month: "short", year: "numeric" }) + "</td><td>" + inr(f[1]) + "</td><td>" + (f[2] ? inr(f[2]) : "–") + "</td></tr>";
+    }).join("");
+  }
+  form.addEventListener("input", calc); form.addEventListener("change", calc); calc();
+})();
+
+/* ---- Loan finder, prepayment and balance-transfer calculators ---- */
+(function () {
+  var inr = function (n) { return "₹" + Math.round(n).toLocaleString("en-IN"); };
+  var emi = function (p, r, n) { r = r / 1200; return r ? p * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1) : p / n; };
+  var principalFor = function (e, r, n) { r = r / 1200; return r ? e * (Math.pow(1 + r, n) - 1) / (r * Math.pow(1 + r, n)) : e * n; };
+  var lf = document.getElementById("lf-form");
+  if (lf) {
+    var TYPES = {
+      home: [["Home loan", "/loans/home-loan/", 8.75, 0.55, 30], ["Plot loan", "/loans/plot-loan/", 9.25, 0.5, 15], ["Home construction loan", "/loans/home-construction-loan/", 9, 0.55, 30]],
+      business: [["Mudra loan (up to ₹20 lakh)", "/loans/mudra-loan/", 10.5, 0.5, 7], ["Business loan", "/loans/business-loan/", 14, 0.5, 5], ["Collateral-free MSME (CGTMSE)", "/loans/cgtmse-loan/", 11, 0.5, 7]],
+      personal: [["Personal loan", "/loans/personal-loan/", 13, 0.5, 5]],
+      car: [["Car loan", "/loans/car-loan/", 9.5, 0.5, 7], ["Used car loan", "/loans/used-car-loan/", 12.5, 0.5, 5]],
+      education: [["Education loan", "/loans/education-loan/", 10, 0.5, 15]],
+      urgent: [["Gold loan", "/loans/gold-loan/", 10, 0.5, 2], ["Short-term loan", "/loans/short-term-loan/", 16, 0.4, 1]],
+      consolidate: [["Debt consolidation loan", "/loans/debt-consolidation-loan/", 13, 0.5, 5], ["Loan against property", "/loans/loan-against-property/", 10, 0.55, 15]],
+    };
+    var SEC = { gold: ["Gold loan", "/loans/gold-loan/", 10, 0.5, 2], property: ["Loan against property", "/loans/loan-against-property/", 10, 0.55, 15], fd: ["Loan against FD or mutual funds", "/fixed-deposits/loan-against-fd/", 9, 0.5, 3] };
+    var out = document.getElementById("lf-out");
+    var run = function () {
+      var g = function (k) { return parseFloat(lf[k].value) || 0; };
+      var inc = g("income"), emis = g("emis"), score = +lf.score.value, yrs = Math.max(1, g("years"));
+      var list = (TYPES[lf.purpose.value] || []).slice();
+      if (SEC[lf.security.value] && !list.some(function (t) { return t[0] === SEC[lf.security.value][0]; })) list.push(SEC[lf.security.value]);
+      var adj = score >= 750 ? -0.5 : score >= 700 ? 0 : score >= 650 ? 1.5 : score === 0 ? 1 : 3;
+      var note = score < 650 && score !== 0 ? "<p class='lf-warn'>With a score below 650, unsecured loans are hard to get. Secured options (gold, FD, property) and improving your score first usually work better. <a href='/credit-score/#score-check'>Check your credit health</a>.</p>" : "";
+      out.innerHTML = list.map(function (t) {
+        var rate = t[2] + (/Gold|FD|property/.test(t[0]) ? Math.min(adj, 1) : adj), n = Math.min(yrs, t[4]) * 12;
+        var cap = Math.max(0, inc * t[3] - emis), amt = principalFor(cap, rate, n);
+        return "<div class='lf-card'><h3><a href='" + t[1] + "'>" + t[0] + "</a></h3><dl><div><dt>You may get up to</dt><dd>" + (cap > 0 ? inr(Math.floor(amt / 10000) * 10000) : "Reduce existing EMIs first") + "</dd></div>" +
+          "<div><dt>EMI at that amount</dt><dd>" + (cap > 0 ? inr(cap) + " / month" : "–") + "</dd></div><div><dt>Assumed rate, tenure</dt><dd>" + rate.toFixed(2) + "% · " + n / 12 + " yrs</dd></div></dl>" +
+          "<a class='text-link' href='" + t[1] + "#apply'>Guide, documents and enquiry →</a></div>";
+      }).join("") + note;
+    };
+    lf.addEventListener("input", run); lf.addEventListener("change", run); run();
+  }
+  var pc = document.getElementById("prepay-calc");
+  if (pc) {
+    var runP = function () {
+      var p = +pc.p.value, r = +pc.r.value, y = +pc.y.value, x = Math.min(+pc.x.value, p - 1), n = y * 12, e = emi(p, r, n);
+      var rem = p - x, mr = r / 1200, n2 = mr ? Math.ceil(-Math.log(1 - rem * mr / e) / Math.log(1 + mr)) : Math.ceil(rem / e);
+      var saved = e * n - (e * n2 + x), e2 = emi(rem, r, n), saved2 = e * n - (e2 * n + x);
+      document.getElementById("prepay-out").innerHTML = "<p>Keep the same EMI (" + inr(e) + "): loan ends <b>" + Math.floor((n - n2) / 12) + " yrs " + ((n - n2) % 12) + " months earlier</b>, saving <b>" + inr(saved) + "</b> in interest.</p>" +
+        "<p>Or keep the same tenure: EMI falls to <b>" + inr(e2) + "</b>, saving " + inr(saved2) + ".</p><p class='small-note'>No prepayment charges on floating-rate loans to individuals (RBI, from 1 Jan 2026).</p>";
+    };
+    pc.addEventListener("input", runP); runP();
+  }
+  var bt = document.getElementById("bt-calc");
+  if (bt) {
+    var runB = function () {
+      var p = +bt.p.value, n = +bt.y.value * 12, e1 = emi(p, +bt.r1.value, n), e2 = emi(p, +bt.r2.value, n), save = (e1 - e2) * n - +bt.c.value;
+      document.getElementById("bt-out").innerHTML = "<p>EMI falls from " + inr(e1) + " to <b>" + inr(e2) + "</b>.</p><p>Net saving after costs: <b>" + (save > 0 ? inr(save) : "none") + "</b>" +
+        (save > 0 ? " (break-even in about " + Math.ceil(+bt.c.value / Math.max(1, e1 - e2)) + " months)" : "") + ".</p><p class='small-note'>Ask your current lender to match the rate first; many do.</p>";
+    };
+    bt.addEventListener("input", runB); runB();
+  }
+})();
+
+/* ---- Credit health check (estimate, not a bureau score) ---- */
+(function () {
+  var f = document.getElementById("sc-form"); if (!f) return;
+  var out = document.getElementById("sc-out");
+  var TIPS = {
+    late: ["", "Set auto-debit for every EMI and the full card bill so no payment is ever late again.", "Clear overdue amounts first; late payments weigh most and fade over 2–3 years of clean history.", "Ask the lender for a 'closed' (not 'settled') status by paying the remaining dues, and get a no-dues letter."],
+    util: ["", "Bring card balances under 30% of the limit before your statement date.", "Pay balances down below 30%, or ask for a limit increase without spending more.", ""],
+    age: ["", "Keep your oldest card open, even if you use it rarely.", "Time will help; avoid closing your first card.", "Start with a secured card against an FD to build a history in 6–12 months."],
+    enq: ["", "Space out new applications by at least 3–6 months.", "Stop applying for 6 months; each lender application is a hard enquiry.", ""],
+    mix: ["", "A mix of secured and unsecured credit helps; don't take loans only for this.", "Close small app loans and consolidate; many personal loans look risky to lenders.", ""],
+    chk: ["", "Download your free report from each bureau once a year and dispute any error.", "", ""],
+  };
+  var run = function () {
+    var v = function (k) { var x = f.querySelector('input[name="' + k + '"]:checked'); return x ? +x.value : 0; };
+    var late = v("late"), util = v("util"), age = v("age"), enq = v("enq"), mix = v("mix"), chk = v("chk");
+    if (age === 3 && util === 9) {
+      out.innerHTML = "<div class='sc-band b-new'><span>Estimated</span><b>No score yet (NH / NA)</b></div><ol class='sc-plan'><li>" + TIPS.age[3] + "</li><li>Use under 30% of the limit and pay in full every month.</li><li>Check your report after 6 months.</li></ol>";
+      return;
+    }
+    var s = 820 - [0, 45, 110, 200][late] - [0, 30, 70, 10][util === 9 ? 3 : util] - [0, 15, 35, 60][age] - [0, 20, 45][enq] - [0, 10, 35][mix];
+    s = Math.max(300, Math.min(880, s));
+    var band = s >= 750 ? ["Excellent", "b-ex", "Best rates and fast approvals are likely."] : s >= 700 ? ["Good", "b-good", "Most loans and cards should be available."] : s >= 650 ? ["Fair", "b-fair", "Expect higher rates or smaller limits."] : ["Needs work", "b-poor", "Focus on the steps below before applying."];
+    var lo = Math.floor((s - 25) / 10) * 10, hi = lo + 50;
+    var plan = [TIPS.late[late], TIPS.util[util === 9 ? 3 : util], TIPS.age[age], TIPS.enq[enq], TIPS.mix[mix], TIPS.chk[chk]].filter(Boolean);
+    out.innerHTML = "<div class='sc-band " + band[1] + "'><span>Estimated band</span><b>" + band[0] + " · about " + lo + "–" + hi + "</b><em>" + band[2] + "</em></div>" +
+      "<h3>Your action plan</h3><ol class='sc-plan'>" + (plan.length ? plan.map(function (p) { return "<li>" + p + "</li>"; }).join("") : "<li>Keep doing what you're doing: pay in full and on time.</li>") + "</ol>" +
+      "<p class='small-note'>An estimate from your answers, not a bureau score. Lenders report to bureaus every 15 days, so improvements show within weeks.</p>";
+  };
+  f.addEventListener("change", run); run();
+})();

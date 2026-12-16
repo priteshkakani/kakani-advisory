@@ -110,6 +110,11 @@ def account_page():
                 <h3>My enquiries</h3>
                 <div class="table-wrap" style="margin-top:1rem"><table class="mk-table"><thead><tr><th>Date</th><th>Reference</th><th>Product</th><th>Status</th></tr></thead><tbody id="acct-enq"></tbody></table></div>
                 <p class="small-note">Want your enquiries deleted? <a id="acct-erase" href="mailto:priteshkakani@outlook.com?subject=Delete%20my%20enquiries">Email a deletion request</a>. We confirm within 30 days, except records we must keep by law. See the <a href="/legal/data-retention/">retention policy</a>.</p>
+                <div class="vault" id="claims">
+                  <div class="acct-row"><h3>My claims</h3><a class="btn btn-accent btn-sm" href="/claims/new/">Request claim help</a></div>
+                  <p class="small-note">Status of your insurance claim help requests. We update each step with a date and note.</p>
+                  <div id="acct-claims"><p class="small-note">Loading…</p></div>
+                </div>
                 <div class="vault">
                   <h3>My reminders</h3>
                   <p class="small-note">Track insurance renewals, FD and bond maturities, loan EMIs and SIP reviews in one place. Items due within 30 days are highlighted.</p>
@@ -166,7 +171,9 @@ def admin_page():
               <button type="button" class="crm-tab" data-panel="p-partners" data-need="founder manager viewer">Partners</button>
               <button type="button" class="crm-tab" data-panel="p-comms" data-need="founder manager viewer">Commissions</button>
               <button type="button" class="crm-tab" data-panel="p-products" data-need="founder">Products</button>
+              <button type="button" class="crm-tab" data-panel="p-claims" data-need="founder manager exec viewer">Claims</button>
               <button type="button" class="crm-tab" data-panel="p-rates" data-need="founder manager">Rates</button>
+              <button type="button" class="crm-tab" data-panel="p-bonds" data-need="founder manager">Bonds</button>
               <button type="button" class="crm-tab" data-panel="p-team" data-need="founder">Team</button>
               <button type="button" class="crm-tab" data-panel="p-audit" data-need="founder manager">Audit log</button>
               <button type="button" class="crm-tab" data-panel="p-playbook">Playbook</button>
@@ -222,6 +229,18 @@ def admin_page():
                 <div class="crm-row"><button type="button" class="btn btn-primary" id="crm-rate-import" data-need="founder manager">Load current website defaults</button><button type="button" class="btn btn-accent" id="crm-rate-new" data-need="founder manager">+ Add rate</button></div></div>
               {T("crm-rates", ["Issuer", "Category", "Tenure", "Regular", "Senior", "Source", "Checked", "Status", ""], "")}
               <script type="application/json" id="fd-defaults">{FD_DEFAULTS}</script>
+            </section>
+
+            <section class="crm-panel" id="p-claims" hidden>
+              <div class="crm-row"><p class="small-note">Claim help requests from signed-in customers. Claim help is guidance only. Every status change you save, with its note, is visible to the customer in My Account. Never ask for or store medical records.</p>
+                <select id="crm-claim-filter"><option value="">All open</option><option value="all">All, including closed</option><option>received</option><option>review</option><option>guidance</option><option>insurer</option><option>escalated</option><option>resolved</option><option>closed</option></select></div>
+              {T("crm-claims", ["Received", "Ref", "Customer", "Insurer / policy", "Need", "Status", "Owner", ""], "")}
+            </section>
+
+            <section class="crm-panel" id="p-bonds" hidden>
+              <div class="crm-row"><p class="small-note">Bond listings shown on /bonds/. Add a listing only from a SEBI-registered online bond platform or an exchange, with its name, link and the exact time you copied it. The website marks listings older than 3 days as "may have changed". Never enter a price or yield you have not seen on the source.</p>
+                <button type="button" class="btn btn-accent" id="crm-bond-new">+ Add listing</button></div>
+              {T("crm-bonds", ["Issuer", "Type", "Rating", "Coupon", "YTM", "Maturity", "Platform", "As of", "Status", ""], "")}
             </section>
 
             <section class="crm-panel" id="p-team" hidden>

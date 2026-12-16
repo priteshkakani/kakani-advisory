@@ -165,7 +165,7 @@ def build_all():
 
 
 def load():
-    import data_pillars_ins, data_pillars_loans, data_pillars_inv  # noqa: F401  (registration side effects)
+    import data_pillars_ins, data_pillars_loans, data_pillars_inv, tools  # noqa: F401  (registration side effects)
 
 
 load_done = False

@@ -1134,3 +1134,67 @@ p { margin: 0; }
 .pl-rel .cc-chip { font-size: .85rem; padding: .45rem .7rem; }
 @media (max-width: 1000px) { .pl-grid { grid-template-columns: 1fr; } .pl-side { position: static; } }
 @media (max-width: 1340px) { .pl-tabs { top: 64px; } }
+
+/* ---- Top bar and header quick links ---- */
+.topbar .tb-strong { color: #fff; font-weight: 600; }
+.header-support { font-weight: 600; color: var(--navy); white-space: nowrap; font-size: .92rem; }
+.header-support:hover { color: var(--teal); }
+@media (max-width: 1340px) { .header-support { margin-left: auto; } }
+@media (max-width: 560px) { .header-support { display: none; } }
+
+/* ---- Bond explorer and calculator ---- */
+.bx-filters { display: flex; flex-wrap: wrap; gap: .8rem 1rem; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.2rem; margin-bottom: 1rem; }
+.bx-filters label, .bcalc-in label, .lf-form label, .lc-card label { display: grid; gap: .3rem; font-size: .85rem; font-weight: 600; flex: 1 1 160px; min-width: 0; }
+.bx-filters select, .bcalc-in input, .bcalc-in select, .lf-form input, .lf-form select, .lc-card input { width: 100%; max-width: 100%; padding: .6rem .7rem; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: #fff; }
+.bx-table td, .bx-table th { vertical-align: top; font-size: .9rem; }
+.bx-empty { background: #f6f9fb; line-height: 1.7; padding: 1.2rem !important; }
+.bx-gov { margin-top: 2rem; }
+.btn-sm { padding: .45rem .85rem; font-size: .85rem; }
+.bcalc { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 1.6rem; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 1.4rem; }
+.bcalc-in { display: grid; gap: .8rem; }
+.bcalc-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+.bcalc-kpis div, .lf-card dl div { background: #f3f7f8; border-radius: 12px; padding: .8rem; display: grid; gap: .2rem; }
+.bcalc-kpis span, .lf-card dt { font-size: .78rem; color: var(--ink-soft); }
+.bcalc-kpis b { font-size: 1.2rem; color: var(--navy); }
+.bcalc-sched { margin: 1rem 0; }
+/* ---- Loan finder and calculators ---- */
+.lf-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 1.6rem; align-items: start; }
+.lf-form { display: grid; gap: .8rem; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 1.3rem; }
+.lf-out { display: grid; gap: 1rem; }
+.lf-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 1.1rem 1.2rem; }
+.lf-card h3 { margin: 0 0 .7rem; font-size: 1.1rem; }
+.lf-card h3 a { color: var(--navy); }
+.lf-card dl { margin: 0 0 .7rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.lf-card dd { margin: 0; font-weight: 700; color: var(--navy); }
+.lf-warn { background: #fff6e6; border-left: 4px solid var(--accent); padding: .8rem 1rem; border-radius: 0 10px 10px 0; }
+.lc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
+.lc-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 1.3rem; display: grid; gap: .7rem; }
+.lc-card h3 { margin: 0; }
+.lc-out { background: #f3f7f8; border-radius: 12px; padding: .9rem 1rem; }
+.lc-out p { margin: 0 0 .4rem; }
+/* ---- Credit health check ---- */
+.sc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.6rem; align-items: start; }
+.sc-form { display: grid; gap: .9rem; }
+.sc-form fieldset { border: 1px solid var(--line); border-radius: 14px; padding: .8rem 1rem; background: #fff; margin: 0; }
+.sc-form legend { font-weight: 700; color: var(--navy); padding: 0 .3rem; }
+.sc-form label { display: inline-flex; gap: .4rem; align-items: center; margin: .25rem 1rem .25rem 0; font-size: .92rem; }
+.sc-out { position: sticky; top: 120px; }
+.sc-band { border-radius: 16px; padding: 1.2rem 1.3rem; color: #fff; display: grid; gap: .3rem; margin-bottom: 1rem; }
+.sc-band span { font-size: .8rem; opacity: .85; } .sc-band b { font-size: 1.5rem; } .sc-band em { font-style: normal; opacity: .9; }
+.b-ex { background: #0f7a4f; } .b-good { background: #2f6f8f; } .b-fair { background: #a5650b; } .b-poor { background: #a12d2d; } .b-new { background: var(--navy); }
+.sc-plan { padding-left: 1.2rem; display: grid; gap: .5rem; line-height: 1.6; }
+/* ---- Claims in My Account ---- */
+.acct-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.claim-card { border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; margin: .8rem 0; background: #fff; }
+.claim-card header { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
+.claim-badge { font-size: .8rem; font-weight: 700; padding: .3rem .7rem; border-radius: 99px; background: #e8eef4; color: var(--navy); white-space: nowrap; }
+.claim-badge.s-resolved { background: #dff3e8; color: #0f6b45; } .claim-badge.s-escalated { background: #fff0dc; color: #8a4b00; } .claim-badge.s-closed { background: #eee; color: #555; }
+.claim-steps { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .3rem; padding: 0; margin: .9rem 0 .5rem; counter-reset: st; }
+.claim-steps li { font-size: .74rem; text-align: center; color: var(--ink-soft); border-top: 4px solid #dde5ea; padding-top: .4rem; }
+.claim-steps li.done { border-color: var(--teal); color: var(--navy); } .claim-steps li.now { border-color: var(--accent); color: var(--navy); font-weight: 700; }
+.claim-note { background: #f3f7f8; border-radius: 10px; padding: .6rem .8rem; font-size: .92rem; }
+.claim-hist { font-size: .88rem; display: grid; gap: .4rem; padding-left: 1.1rem; }
+@media (max-width: 900px) { .bcalc, .lf-grid, .sc-grid, .lc-grid { grid-template-columns: 1fr; } .bcalc-kpis, .lf-card dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sc-out { position: static; } .claim-steps li { font-size: .66rem; } }
+#claim-new[hidden], #claim-signin[hidden] { display: none !important; }
+@media (min-width: 1341px) { .header-support { display: none; } }
+@media (min-width: 1441px) { .site-header .nav { gap: .95rem; } .site-header .header-inner { gap: 1.2rem; } }

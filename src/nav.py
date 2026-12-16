@@ -10,8 +10,8 @@ NAV = [
         ("Wealth and HNI", [("/services/pms/", "Portfolio Management Services"), ("/services/sif/", "SIF · Coming soon"), ("/services/aif/", "AIF · Coming soon"),
                             ("/#nri", "NRI investing"), ("/nps/", "NPS · Education"), ("/investments/", "All investments")]),
     ]),
-    ("Fixed Income", [
-        ("Bonds", [("/bonds/", "All bonds"), ("/bonds/corporate-bonds/", "Corporate bonds and NCDs"), ("/bonds/government-bonds/", "Government bonds"), ("/bonds/tax-free-bonds/", "Tax-free bonds"),
+    ("Bonds & FDs", [
+        ("Bonds", [("/bonds/#bond-explorer", "Bond explorer and quotes"), ("/bonds/#bond-calc", "Bond yield calculator"), ("/bonds/", "All bonds"), ("/bonds/corporate-bonds/", "Corporate bonds and NCDs"), ("/bonds/government-bonds/", "Government bonds"), ("/bonds/tax-free-bonds/", "Tax-free bonds"),
                    ("/bonds/capital-gain-bonds/", "54EC capital gain bonds"), ("/bonds/how-to-invest-in-bonds/", "How to invest in bonds")]),
         ("Deposits", [("/fixed-deposits/", "All fixed deposits"), ("/fixed-deposits/compare-fd-rates/", "Compare deposit rates"), ("/fixed-deposits/corporate-fd/", "Corporate FDs"),
                       ("/fixed-deposits/small-finance-bank-fd/", "Small finance bank FDs"), ("/fixed-deposits/senior-citizen-fd/", "Senior citizen FDs"), ("/fixed-deposits/post-office-fd/", "Post Office deposits")]),
@@ -23,12 +23,25 @@ NAV = [
                           ("/loans/commercial-vehicle-loan/", "Commercial vehicle loan"), ("/loans/loan-against-property/", "Loan against property")]),
         ("For you", [("/loans/home-loan/", "Home loan"), ("/loans/personal-loan/", "Personal loan"), ("/loans/car-loan/", "Car loan"), ("/loans/education-loan/", "Education loan"),
                      ("/loans/gold-loan/", "Gold loan"), ("/loans/", "All loans")]),
+        ("Loan tools", [("/loans/#loan-finder", "Loan finder and eligibility"), ("/calculators/emi-calculator/", "EMI calculator"), ("/loans/#prepay-calc", "Prepayment savings"),
+                        ("/loans/#bt-calc", "Balance transfer savings"), ("/calculators/loan-eligibility-calculator/", "Loan eligibility calculator"), ("/loans/mudra-loan/", "Mudra loan")]),
+    ]),
+    ("Credit Score", [
+        ("Your score", [("/credit-score/#score-check", "Credit health check"), ("/credit-score/", "Credit score guide"), ("/credit-score/cibil-score/", "CIBIL score"),
+                        ("/credit-score/improve-credit-score/", "Improve your score"), ("/credit-score/free-credit-report/", "Free credit report")]),
+        ("Bureaus and help", [("/credit-score/experian-credit-score/", "Experian score"), ("/credit-score/#pl-errors-disputes", "Fix errors in your report"), ("/loans/personal-loan-low-cibil-score/", "Loans with a low score"),
+                              ("/credit-cards/secured-credit-cards/", "Build credit with an FD card")]),
     ]),
     ("Insurance", [
         ("Life and health", [("/insurance/term-insurance/", "Term insurance"), ("/insurance/health-insurance/", "Health insurance"), ("/insurance/family-floater-health-insurance/", "Family floater"),
                              ("/insurance/senior-citizen-health-insurance/", "Senior citizen health")]),
         ("Motor, travel and more", [("/insurance/car-insurance/", "Car insurance"), ("/insurance/two-wheeler-insurance/", "Two-wheeler insurance"), ("/insurance/travel-insurance/", "Travel insurance"),
                                     ("/insurance/home-insurance/", "Home insurance"), ("/insurance/", "All insurance")]),
+    ]),
+    ("Claims", [
+        ("Claim help", [("/claims/", "Claim help centre"), ("/claims/new/", "Request claim help"), ("/account/#claims", "Track my claim status"), ("/claims/#pl-documents", "Documents checklist")]),
+        ("By policy type", [("/claims/#pl-health-claims", "Health insurance claims"), ("/claims/#pl-life-and-term-claims", "Life and term claims"), ("/claims/#pl-motor-claims", "Car and bike claims"),
+                            ("/claims/#pl-travel-claims", "Travel claims"), ("/claims/#pl-rejected-or-delayed", "Rejected or delayed claim")]),
     ]),
     ("Credit Cards", [
         ("By category", [("/credit-cards/lifetime-free-credit-cards/", "Lifetime free"), ("/credit-cards/cashback-credit-cards/", "Cashback"), ("/credit-cards/rewards-credit-cards/", "Rewards"),
@@ -42,15 +55,9 @@ NAV = [
     ("Learn", [
         ("Calculators", [("/calculators/sip-calculator/", "SIP calculator"), ("/calculators/lumpsum-calculator/", "Lump sum calculator"), ("/calculators/goal-planner/", "Goal planner"),
                          ("/calculators/emi-calculator/", "EMI calculator"), ("/calculators/income-tax-calculator/", "Income tax calculator"), ("/calculators/", "All calculators")]),
-        ("Learn", [("/learn/", "All guides"), ("/#risk-profiler", "Risk profiler"), ("/kakani-bot/", "Kakani Bot"), ("/credit-score/", "Credit score (information)")]),
-    ]),
-    ("About", [
-        ("Kakani Wealth", [("/about/", "About Pritesh Kakani"), ("/investment-process/", "How we work"), ("/product-availability/", "What we offer"),
-                           ("/commission-disclosure/", "How we are paid"), ("/legal/", "Legal and disclosures"), ("/partner/", "Partner with us")]),
-    ]),
-    ("Contact", [
-        ("Get in touch", [("/expert-call/", "Book a consultation"), ("/#contact", "Send an enquiry"), ("/service-requests/", "Service requests and claims"), ("/review/", "Review us on Google"),
-                          ("https://wa.me/918618302179", "WhatsApp +91 86183 02179"), ("/invest-online/", "Invest online from anywhere in India")]),
+        ("Learn", [("/learn/", "All guides"), ("/#risk-profiler", "Risk profiler"), ("/kakani-bot/", "Kakani Bot"), ("/invest-online/", "Invest online from anywhere in India")]),
+        ("About us", [("/about/", "About Pritesh Kakani"), ("/investment-process/", "How we work"), ("/product-availability/", "What we offer"),
+                      ("/commission-disclosure/", "How we are paid"), ("/legal/", "Legal and disclosures"), ("/partner/", "Partner with us"), ("/review/", "Review us on Google")]),
     ]),
 ]
 

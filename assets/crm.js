@@ -154,6 +154,7 @@ async function startAdmin() {
     renderAll();
   }, (e) => { console.error(e); showDenied(e); });
   bindAdmin();
+  startExtra();
   if ("Notification" in window && Notification.permission === "default") $("#crm-notify").hidden = false;
 }
 
@@ -711,4 +712,107 @@ async function startPortal() {
     else out.innerHTML = '<p class="cf-err">Could not submit. Check the mobile number and try again.</p>';
   });
   $("#portal-signout").addEventListener("click", async () => { await FB.AU.signOut(FB.auth); location.href = "/"; });
+}
+
+
+/* ======================================================================= CLAIMS AND BONDS */
+const CL_ST = [["received", "Received"], ["review", "Under review"], ["guidance", "Documents guidance shared"], ["insurer", "With insurer"], ["escalated", "Escalated"], ["resolved", "Resolved"], ["closed", "Closed"]];
+const CL_LABEL = Object.fromEntries(CL_ST);
+let CLAIMS = [], BONDS = [];
+async function startExtra() {
+  const { FS, db } = FB;
+  if (["founder", "manager", "exec", "viewer"].includes(role) || me.uid === OWNER) {
+    FS.onSnapshot(FS.query(FS.collection(db, "claims"), FS.orderBy("createdAt", "desc"), FS.limit(1000)), (snap) => {
+      CLAIMS = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderClaims();
+      const open = CLAIMS.filter((c) => c.status === "received").length;
+      const t = $('[data-panel="p-claims"]'); if (t) t.textContent = open ? `Claims (${open} new)` : "Claims";
+    }, (e) => { $("#crm-claims").innerHTML = '<tr><td colspan="8">Could not load claims (check the Firestore rules are published).</td></tr>'; console.warn(e); });
+  }
+  if (can.manage()) {
+    try { BONDS = (await FS.getDocs(FS.collection(db, "bondlist"))).docs.map((d) => ({ id: d.id, ...d.data() })); } catch (e) {}
+    renderBonds();
+  }
+  $("#crm-claim-filter")?.addEventListener("change", renderClaims);
+  document.addEventListener("click", extraClick);
+  document.addEventListener("submit", extraSubmit, true);
+}
+function renderClaims() {
+  const el = $("#crm-claims"); if (!el) return;
+  const f = $("#crm-claim-filter")?.value || "";
+  const rows = CLAIMS.filter((c) => (f === "all" ? true : f ? c.status === f : !["resolved", "closed"].includes(c.status)));
+  el.innerHTML = rows.length ? rows.map((c) => `<tr><td>${fmtDate(c.createdAt)}</td><td>${esc(c.claimId)}</td><td><b>${esc(c.name)}</b><br><a href="tel:+91${esc(c.phone)}">${esc(c.phone)}</a>${c.email ? "<br>" + esc(c.email) : ""}</td>
+    <td>${esc(c.insurer)}<br><span class="small-note">${esc(c.policyType)} · ${esc(c.claimType)}${c.claimNo ? " · " + esc(c.claimNo) : ""}${c.amount ? " · ₹" + esc(c.amount) : ""}</span></td>
+    <td>${esc(c.issue)}${c.summary ? `<br><span class="small-note">${esc(c.summary)}</span>` : ""}</td><td>${esc(CL_LABEL[c.status] || c.status)}</td><td>${esc(c.assignedName || "")}</td>
+    <td>${role === "viewer" ? "" : `<button type="button" class="link-btn" data-claim="${esc(c.id)}">Update</button>`}</td></tr>`).join("") : '<tr><td colspan="8">No claim requests in this view.</td></tr>';
+}
+function claimForm(c) {
+  openModal(`Update claim ${c.claimId}`, `<form id="crm-claim-form" class="crm-grid" data-id="${esc(c.id)}">
+    <label>Status<select name="status">${CL_ST.map(([k, v]) => `<option value="${k}"${k === c.status ? " selected" : ""}>${v}</option>`).join("")}</select></label>
+    <label>Owner<select name="owner"><option value="">Unassigned</option>${assignable().map((s) => `<option value="${s.uid}"${s.uid === c.assignedTo ? " selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>
+    <label class="crm-wide">Note for the customer (shown in their account)<textarea name="note" maxlength="500" rows="3" placeholder="e.g. Shared the documents checklist on WhatsApp. Next: send the claim form to the insurer's TPA.">${esc(c.customerNote || "")}</textarea></label>
+    <p class="crm-wide small-note">Do not write medical details or internal remarks here: the customer sees this note.</p>
+    <div class="crm-wide crm-row"><button class="btn btn-accent" type="submit">Save update</button></div></form>`);
+}
+const BOND_TYPES = ["Corporate bond / NCD", "PSU bond", "Government security", "State development loan", "Tax-free bond", "54EC bond"];
+function renderBonds() {
+  const el = $("#crm-bonds"); if (!el) return;
+  el.innerHTML = BONDS.length ? BONDS.map((b) => `<tr><td><b>${esc(b.issuer)}</b>${b.isin ? "<br><span class='small-note'>" + esc(b.isin) + "</span>" : ""}</td><td>${esc(b.type)}</td><td>${esc(b.rating)} ${esc(b.agency || "")}</td><td class="num">${esc(b.coupon)}%</td><td class="num">${esc(b.ytm)}%</td>
+    <td>${esc(b.maturity)}</td><td>${b.sourceUrl ? `<a href="${esc(b.sourceUrl)}" target="_blank" rel="noopener">${esc(b.platform)}</a>` : esc(b.platform)}</td><td>${esc(b.asOf)}</td><td>${b.active ? "Live" : "Hidden"}</td>
+    <td><button type="button" class="link-btn" data-bond="${esc(b.id)}">Edit</button></td></tr>`).join("") : '<tr><td colspan="10">No listings. The website shows "No live bond quotes" until you add listings from a real platform.</td></tr>';
+}
+function bondForm(b = {}) {
+  const f = (k, label, type = "text", extra = "") => `<label>${label}<input name="${k}" type="${type}" value="${esc(b[k] ?? "")}" ${extra}></label>`;
+  openModal(b.id ? "Edit bond listing" : "Add bond listing", `<form id="crm-bond-form" class="crm-grid" data-id="${b.id || ""}">
+    ${f("issuer", "Issuer", "text", 'required maxlength="100"')}${f("isin", "ISIN", "text", 'maxlength="12" pattern="[A-Z0-9]{12}"')}
+    <label>Type<select name="type">${BOND_TYPES.map((t) => `<option${t === b.type ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+    ${f("rating", "Rating (e.g. AAA, AA+, Sovereign)", "text", 'required maxlength="20"')}${f("agency", "Rating agency", "text", 'maxlength="40"')}
+    ${f("coupon", "Coupon % a year", "number", 'required step="0.01" min="0" max="24"')}${f("ytm", "Yield to maturity %", "number", 'required step="0.01" min="0.01" max="24"')}
+    ${f("maturity", "Maturity date", "date", "required")}
+    <label>Interest paid<select name="freq">${["Monthly", "Quarterly", "Half-yearly", "Annual", "Cumulative"].map((t) => `<option${t === b.freq ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+    ${f("minInvest", "Minimum investment (₹)", "number", 'min="0" step="1"')}
+    <label><span><input type="checkbox" name="secured" ${b.secured ? "checked" : ""}> Secured</span></label>
+    ${f("platform", "Source platform (SEBI-registered OBPP or exchange)", "text", 'required maxlength="100"')}${f("sourceUrl", "Source link", "url", 'maxlength="300"')}
+    ${f("source", "How you got it (e.g. copied from platform listing page)", "text", 'required maxlength="160"')}
+    ${f("asOf", "Price/yield as of", "datetime-local", "required")}
+    <label class="crm-wide">Note<input name="note" maxlength="200" value="${esc(b.note || "")}"></label>
+    <label><span><input type="checkbox" name="active" ${b.active === false ? "" : "checked"}> Show on website</span></label>
+    <div class="crm-wide crm-row"><button class="btn btn-accent" type="submit">Save listing</button>${b.id ? '<button type="button" class="link-btn crm-danger" id="crm-bond-del">Delete</button>' : ""}</div></form>`);
+}
+function extraClick(e) {
+  const c = e.target.closest("[data-claim]"); if (c) { claimForm(CLAIMS.find((x) => x.id === c.dataset.claim)); return; }
+  const b = e.target.closest("[data-bond]"); if (b) { bondForm(BONDS.find((x) => x.id === b.dataset.bond)); return; }
+  if (e.target.id === "crm-bond-new") { bondForm(); return; }
+  if (e.target.id === "crm-bond-del") {
+    const id = $("#crm-bond-form").dataset.id; if (!confirmInline(e.target, "Click again to delete")) return;
+    const { FS, db } = FB;
+    FS.deleteDoc(FS.doc(db, "bondlist", id)).then(async () => { await audit("bonds.delete", id, ""); BONDS = BONDS.filter((x) => x.id !== id); renderBonds(); closeModal(); }).catch((err) => toast(nice(err), true));
+  }
+}
+async function extraSubmit(e) {
+  const f = e.target; const { FS, db } = FB;
+  if (f.id === "crm-claim-form") {
+    e.preventDefault(); e.stopImmediatePropagation();
+    const c = CLAIMS.find((x) => x.id === f.dataset.id); const owner = f.owner.value;
+    const note = f.note.value.trim().slice(0, 500);
+    const entry = { status: f.status.value, at: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }), note };
+    const changed = f.status.value !== c.status || note !== (c.customerNote || "");
+    const upd = { status: f.status.value, customerNote: note, assignedTo: owner, assignedName: owner ? staffName(owner) : "", updatedAt: FS.serverTimestamp(), updatedBy: me.uid,
+      history: changed ? (c.history || []).concat([entry]).slice(-60) : c.history || [] };
+    try { await FS.updateDoc(FS.doc(db, "claims", c.id), upd); await audit("claims.update", c.claimId, `${c.status} → ${upd.status}`); closeModal(); toast("Claim updated. The customer sees it in My Account."); }
+    catch (err) { toast(nice(err), true); }
+  }
+  if (f.id === "crm-bond-form") {
+    e.preventDefault(); e.stopImmediatePropagation();
+    const rec = { issuer: f.issuer.value.trim(), type: f.type.value, rating: f.rating.value.trim(), coupon: Number(f.coupon.value), ytm: Number(f.ytm.value), maturity: f.maturity.value,
+      freq: f.freq.value, secured: f.secured.checked, platform: f.platform.value.trim(), source: f.source.value.trim(), asOf: f.asOf.value.slice(0, 16), active: f.active.checked,
+      updatedAt: FS.serverTimestamp(), updatedBy: me.uid };
+    [["isin", f.isin.value.trim().toUpperCase()], ["agency", f.agency.value.trim()], ["sourceUrl", f.sourceUrl.value.trim()], ["note", f.note.value.trim()]].forEach(([k, v]) => { if (v) rec[k] = v; });
+    if (f.minInvest.value) rec.minInvest = Number(f.minInvest.value);
+    try {
+      const id = f.dataset.id;
+      if (id) { await FS.setDoc(FS.doc(db, "bondlist", id), rec); } else { await FS.addDoc(FS.collection(db, "bondlist"), rec); }
+      await audit(id ? "bonds.update" : "bonds.add", rec.issuer, `${rec.ytm}% · ${rec.platform} · ${rec.asOf}`);
+      BONDS = (await FS.getDocs(FS.collection(db, "bondlist"))).docs.map((d) => ({ id: d.id, ...d.data() })); renderBonds(); closeModal(); toast("Listing saved.");
+    } catch (err) { toast(nice(err), true); }
+  }
 }

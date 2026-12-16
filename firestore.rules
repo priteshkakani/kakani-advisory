@@ -154,6 +154,56 @@ service cloud.firestore {
     }
 
     // ------------------------------------------------------------ deposit rates shown on the FD comparison (public read, managers edit)
+    // ------------------------------------------------------------ insurance claim help requests (guidance only)
+    // Created only by a signed-in customer for themselves; readable by that customer and the team; status and
+    // customer-visible notes updated by managers and executives. No medical or identity documents are stored.
+    function claimStatuses() { return ['received', 'review', 'guidance', 'insurer', 'escalated', 'resolved', 'closed']; }
+    function claimCreateKeys() {
+      return ['claimId', 'uid', 'name', 'phone', 'email', 'insurer', 'policyType', 'claimType', 'issue', 'claimNo', 'amount', 'claimDate', 'summary',
+        'status', 'history', 'consent', 'consentVersion', 'consentAt', 'createdAt'];
+    }
+    match /claims/{id} {
+      allow create: if signedIn() && id.matches('^KC-[0-9]{6}-[A-Z0-9]{5}$')
+        && request.resource.data.keys().hasOnly(claimCreateKeys())
+        && request.resource.data.claimId == id && request.resource.data.uid == uid()
+        && str(request.resource.data.name, 100) && request.resource.data.name.size() >= 2
+        && request.resource.data.phone is string && request.resource.data.phone.matches('^[6-9][0-9]{9}$')
+        && optStr(request.resource.data, 'email', 120)
+        && str(request.resource.data.insurer, 80) && str(request.resource.data.policyType, 40) && str(request.resource.data.claimType, 40) && str(request.resource.data.issue, 60)
+        && optStr(request.resource.data, 'claimNo', 40) && optStr(request.resource.data, 'amount', 20) && optStr(request.resource.data, 'claimDate', 10)
+        && optStr(request.resource.data, 'summary', 600)
+        && request.resource.data.status == 'received' && request.resource.data.history == []
+        && request.resource.data.consent == true && str(request.resource.data.consentVersion, 20)
+        && now(request.resource.data.consentAt) && now(request.resource.data.createdAt);
+      allow read: if isTeam() || (signedIn() && resource.data.uid == uid());
+      allow update: if (isManager() || isExec())
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'history', 'customerNote', 'updatedAt', 'updatedBy', 'assignedTo', 'assignedName'])
+        && request.resource.data.status in claimStatuses()
+        && request.resource.data.history is list && request.resource.data.history.size() <= 60
+        && optStr(request.resource.data, 'customerNote', 500)
+        && request.resource.data.updatedBy == uid() && now(request.resource.data.updatedAt);
+      allow delete: if isFounder();
+    }
+
+    // ------------------------------------------------------------ bond listings (public read, managers write)
+    // Only listings taken from a SEBI-registered online bond platform or exchange, with source and time. Never invented.
+    match /bondlist/{b} {
+      allow read: if true;
+      allow delete: if isManager();
+      allow create, update: if isManager()
+        && request.resource.data.keys().hasOnly(['issuer', 'isin', 'type', 'rating', 'agency', 'coupon', 'ytm', 'maturity', 'freq', 'minInvest',
+             'secured', 'platform', 'source', 'sourceUrl', 'asOf', 'active', 'note', 'updatedAt', 'updatedBy'])
+        && str(request.resource.data.issuer, 100) && request.resource.data.issuer.size() > 1
+        && optStr(request.resource.data, 'isin', 12) && str(request.resource.data.type, 40) && str(request.resource.data.rating, 20)
+        && request.resource.data.ytm is number && request.resource.data.ytm > 0 && request.resource.data.ytm < 25
+        && request.resource.data.coupon is number && request.resource.data.coupon >= 0 && request.resource.data.coupon < 25
+        && str(request.resource.data.maturity, 10) && str(request.resource.data.freq, 20)
+        && str(request.resource.data.platform, 100) && request.resource.data.platform.size() > 1
+        && str(request.resource.data.source, 160) && optStr(request.resource.data, 'sourceUrl', 300)
+        && str(request.resource.data.asOf, 20) && request.resource.data.active is bool
+        && request.resource.data.updatedBy == uid() && now(request.resource.data.updatedAt);
+    }
+
     match /rates/{r} {
       allow read: if true;
       allow create, update: if isManager()

@@ -149,11 +149,72 @@ async def main():
         ok(await pg.locator("#crm-denied").is_visible(), "unknown account is denied CRM access")
         await ctx.close()
 
+        # ---- claim help: gate, submit, account status, CRM update
+        ctx = await ctx_for(b); pg = await ctx.new_page(); await pg.goto(base + "/claims/new/"); await pg.wait_for_timeout(900)
+        ok(await pg.locator("#claim-signin").is_visible() and not await pg.locator("#claim-new").is_visible(), "claim request needs sign-in")
+        await ctx.close()
+        useed = "window.__store={'users/u1':{name:'Asha Rao',phone:'+919876543210',email:'a@b.com'}};"
+        ctx = await ctx_for(b, "u1", "a@b.com", useed); pg = await ctx.new_page(); await pg.goto(base + "/claims/new/"); await pg.wait_for_timeout(1000)
+        f = pg.locator("#claim-new")
+        ok(await f.locator("[name=name]").input_value() == "Asha Rao", "claim form prefilled from profile")
+        await f.locator("[name=insurer]").select_option("Star Health"); await f.locator("[name=policyType]").select_option("Health")
+        await f.locator("[name=claimType]").select_option("Reimbursement"); await f.locator("[name=issue]").select_option("Claim delayed")
+        await f.locator("button[type=submit]").click(); await pg.wait_for_timeout(300)
+        ok(await pg.locator("#claim-msg").inner_text() != "" and not await pg.evaluate("window.__writes.some(w=>w[1].startsWith('claims/'))"), "claim needs consent")
+        await f.locator("[name=consent]").check(); await f.locator("button[type=submit]").click(); await pg.wait_for_timeout(600)
+        w = await pg.evaluate("(window.__writes.find(w=>w[1].startsWith('claims/'))||[])")
+        ok(bool(w) and w[2]["status"] == "received" and w[2]["uid"] == "u1" and w[2]["history"] == [] and w[1].split("/")[1].startswith("KC-") and w[2]["consent"] is True, "claim request saved with status received")
+        ok("KC-" in await pg.locator("#claim-new").inner_text(), "claim reference shown after save")
+        await ctx.close()
+        cseed = useed[:-2] + ",'claims/KC-261216-ABCDE':{claimId:'KC-261216-ABCDE',uid:'u1',name:'Asha Rao',phone:'9876543210',insurer:'Star Health',policyType:'Health',claimType:'Reimbursement',issue:'Claim delayed',status:'insurer',customerNote:'Sent the reminder letter to the TPA.',history:[{status:'review',at:'14 Dec 2026',note:'Reviewed policy'}],createdAt:{seconds:1765800000}},'claims/KC-261216-ZZZZZ':{claimId:'KC-261216-ZZZZZ',uid:'other',name:'X',insurer:'LIC',policyType:'Term',claimType:'Death claim',issue:'x',status:'received',history:[],createdAt:{seconds:1}}};"
+        ctx = await ctx_for(b, "u1", "a@b.com", cseed); pg = await ctx.new_page(); await pg.goto(base + "/account/#claims"); await pg.wait_for_timeout(1300)
+        t = await pg.locator("#acct-claims").inner_text()
+        ok("KC-261216-ABCDE" in t and "With insurer" in t and "reminder letter" in t and "KC-261216-ZZZZZ" not in t, "My Account shows own claim status and note only")
+        await ctx.close()
+        ctx = await ctx_for(b, OWNER, "o@x.com", cseed); pg = await ctx.new_page(); await pg.goto(base + "/admin/"); await pg.wait_for_timeout(1500)
+        await pg.click(".crm-tab[data-panel=p-claims]"); await pg.wait_for_timeout(200)
+        ok(await pg.locator("#crm-claims tr").count() == 2, "CRM lists claim requests")
+        await pg.locator("#crm-claims [data-claim='KC-261216-ABCDE']").click(); await pg.wait_for_timeout(200)
+        await pg.locator("#crm-claim-form [name=status]").select_option("escalated"); await pg.locator("#crm-claim-form [name=note]").fill("Complaint lodged on Bima Bharosa.")
+        await pg.locator("#crm-claim-form button[type=submit]").click(); await pg.wait_for_timeout(500)
+        st = await pg.evaluate("window.__store['claims/KC-261216-ABCDE']")
+        ok(st["status"] == "escalated" and st["history"][-1]["status"] == "escalated" and st["customerNote"].startswith("Complaint") and st["updatedBy"] == OWNER, "CRM status update writes history for the customer")
+        await ctx.close()
+
+        # ---- bonds: empty state without listings, live rows with source, quote request, calculator
+        ctx = await ctx_for(b); pg = await ctx.new_page(); await pg.goto(base + "/bonds/"); await pg.wait_for_timeout(900)
+        ok("No live bond quotes" in await pg.locator("#bx-rows").inner_text(), "bond explorer shows no invented listings")
+        ytm = await pg.locator("#bc-ytm").inner_text()
+        ok(ytm.startswith("9.0") or ytm.startswith("8.99"), f"bond calculator YTM at par equals coupon ({ytm})")
+        await ctx.close()
+        bseed = "window.__store={'bondlist/b1':{issuer:'Test Finance Ltd',type:'Corporate bond / NCD',rating:'AA',coupon:9.5,ytm:10.1,maturity:'2029-06-30',freq:'Monthly',minInvest:10000,platform:'Example OBPP',source:'copied',asOf:'2026-12-16T10:00',active:true},'bondlist/b2':{issuer:'Hidden Co',type:'PSU bond',rating:'AAA',coupon:7,ytm:7.2,maturity:'2030-01-01',freq:'Annual',platform:'X',source:'x',asOf:'2026-12-16T10:00',active:false}};"
+        ctx = await ctx_for(b, seed=bseed); pg = await ctx.new_page(); await pg.goto(base + "/bonds/"); await pg.wait_for_timeout(1000)
+        t = await pg.locator("#bx-rows").inner_text()
+        ok("Test Finance Ltd" in t and "Example OBPP" in t and "Hidden Co" not in t, "bond explorer shows active listings with source only")
+        await pg.select_option("#bx-rating", "AAA"); ok("Test Finance" not in await pg.locator("#bx-rows").inner_text(), "bond rating filter works")
+        await pg.select_option("#bx-rating", ""); await pg.locator(".bx-quote").first.click(); await pg.wait_for_timeout(300)
+        ok("Test Finance" in await pg.locator("#apply form.lead-form input[name=note]").input_value(), "Get quote prefills the enquiry")
+        await ctx.close()
+
+        # ---- loan finder, prepayment, credit health check, nav
+        ctx = await ctx_for(b); pg = await ctx.new_page(); await pg.goto(base + "/loans/"); await pg.wait_for_timeout(600)
+        ok(await pg.locator("#lf-out .lf-card").count() >= 1 and "₹" in await pg.locator("#lf-out").inner_text(), "loan finder gives estimates")
+        await pg.locator("#lf-form [name=purpose]").select_option("home"); await pg.wait_for_timeout(100)
+        ok("Home loan" in await pg.locator("#lf-out").inner_text(), "loan finder reacts to purpose")
+        ok("earlier" in await pg.locator("#prepay-out").inner_text() and "EMI falls" in await pg.locator("#bt-out").inner_text(), "prepayment and transfer calculators work")
+        await pg.goto(base + "/credit-score/"); await pg.wait_for_timeout(400)
+        a = await pg.locator("#sc-out").inner_text(); await pg.locator("#sc-form input[name=late][value='3']").check(); await pg.wait_for_timeout(100)
+        ok("Excellent" in a and "Needs work" in await pg.locator("#sc-out").inner_text(), "credit health check updates band")
+        labels = await pg.locator(".dd-toggle").all_text_contents()
+        ok([l.replace("▾", "").strip() for l in labels] == ["Investments", "Bonds & FDs", "Loans", "Credit Score", "Insurance", "Claims", "Credit Cards", "Learn"], f"nav tabs {labels}")
+        ok(await pg.locator(".topbar a[href='/support/']").count() == 1 and await pg.locator(".header-cta").inner_text() == "Talk to Expert", "Support and Talk to Expert on top")
+        await ctx.close()
+
         # ---- layout: no horizontal scroll
         for w in (360, 390, 768, 1366):
             ctx = await ctx_for(b, width=w); pg = await ctx.new_page(); bad = []
             for u in ["/", "/mutual-funds/", "/services/pms/", "/bonds/", "/fixed-deposits/compare-fd-rates/", "/loans/business-loan/", "/insurance/health-insurance/",
-                      "/legal/privacy-policy/", "/raipur/", "/calculators/", "/admin/", "/account/", "/nps/"]:
+                      "/legal/privacy-policy/", "/calculators/", "/admin/", "/account/", "/nps/", "/claims/", "/claims/new/", "/support/", "/loans/", "/credit-score/"]:
                 await pg.goto(base + u); await pg.wait_for_timeout(250)
                 if await pg.evaluate("document.documentElement.scrollWidth") > w + 1: bad.append(u)
             ok(not bad, f"no horizontal scroll at {w}px {bad}")
