@@ -203,7 +203,7 @@ async def main():
         a = await pg.locator("#sc-out").inner_text(); await pg.locator("#sc-form input[name=late][value='3']").check(); await pg.wait_for_timeout(100)
         ok("Excellent" in a and "Needs work" in await pg.locator("#sc-out").inner_text(), "credit health check updates band")
         labels = await pg.locator(".dd-toggle").all_text_contents()
-        ok([l.replace("▾", "").strip() for l in labels] == ["Insurance", "Loans", "Credit Score", "Credit Cards", "Investment", "Calculators"], f"nav tabs {labels}")
+        ok([l.replace("▾", "").strip() for l in labels] == ["Insurance", "Loans", "Credit Score", "Credit Cards", "Investment", "Calculators", "Support"], f"nav tabs {labels}")
         ok(await pg.locator(".topbar a[href='/support/']").count() == 1 and "Talk to Expert" in await pg.locator(".header-cta").text_content() and "My Account" in await pg.locator(".nav-signin").text_content(), "Talk to Expert and My Account on top")
         await ctx.close()
 
@@ -456,6 +456,22 @@ async def main():
         await pg.locator("[data-del]").first.click(); await pg.locator("[data-del]").first.click(); await pg.wait_for_timeout(300)
         ok(await pg.locator(".pf-row").count() == 3, "remove needs a second tap and removes")
         await pg.locator("#pf-tabs [data-t=policy]").click(); ok(await pg.locator(".pf-row").count() == 1, "portfolio type tabs filter")
+        await ctx.close()
+
+        # ---- Support menu and pages
+        ctx = await ctx_for(b, width=1366); pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
+        await pg.goto(base + "/"); await pg.locator(".sp-dd .dd-toggle").hover(); await pg.wait_for_timeout(300)
+        ok(await pg.locator(".sp-menu .sp-item").count() == 10 and await pg.locator(".sp-menu a[href='/support/verify-distributor/']").is_visible(), "Support menu: 10 items in 2 columns")
+        for u in ["track", "manage-policies", "preferences", "report-issue", "verify-distributor", "feedback", "call-back", "chat"]:
+            r = await pg.goto(base + f"/support/{u}/"); ok(r.status == 200 and await pg.locator("h1").count() == 1, f"support page {u}")
+        await pg.goto(base + "/support/verify-distributor/"); ok("ARN-373766" in await pg.locator(".sp-verify").inner_text() and "APRN10835" in await pg.locator(".sp-verify").inner_text(), "verify page shows ARN and APRN")
+        await pg.goto(base + "/support/report-issue/")
+        f = pg.locator("form[data-kind=support-issue]")
+        await f.locator("[name=name]").fill("Ravi K"); await f.locator("[name=phone]").fill("9876501234"); await f.locator("[name=note]").fill("Enquiry not answered yet")
+        await f.locator("[name=consent]").check(); await f.locator("button[type=submit]").click(); await pg.wait_for_timeout(700)
+        w = await pg.evaluate("Object.entries(window.__store||{}).filter(([k])=>k.startsWith('leads/')).map(([k,v])=>v)")
+        ok(any(x.get("form") == "support-issue" and x.get("topic") == "Enquiry not answered" and x.get("note") == "Enquiry not answered yet" for x in w), "report-issue form saves to CRM")
+        await pg.goto(base + "/support/"); ok(await pg.locator("#sp-hub .sp-item").count() == 9, "support hub lists help options")
         await ctx.close()
 
         # ---- layout: no horizontal scroll
