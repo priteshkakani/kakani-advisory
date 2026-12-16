@@ -1736,3 +1736,35 @@ body { background: #fff; }
 .topbar-inner { display: grid !important; grid-template-columns: 1fr; row-gap: .2rem; }
 .topbar-contact { display: flex; flex-wrap: wrap; align-items: center; width: 100%; }
 .auth-otp-soon { margin-top: .9rem; background: #f6f8fc; border-radius: 10px; padding: .7rem .9rem; font-size: .9rem; }
+
+/* ===== My portfolio (account page) ===== */
+.pf { background: #fff; border: 1px solid #e5eaf2; border-radius: 22px; padding: 1.6rem; margin-bottom: 2rem; box-shadow: 0 8px 30px rgba(15,35,70,.06); display: grid; gap: 1.2rem; }
+.pf-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; } .pf-head h2 { margin: 0; } .pf-head p { margin: .3rem 0 0; }
+.pf-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .9rem; }
+.pf-card { background: #f6f8fc; border-radius: 16px; padding: 1rem 1.1rem; display: grid; gap: .15rem; } .pf-card span { font-size: .85rem; color: #5b6b7c; }
+.pf-card b { font-size: 1.5rem; color: var(--navy); } .pf-card small { font-size: .8rem; color: #5b6b7c; }
+.pf-main { background: linear-gradient(135deg, #0b2540, #1d4ed8); } .pf-main span, .pf-main small { color: #cfdbe6; } .pf-main b { color: #fff; font-size: 1.9rem; }
+.pf-up { color: #15803d !important; } .pf-dn { color: #b91c1c !important; }
+.pf-bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: #eef2f8; } .pf-bar span { height: 100%; }
+.pf-legend { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-top: .6rem; font-size: .88rem; color: #4b5b6c; } .pf-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: .35rem; }
+.pf-alloc[hidden], .pf-due[hidden] { display: none; }
+.pf-due { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; background: #fff8ec; border: 1px solid #f6e3bd; border-radius: 12px; padding: .7rem 1rem; font-size: .9rem; }
+.pf-due span { background: #fff; border-radius: 999px; padding: .2rem .7rem; }
+.pf-tabs { display: flex; gap: .4rem; flex-wrap: wrap; border-bottom: 1px solid #e5eaf2; }
+.pf-tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: .6rem .8rem; font: inherit; color: #5b6b7c; cursor: pointer; }
+.pf-tabs button.is-on { color: var(--blue); border-bottom-color: var(--blue); font-weight: 700; } .pf-tabs small { background: #eef2f8; border-radius: 999px; padding: 0 .45rem; margin-left: .2rem; }
+.pf-list { display: grid; gap: .6rem; }
+.pf-row { display: grid; grid-template-columns: 44px 1fr auto auto; gap: .9rem; align-items: center; border: 1px solid #edf1f6; border-left: 4px solid var(--c); border-radius: 14px; padding: .85rem 1rem; }
+.pf-ic { width: 44px; height: 44px; border-radius: 12px; background: #f6f8fc; display: grid; place-items: center; font-size: 1.3rem; }
+.pf-nm b { display: block; color: var(--navy); } .pf-nm small { color: #5b6b7c; font-size: .83rem; }
+.pf-amt { text-align: right; } .pf-amt b { display: block; font-size: 1.08rem; } .pf-amt small { font-size: .83rem; color: #5b6b7c; }
+.pf-act { display: grid; gap: .2rem; } .pf-act .link-btn { font-size: .82rem; } .pf-del { color: #b91c1c; }
+@media (max-width: 640px) { .pf-row { grid-template-columns: 40px 1fr; } .pf-amt { text-align: left; grid-column: 2; } .pf-act { grid-column: 2; display: flex; gap: 1rem; } }
+.pf-empty { text-align: center; color: #5b6b7c; padding: 1.5rem; background: #f8fafc; border-radius: 14px; margin: 0; }
+.pf-box { max-width: 560px; } .pf-box form { display: grid; gap: .8rem; } .pf-box label { display: grid; gap: .3rem; font-size: .9rem; color: #3d4b5c; }
+.pf-box input, .pf-box select { padding: .65rem .8rem; border: 1px solid #d5dde8; border-radius: 10px; font: inherit; }
+.pf-box [hidden] { display: none !important; }
+.pf-kinds { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; } .pf-kinds button { border: 1px solid #d5dde8; background: #fff; border-radius: 999px; padding: .45rem .9rem; font: inherit; cursor: pointer; }
+.pf-kinds button.is-on { background: #eef3ff; border-color: var(--blue); color: var(--blue); font-weight: 600; }
+.pf-hits { display: grid; gap: .3rem; max-height: 220px; overflow: auto; } .pf-hits button { text-align: left; border: 1px solid #e5eaf2; background: #f8fafc; border-radius: 8px; padding: .5rem .7rem; font: inherit; font-size: .88rem; cursor: pointer; }
+.pf-hits button:hover { border-color: var(--blue); }
