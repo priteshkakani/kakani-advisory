@@ -274,7 +274,7 @@ async def main():
         ok(await pg.locator("#cmp-hl tbody tr:visible").count() == 2, "home loan filter by lender type")
         await pg.goto(base + "/loans/business-loan/"); await pg.wait_for_timeout(400)
         ok(await pg.locator("#cmp-bl tbody tr").count() == 6, "business loan comparator lists 6 lenders")
-        await pg.goto(base + "/mutual-funds/explore/"); await pg.wait_for_timeout(1200)
+        await pg.goto(base + "/mutual-funds/explore/"); await pg.wait_for_function("document.querySelectorAll('#mfx-list .mfx-card').length >= 28", timeout=10000)
         ok(await pg.locator("#mfx-list .mfx-card").count() == 28, "fund explorer loads every fund")
         ok("▲ 10.00%" in await pg.locator("#mfx-list .mfx-card").first.inner_text(), "fund explorer computes 1Y return")
         await pg.locator(".mfx-chip[data-cat='Small cap']").click(); await pg.wait_for_timeout(150)
@@ -285,7 +285,7 @@ async def main():
         await pg.keyboard.press("Escape")
         await pg.locator("#mfx-q").fill("test fund"); await pg.wait_for_timeout(900)
         ok(await pg.locator("#mfx-results .mfx-card").count() == 1, "fund search shows results")
-        await pg.goto(base + "/mutual-funds/small-cap-funds/"); await pg.wait_for_timeout(1000)
+        await pg.goto(base + "/mutual-funds/small-cap-funds/"); await pg.wait_for_function("document.querySelectorAll('#mfx-list .mfx-card').length >= 5", timeout=10000)
         ok(await pg.locator("#mfx-list .mfx-card").count() == 5, "small cap page presets its category")
         await ctx.close()
 
