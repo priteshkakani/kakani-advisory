@@ -38,9 +38,16 @@
       '<div class="mfx-act"><label class="hp-cmp"><input type="checkbox" class="mfx-pick"' + (on ? " checked" : "") + "> Add to compare</label>" +
       '<a class="btn btn-primary btn-sm" href="/services/mutual-funds/?fund=' + encodeURIComponent(f.name) + '#apply">Invest now ›</a></div></article>';
   }
+  var KEY = "kw-mfx-v1", TTL = 6 * 3600 * 1000, store = {};
+  try { store = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { store = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* storage full or blocked */ } }
   function load(code) {
     if (data[code]) return Promise.resolve(data[code]);
-    return fetch(API + code).then(function (r) { return r.json(); }).then(function (j) { data[code] = calc(j); return data[code]; });
+    var c = store[code];
+    if (c && Date.now() - c.t < TTL) { data[code] = c.f; return Promise.resolve(c.f); }
+    return fetch(API + code).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+      data[code] = calc(j); store[code] = { t: Date.now(), f: data[code] }; save(); return data[code];
+    });
   }
   function render() {
     var rows = funds.filter(function (f) { return !cat || f.cat === cat; }).filter(function (f) { return data[f.code]; });
@@ -53,18 +60,22 @@
     document.querySelectorAll(".mfx-chip").forEach(function (b) { b.classList.toggle("is-on", b.dataset.cat === cat); });
   }
   function get(code, tries) {
-    return load(code).catch(function () { return tries > 0 ? new Promise(function (r) { setTimeout(r, 800); }).then(function () { return get(code, tries - 1); }) : null; });
+    return load(code).catch(function () { return tries > 0 ? new Promise(function (r) { setTimeout(r, 1500 * (4 - tries)); }).then(function () { return get(code, tries - 1); }) : null; });
   }
   var queue = funds.slice(), done = 0;
   function worker() {
     var f = queue.shift();
     if (!f) return Promise.resolve();
-    return get(f.code, 2).then(function () { done++; if (done % 4 === 0) render(); return worker(); });
+    return get(f.code, 3).then(function () { done++; if (done % 4 === 0) render(); return worker(); });
   }
-  Promise.all([worker(), worker(), worker(), worker()]).then(function () {
+  function run() { queue = funds.filter(function (f) { return !data[f.code]; }); done = 0; return Promise.all([worker(), worker(), worker()]).then(function () {
     if (!Object.keys(data).length) { count.textContent = "Live NAVs could not be loaded right now. Please try again later or see amfiindia.com."; return; }
     render();
-  });
+    var miss = funds.filter(function (f) { return !data[f.code] && (!cat || f.cat === cat); }).length;
+    if (miss) { count.innerHTML += ' · ' + miss + ' could not load right now. <button type="button" class="link-btn mfx-retry">Retry</button>'; }
+  }); }
+  run();
+  count.addEventListener("click", function (e) { if (e.target.classList.contains("mfx-retry")) { count.textContent = "Loading…"; run(); } });
   document.querySelectorAll(".mfx-chip").forEach(function (b) { b.addEventListener("click", function () { cat = b.dataset.cat; render(); }); });
   sortSel.addEventListener("change", render);
 
