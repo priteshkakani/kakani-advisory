@@ -47,6 +47,22 @@ service cloud.firestore {
         && optStr(request.resource.data, 'amount', 30) && optStr(request.resource.data, 'note', 300);
     }
 
+    // Each signed-in user's own portfolio holdings: only that user can read or write them.
+    match /users/{u}/holdings/{hid} {
+      allow read, delete: if signedIn() && uid() == u;
+      allow create, update: if signedIn() && uid() == u
+        && request.resource.data.keys().hasOnly(['kind', 'name', 'note', 'code', 'units', 'invested', 'provider', 'amount', 'rate', 'start', 'maturity', 'payout',
+             'face', 'coupon', 'ptype', 'cover', 'premium', 'renew', 'value', 'createdAt', 'updatedAt'])
+        && request.resource.data.kind in ['mf', 'fd', 'bond', 'policy', 'other']
+        && str(request.resource.data.name, 120) && request.resource.data.name.size() > 0
+        && optStr(request.resource.data, 'note', 300) && optStr(request.resource.data, 'provider', 80) && optStr(request.resource.data, 'start', 10)
+        && optStr(request.resource.data, 'maturity', 10) && optStr(request.resource.data, 'renew', 10) && optStr(request.resource.data, 'payout', 20) && optStr(request.resource.data, 'ptype', 30)
+        && optNum(request.resource.data, 'code', 9999999) && optNum(request.resource.data, 'units', 100000000) && optNum(request.resource.data, 'invested', 10000000000)
+        && optNum(request.resource.data, 'amount', 10000000000) && optNum(request.resource.data, 'rate', 50) && optNum(request.resource.data, 'face', 10000000)
+        && optNum(request.resource.data, 'coupon', 50) && optNum(request.resource.data, 'cover', 100000000000) && optNum(request.resource.data, 'premium', 1000000000)
+        && optNum(request.resource.data, 'value', 10000000000);
+    }
+
     // ------------------------------------------------------------ staff and invites
     // The founder invites by Gmail address; the person signs in with that Google account and claims the role once.
     match /invites/{email} {

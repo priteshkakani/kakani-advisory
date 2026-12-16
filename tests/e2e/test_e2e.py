@@ -427,6 +427,37 @@ async def main():
         ok("gold loan" in await pg.locator(".el-h1").inner_text(), "wizard opens on gold loan")
         await ctx.close()
 
+        # ---- my portfolio on the account page (NAV API mocked)
+        import datetime as _dt
+        start = (_dt.date.today() - _dt.timedelta(days=365)).isoformat(); mat = (_dt.date.today() + _dt.timedelta(days=20)).isoformat()
+        pseed = useed[:-2] + (",'users/u1/holdings/h1':{kind:'mf',name:'Test Flexi Cap Fund',code:122640,units:100,invested:5000},"
+                 "'users/u1/holdings/h2':{kind:'fd',name:'Test Bank FD',provider:'Test Bank',amount:100000,rate:8,start:'" + start + "',maturity:'" + mat + "',payout:'cumulative'},"
+                 "'users/u1/holdings/h3':{kind:'policy',name:'Family health',provider:'Test Insurer',ptype:'Health',cover:1000000,premium:25000,renew:'" + mat + "'},"
+                 "'users/u2/holdings/x':{kind:'other',name:'Someone else',value:999}};")
+        ctx = await ctx_for(b, "u1", "a@b.com", pseed); pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
+        await pg.route("https://api.mfapi.in/**", lambda r: r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"},
+                       body='[{"schemeCode":122640,"schemeName":"Test Flexi Cap Fund - Regular Plan - Growth"}]' if "search" in r.request.url else '{"meta":{},"data":[{"date":"16-12-2026","nav":"80.00"}]}'))
+        await pg.goto(base + "/account/"); await pg.wait_for_timeout(1500)
+        ok(await pg.locator(".pf-row").count() == 3 and "Someone else" not in await pg.locator("#pf-list").inner_text(), "portfolio lists only my holdings")
+        v = await pg.locator("#pf-val").text_content()
+        ok(v == "₹1.16 L", "portfolio value = MF at live NAV (₹8,000) + FD with a year's interest (~₹1,08,243)")
+        ok("+" in await pg.locator("#pf-gain").text_content() and await pg.locator("#pf-cover").text_content() == "₹10.00 L", "gain and insurance cover shown")
+        ok("Test Bank FD matures in 20 days" in await pg.locator("#pf-due").inner_text() and "Family health renewal due" in await pg.locator("#pf-due").inner_text(), "upcoming maturity and renewal")
+        await pg.locator("#pf-add-btn").click(); await pg.locator("#pf-kinds [data-k=fd]").click()
+        await pg.locator("#pf-form [name=name]").fill("New FD"); await pg.locator("#pf-form [name=amount]").fill("50000"); await pg.locator("#pf-form [name=rate]").fill("7.5")
+        await pg.locator("#pf-form [name=start]").fill(_dt.date.today().isoformat()); await pg.locator("#pf-save").click(); await pg.wait_for_timeout(500)
+        ok(await pg.locator(".pf-row").count() == 4 and not await pg.locator("#pf-modal").is_visible(), "add FD to portfolio")
+        w = await pg.evaluate("Object.entries(window.__store).filter(([k,v])=>k.startsWith('users/u1/holdings/') && v.name==='New FD').map(([k,v])=>v)")
+        ok(w and w[0]["kind"] == "fd" and w[0]["amount"] == 50000 and "units" not in w[0], "FD saved with only FD fields")
+        await pg.locator("#pf-add-btn").click()
+        await pg.locator("#pf-q").fill("Test Flexi"); await pg.wait_for_timeout(700); await pg.locator("#pf-hits [data-code]").first.click()
+        ok((await pg.locator("#pf-form [name=name]").input_value()).startswith("Test Flexi"), "fund search fills the name")
+        await pg.keyboard.press("Escape")
+        await pg.locator("[data-del]").first.click(); await pg.locator("[data-del]").first.click(); await pg.wait_for_timeout(300)
+        ok(await pg.locator(".pf-row").count() == 3, "remove needs a second tap and removes")
+        await pg.locator("#pf-tabs [data-t=policy]").click(); ok(await pg.locator(".pf-row").count() == 1, "portfolio type tabs filter")
+        await ctx.close()
+
         # ---- layout: no horizontal scroll
         for w in (360, 390, 768, 1366):
             ctx = await ctx_for(b, width=w); pg = await ctx.new_page(); bad = []

@@ -99,6 +99,42 @@ def account_page():
           <div id="acct" hidden>
             <div class="acct-head"><h2>Hello, <span id="acct-name"></span></h2><p class="small-note">Signed in with <span id="acct-via"></span></p>
               <button class="btn btn-primary" id="signout" type="button">Sign Out</button></div>
+            <section class="pf" id="portfolio" aria-label="My portfolio">
+              <div class="pf-head"><div><h2>My portfolio</h2><p class="small-note">Add what you hold anywhere. Mutual funds update with the latest NAV; FDs grow with interest. Only you can see this.</p></div>
+                <button type="button" class="btn btn-accent" id="pf-add-btn">+ Add investment</button></div>
+              <div class="pf-sum">
+                <div class="pf-card pf-main"><span>Current value</span><b id="pf-val">₹0</b><small id="pf-asof"></small></div>
+                <div class="pf-card"><span>Invested</span><b id="pf-inv">₹0</b></div>
+                <div class="pf-card"><span>Total gain</span><b id="pf-gain">₹0</b><small id="pf-gainp"></small></div>
+                <div class="pf-card"><span>Insurance cover</span><b id="pf-cover">₹0</b><small id="pf-pols"></small></div>
+              </div>
+              <div class="pf-alloc" id="pf-alloc" hidden><div class="pf-bar" id="pf-bar"></div><div class="pf-legend" id="pf-legend"></div></div>
+              <div class="pf-due" id="pf-due" hidden></div>
+              <div class="pf-tabs" role="tablist" id="pf-tabs"></div>
+              <div class="pf-list" id="pf-list"><p class="pf-empty">Nothing added yet. Tap <b>+ Add investment</b> to start with a mutual fund, FD, bond or insurance policy.</p></div>
+              <p class="small-note">Values are estimates for your own tracking, not account statements. Mutual fund NAVs come from AMFI data via mfapi.in. Check your CAS, bank and insurer statements for exact figures. <a href="/expert-call/">Book a free portfolio review</a>.</p>
+              <div class="hp-modal" id="pf-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pf-mt"><div class="hp-modal-box pf-box">
+                <div class="hp-modal-head"><h3 id="pf-mt">Add investment</h3><button type="button" class="link-btn" data-close>Close ✕</button></div>
+                <div class="pf-kinds" id="pf-kinds"><button type="button" data-k="mf" class="is-on">📈 Mutual fund</button><button type="button" data-k="fd">🏦 FD</button><button type="button" data-k="bond">📜 Bond</button><button type="button" data-k="policy">🛡️ Insurance</button><button type="button" data-k="other">💼 Other</button></div>
+                <form id="pf-form" novalidate>
+                  <div data-for="mf"><label>Search fund<input id="pf-q" placeholder="e.g. Parag Parikh Flexi Cap" autocomplete="off"></label><div class="pf-hits" id="pf-hits"></div><input type="hidden" name="code"></div>
+                  <label data-for="mf fd bond policy other">Name<input name="name" maxlength="120" required></label>
+                  <label data-for="fd policy">Bank / insurer<input name="provider" maxlength="80"></label>
+                  <label data-for="policy">Policy type<select name="ptype"><option>Health</option><option>Term life</option><option>Life / endowment</option><option>ULIP</option><option>Motor</option><option>Other</option></select></label>
+                  <div class="form-row"><label data-for="mf bond">Units<input name="units" type="number" min="0" step="any"></label><label data-for="mf bond other">Amount invested (₹)<input name="invested" type="number" min="0" step="any"></label></div>
+                  <div class="form-row"><label data-for="fd">Deposit amount (₹)<input name="amount" type="number" min="0" step="any"></label><label data-for="fd">Interest rate (% p.a.)<input name="rate" type="number" min="0" max="50" step="0.01"></label></div>
+                  <div class="form-row"><label data-for="fd">Start date<input name="start" type="date"></label><label data-for="fd bond">Maturity date<input name="maturity" type="date"></label></div>
+                  <label data-for="fd">Interest<select name="payout"><option value="cumulative">Added to deposit (cumulative)</option><option value="payout">Paid out to me</option></select></label>
+                  <div class="form-row"><label data-for="bond">Face value per unit (₹)<input name="face" type="number" min="0" step="any"></label><label data-for="bond">Coupon (% p.a.)<input name="coupon" type="number" min="0" max="50" step="0.01"></label></div>
+                  <div class="form-row"><label data-for="policy">Sum assured / cover (₹)<input name="cover" type="number" min="0" step="any"></label><label data-for="policy">Yearly premium (₹)<input name="premium" type="number" min="0" step="any"></label></div>
+                  <label data-for="policy">Next renewal / premium date<input name="renew" type="date"></label>
+                  <label data-for="policy other">Current value (₹) <small>(fund or surrender value; optional for policies)</small><input name="value" type="number" min="0" step="any"></label>
+                  <label data-for="mf fd bond policy other">Note (optional)<input name="note" maxlength="300"></label>
+                  <p class="small-note" id="pf-msg" aria-live="polite"></p>
+                  <button type="submit" class="btn btn-accent btn-block" id="pf-save">Save</button>
+                </form>
+              </div></div>
+            </section>
             <div class="split split-top acct-grid">
               <form class="contact-form" id="acct-form" novalidate>
                 <h3>Profile</h3>
@@ -146,6 +182,7 @@ def account_page():
         </div>
       </section>
     </main>'''
+    main = main.replace("    </main>", f'      <script src="/assets/portfolio.js?v={B._v("assets/portfolio.js")}" defer></script>\n    </main>', 1)
     _page("account/index.html", f"My Account | {B.SITE}", main, "account")
 
 
