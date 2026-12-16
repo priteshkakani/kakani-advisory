@@ -1667,3 +1667,46 @@ body { background: #fff; }
 .fd-consent { display: flex; gap: .7rem; color: #5b6b7c; } .fd-consent input { width: 20px; height: 20px; flex: none; }
 .fd-err { color: #b91c1c; margin: 0; }
 .fd-lead .lead-form { box-shadow: none; padding: 0; }
+
+/* ===== Loan eligibility wizard (Paisabazaar pre-quotes style) ===== */
+.el-main { background: linear-gradient(180deg, #f3f7ff, #fff 60%); }
+.el-wrap { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem 4rem; display: grid; gap: 2rem; }
+@media (min-width: 960px) { .el-wrap { grid-template-columns: 1fr 300px; align-items: start; } }
+.el-card { background: #fff; border: 1px solid #e3e9f3; border-radius: 22px; padding: 1.6rem 1.8rem 2rem; box-shadow: 0 16px 44px rgba(15,35,70,.08); max-width: 640px; width: 100%; justify-self: center; }
+.el-prog { height: 6px; background: #eef2f8; border-radius: 999px; overflow: hidden; } .el-prog span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #2563eb, #4f46e5); transition: width .3s; }
+.el-nav { display: flex; justify-content: space-between; align-items: center; min-height: 2.2rem; margin: .4rem 0 .6rem; }
+.el-back { background: none; border: 0; color: #2563eb; font: inherit; font-weight: 600; cursor: pointer; } .el-step-n { color: #5b6b7c; font-size: .88rem; margin-left: auto; }
+.el-step { display: grid; gap: 1rem; } .el-step[hidden] { display: none; }
+.el-h1 { font-family: inherit; font-size: clamp(1.4rem, 3.2vw, 1.9rem); font-weight: 600; text-align: center; line-height: 1.35; }
+.el-h1 b { color: #1d4ed8; } #el-from { display: block; color: #4f46e5; font-size: .95rem; font-weight: 600; margin-top: .3rem; }
+.el-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; } .el-badges span { background: #fff8ec; border: 1px solid #f6e3bd; border-radius: 10px; padding: .45rem .8rem; font-size: .85rem; }
+.el-step h2 { font-family: inherit; font-size: 1.45rem; } .el-sub { margin: -.6rem 0 0; color: #5b6b7c; }
+.el-in { display: flex; align-items: center; gap: .6rem; border: 1.5px solid #d5dde8; border-radius: 12px; padding: .2rem 1rem; background: #fff; }
+.el-in:focus-within { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+.el-in input, .el-in select { flex: 1; border: 0; outline: none; font: inherit; font-size: 1.1rem; padding: .8rem 0; background: transparent; min-width: 0; }
+.el-in > span { color: #5b6b7c; font-weight: 600; } .el-ph > span { border-right: 1px solid #d5dde8; padding-right: .6rem; }
+.el-lab, .el-sel { display: grid; gap: 0; padding-top: .5rem; } .el-lab > span, .el-sel > span { font-size: .8rem; font-weight: 500; } .el-lab input, .el-sel select { padding: .3rem 0 .7rem; }
+.el-sel[hidden] { display: none; }
+.el-go { width: 100%; justify-content: center; background: #2f3fd6; color: #fff; padding: 1rem; font-size: 1.08rem; border-radius: 10px; } .el-go:hover { background: #2533b8; color: #fff; }
+.el-err { color: #b91c1c; margin: 0; } .el-err[hidden] { display: none; }
+.el-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .7rem; } .el-col { grid-template-columns: 1fr; }
+.el-opt { text-align: left; border: 1.5px solid #d5dde8; background: #fff; border-radius: 14px; padding: 1rem 1.1rem; font: inherit; font-size: 1.02rem; font-weight: 600; color: var(--navy); cursor: pointer; transition: .15s; }
+.el-opt small { display: block; font-weight: 400; color: #5b6b7c; font-size: .85rem; } .el-opt:hover, .el-opt.is-on { border-color: #2563eb; background: #eef3ff; }
+.el-chips { display: flex; flex-wrap: wrap; gap: .5rem; } .el-chips button { border: 1px solid #d5dde8; background: #f8fafc; border-radius: 999px; padding: .4rem .9rem; font: inherit; cursor: pointer; }
+.el-hi { margin: 0; font-size: 1.1rem; }
+.el-res { display: grid; text-align: center; gap: .3rem; background: linear-gradient(135deg, #eef3ff, #f5f0ff); border-radius: 18px; padding: 1.4rem; }
+.el-res span { color: #3d4b5c; } .el-res b { font-size: clamp(2rem, 6vw, 2.6rem); color: #1d4ed8; } .el-res small { color: #5b6b7c; }
+.el-kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .8rem; margin: 0; } .el-kv dt { font-size: .8rem; color: #5b6b7c; } .el-kv dd { margin: .15rem 0 0; font-weight: 700; color: var(--navy); }
+.el-flags p { background: #fff8ec; border-left: 4px solid #f2a541; border-radius: 8px; padding: .7rem .9rem; margin: .5rem 0; font-size: .93rem; }
+.el-lh { font-family: inherit; font-size: 1.15rem; margin-top: .6rem; } .el-lh[hidden] { display: none; }
+.el-lenders { display: grid; gap: .6rem; }
+.el-lend { display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; gap: .6rem; align-items: center; border: 1px solid #e5eaf2; border-radius: 12px; padding: .8rem 1rem; }
+.el-lend small, .el-lend span { display: block; font-size: .78rem; color: #5b6b7c; font-weight: 400; } .el-lend a { font-size: .82rem; }
+@media (max-width: 560px) { .el-lend { grid-template-columns: 1fr 1fr; } }
+.el-lead .el-prefilled { display: none; }
+.el-lead .lead-form { box-shadow: none; padding: 0; background: none; }
+.el-side { background: #fff; border: 1px solid #e3e9f3; border-radius: 18px; padding: 1.3rem; } .el-side h3 { font-family: inherit; } .el-side ol { padding-left: 1.2rem; display: grid; gap: .5rem; }
+.el-sticky { position: fixed; left: 50%; transform: translateX(-50%); bottom: 1rem; z-index: 55; display: flex; gap: 1rem; align-items: center; background: #1e2a78; color: #fff; padding: .55rem .6rem .55rem 1.2rem; border-radius: 999px; box-shadow: 0 12px 30px rgba(0,0,0,.25); font-size: .9rem; max-width: calc(100% - 7rem); }
+.el-sticky span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 760px) { .el-sticky { left: 1rem; transform: none; max-width: calc(100% - 6rem); } .el-sticky span { display: none; } }
+.el-promo { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; justify-content: space-between; background: #eef3ff; border: 1px solid #d6e2fa; border-radius: 14px; padding: 1rem 1.2rem; margin: 1.5rem 0; }
