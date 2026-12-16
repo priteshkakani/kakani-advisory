@@ -12,6 +12,7 @@ BOND_EXPLORER_T = '''      <section class="section bx" id="bond-explorer">
         <div class="wrap">
           <div class="section-head center"><p class="eyebrow">Bond explorer</p><h2>Browse bonds by yield, rating and tenure</h2>
             <p class="lede">Filter listed bonds and NCDs, compare yield to maturity, and request a quote. Listings appear only when they come from a SEBI-registered online bond platform, with the source and time shown on every row.</p></div>
+          <div class="demo-banner" hidden>🧪 <b>Demo mode.</b> Test bonds are shown, marked DEMO. They are not real offers; checkout is simulated and no money moves. <a href="/bonds/?demo=0">Exit demo</a></div>
           <div class="bq-bar" role="search">
             <span class="bq-label">Quick filters</span>
             <button type="button" class="bq-chip" data-q="min10k">Min inv ≤ ~₹10k</button>

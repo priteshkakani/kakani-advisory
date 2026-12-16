@@ -50,9 +50,52 @@ def build_all():
           <dl class="bo-calc"><div><dt>Yield to maturity</dt><dd id="bo-ytm">–</dd></div><div><dt>Amount payable</dt><dd id="bo-amt">–</dd></div><div><dt>Expected returns <span title="Total interest and principal if held to maturity, before tax. Indicative.">ⓘ</span></dt><dd id="bo-ret">–</dd></div></dl>
           <button type="button" class="link-btn bo-sched-btn" id="bo-sched-btn">👁 Repayment schedule</button>
           <button type="button" class="btn btn-accent btn-block" id="bo-invest">Invest now</button>
-          <p class="small-note">An enquiry, not an order. No payment is taken on this website.</p>
+          <p class="small-note" id="bo-inv-note">Review the order sheet next. No payment is taken on this website.</p>
         </aside>
       </div>
+      <div class="demo-banner" id="bo-demo" hidden>🧪 <b>Demo mode.</b> Test bond and simulated checkout. Not a real bond or offer; no money moves. <a href="/bonds/?demo=0">Exit demo</a></div>
+      <section class="bo-view" id="bo-order" hidden>
+        <div class="wrap">
+          <button type="button" class="link-btn bo-back2" data-view="detail">‹ Back to bond details</button>
+          <div class="bo-ohead"><span class="bo-logo" id="bo-o-logo" aria-hidden="true">₹</span><div><h2 class="bo-oh2" id="bo-o-name"></h2><div class="bo-otags" id="bo-o-tags"></div></div></div>
+          <div class="bo-osheet">
+            <dl class="bo-ogrid" id="bo-o-left"></dl>
+            <div class="bo-odet">
+              <div class="bo-odet-h"><b>Order details</b><span class="bo-oid">Order ID <b id="bo-o-id"></b></span></div>
+              <dl class="bo-olines" id="bo-o-lines"></dl>
+              <div class="bo-opay"><span>Amount payable<br><small>(inclusive of stamp duty)</small></span><b id="bo-o-total"></b></div>
+              <p class="small-note" id="bo-o-note"></p>
+            </div>
+          </div>
+          <div class="bo-oconfirm">
+            <label><input type="checkbox" id="bo-o-agree"> <span>I agree to the <a href="/legal/terms/" target="_blank">terms and conditions</a>. I confirm the details stated in this order sheet<span id="bo-o-agree-x">, and agree to complete the payment and settle as per the details above</span>.</span></label>
+            <button type="button" class="btn btn-accent" id="bo-o-go" disabled>Continue to payment</button>
+          </div>
+        </div>
+      </section>
+      <section class="bo-view" id="bo-payv" hidden>
+        <div class="wrap bo-pwrap">
+          <button type="button" class="link-btn bo-back2" data-view="order">‹ Back to order sheet</button>
+          <h2 class="bo-ph">Complete payment</h2>
+          <div class="bo-pamt"><span>Amount payable</span><b id="bo-p-amt"></b></div>
+          <h2 class="bo-psub">Select payment method</h2>
+          <label class="bo-pm"><input type="radio" name="bo-pm" value="upi" checked> <span>Pay with UPI <em>Recommended</em></span></label>
+          <div class="bo-pbox" data-pm="upi"><p class="bo-bank">🏦 Demo Bank Ltd <span>****0000</span></p><p class="bo-plimit">✔ Payment up to ₹5,00,000 supported</p><p>Please complete the payment on your UPI app from this registered bank account.</p></div>
+          <label class="bo-pm"><input type="radio" name="bo-pm" value="nb"> <span>Proceed with netbanking</span></label>
+          <div class="bo-pbox" data-pm="nb" hidden><label>Your registered bank<select id="bo-nb"><option>Demo Bank Ltd ****0000</option></select></label><p>You will be taken to your bank's netbanking page to approve the payment.</p></div>
+          <button type="button" class="btn btn-accent btn-block" id="bo-p-go">🛡 Pay securely via UPI</button>
+          <p class="small-note bo-pc">Your order will be raised after successful payment.</p>
+          <div class="bo-proc" id="bo-proc" hidden><span class="bo-spin"></span><p>Waiting for approval on your UPI app…</p></div>
+        </div>
+      </section>
+      <section class="bo-view" id="bo-done" hidden>
+        <div class="wrap bo-pwrap" style="text-align:center">
+          <div class="bo-tick">✓</div><h2 class="bo-ph">Payment successful</h2>
+          <p>Order <b id="bo-d-id"></b> for <b id="bo-d-units"></b> of <b id="bo-d-name"></b> is placed. Units will be credited to your demat account on the settlement date, <b id="bo-d-settle"></b>.</p>
+          <p class="bo-demo-note">Demo: this was a simulation. No payment was taken and no order was placed.</p>
+          <div class="rm-act" style="justify-content:center"><button type="button" class="btn btn-ghost-dark" id="bo-d-rcpt">⤓ Order receipt</button><a class="btn btn-accent" href="/bonds/?demo=1#bond-explorer">Explore more bonds</a></div>
+        </div>
+      </section>
       <section class="section" id="bo-missing" hidden><div class="wrap narrow"><h2>This bond is no longer listed</h2><p>It may have been sold out or withdrawn. <a href="/bonds/#bond-explorer">See all bonds</a> or ask us for current options.</p></div></section>
       <div class="hp-modal" id="bo-modal" hidden role="dialog" aria-modal="true" aria-label="Repayment schedule"><div class="hp-modal-box"><div class="hp-modal-head"><h3>Indicative repayment schedule</h3><button type="button" class="link-btn" data-close>Close ✕</button></div><div id="bo-sched"></div><p class="small-note">Calculated from the coupon, frequency and maturity for the units you selected; the issuer's schedule in the information memorandum is final. Before TDS.</p></div></div>
       <div class="hp-modal" id="bo-lead" hidden role="dialog" aria-modal="true" aria-label="Invest enquiry"><div class="hp-modal-box"><div class="hp-modal-head"><h3>Invest in <span id="bo-lead-name"></span></h3><button type="button" class="link-btn" data-close>Close ✕</button></div>
