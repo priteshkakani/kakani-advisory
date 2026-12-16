@@ -206,7 +206,7 @@ async def main():
         a = await pg.locator("#sc-out").inner_text(); await pg.locator("#sc-form input[name=late][value='3']").check(); await pg.wait_for_timeout(100)
         ok("Excellent" in a and "Needs work" in await pg.locator("#sc-out").inner_text(), "credit health check updates band")
         labels = await pg.locator(".dd-toggle").all_text_contents()
-        ok([l.replace("▾", "").strip() for l in labels] == ["Insurance Products", "Loans & Cards", "Investments", "Claim", "Support"], f"nav tabs {labels}")
+        ok([l.replace("▾", "").strip() for l in labels] == ["Insurance", "Loans", "Credit Score", "Credit Cards", "Investment", "Calculators"], f"nav tabs {labels}")
         ok(await pg.locator(".topbar a[href='/support/']").count() == 1 and "Talk to Expert" in await pg.locator(".header-cta").text_content() and "My Account" in await pg.locator(".nav-signin").text_content(), "Talk to Expert and My Account on top")
         await ctx.close()
 
@@ -255,6 +255,38 @@ async def main():
         ok(bool(w) and w[2]["members"] == "Self 34, Spouse 31" and w[2]["form"] == "health-quote" and "gender" not in w[2] and "mem" not in w[2] and "HDFC ERGO" in w[2]["note"], "health journey saves enquiry with members and plan")
         await pg.goto(base + "/insurance/"); await pg.wait_for_timeout(300)
         ok(await pg.locator(".pg-tile").count() == 14 and await pg.locator("#advantage").count() == 1 and await pg.locator("#get-app [data-install]").count() == 1, "insurance home: product grid, advantage, app")
+        await ctx.close()
+
+        # ---- two-level loans menu, home/business loan comparators, mutual fund explorer (API mocked)
+        ctx = await ctx_for(b); pg = await ctx.new_page()
+        fx = {"meta": {"scheme_name": "Test Flexi Cap Fund - Regular Plan - Growth", "fund_house": "Test AMC", "scheme_category": "Equity Scheme - Flexi Cap Fund"},
+              "data": [{"date": f"16-12-{2026 - y}", "nav": str(100 / (1.1 ** y))} for y in range(0, 7)]}
+        import json as _j
+        await pg.route("https://api.mfapi.in/**", lambda r: r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"},
+                       body=_j.dumps([{"schemeCode": 1, "schemeName": "Test Fund - Regular Plan - Growth"}]) if "search" in r.request.url else _j.dumps(fx)))
+        await pg.set_viewport_size({"width": 1366, "height": 900}); await pg.goto(base + "/loans/")
+        await pg.locator(".dd-toggle", has_text="Loans").hover(); await pg.wait_for_timeout(300)
+        await pg.locator(".m2-tab", has_text="Business loan").first.hover(); await pg.wait_for_timeout(200)
+        ok(await pg.locator(".m2-pane.is-on a[href='/loans/mudra-loan/']").first.is_visible(), "loans menu switches to business loan columns")
+        await pg.goto(base + "/loans/home-loan/"); await pg.wait_for_timeout(400)
+        ok(await pg.locator("#cmp-hl tbody tr").count() == 9, "home loan comparator lists 9 lenders")
+        await pg.locator("#cmp-hl .cmp-f[value='Housing finance company']").check(); await pg.wait_for_timeout(150)
+        ok(await pg.locator("#cmp-hl tbody tr:visible").count() == 2, "home loan filter by lender type")
+        await pg.goto(base + "/loans/business-loan/"); await pg.wait_for_timeout(400)
+        ok(await pg.locator("#cmp-bl tbody tr").count() == 6, "business loan comparator lists 6 lenders")
+        await pg.goto(base + "/mutual-funds/explore/"); await pg.wait_for_timeout(1200)
+        ok(await pg.locator("#mfx-list .mfx-card").count() == 28, "fund explorer loads every fund")
+        ok("▲ 10.00%" in await pg.locator("#mfx-list .mfx-card").first.inner_text(), "fund explorer computes 1Y return")
+        await pg.locator(".mfx-chip[data-cat='Small cap']").click(); await pg.wait_for_timeout(150)
+        ok(await pg.locator("#mfx-list .mfx-card").count() == 5, "fund category filter")
+        boxes = pg.locator("#mfx-list .mfx-pick")
+        await boxes.nth(0).check(); await boxes.nth(1).check(); await pg.locator(".mfx-go").click(); await pg.wait_for_timeout(150)
+        ok(await pg.locator(".mfx-modal").is_visible() and await pg.locator(".mfx-cmp th").count() >= 10, "fund compare modal")
+        await pg.keyboard.press("Escape")
+        await pg.locator("#mfx-q").fill("test fund"); await pg.wait_for_timeout(900)
+        ok(await pg.locator("#mfx-results .mfx-card").count() == 1, "fund search shows results")
+        await pg.goto(base + "/mutual-funds/small-cap-funds/"); await pg.wait_for_timeout(1000)
+        ok(await pg.locator("#mfx-list .mfx-card").count() == 5, "small cap page presets its category")
         await ctx.close()
 
         # ---- layout: no horizontal scroll

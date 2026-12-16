@@ -1229,3 +1229,9 @@ window.addEventListener("load", () => {
     var n = b.closest(".appx") && b.closest(".appx").querySelector(".appx-note"); if (n) n.hidden = false;
   });
 })();
+
+/* two-level mega menu: hovering or focusing a group shows its columns */
+document.querySelectorAll(".dd-menu.mega2").forEach((m) => {
+  const show = (i) => { m.querySelectorAll("[data-p]").forEach((el) => el.classList.toggle("is-on", el.dataset.p === i)); };
+  m.querySelectorAll(".m2-tab").forEach((t) => { t.addEventListener("mouseenter", () => show(t.dataset.p)); t.addEventListener("focus", () => show(t.dataset.p)); });
+});

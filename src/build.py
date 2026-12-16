@@ -284,6 +284,8 @@ def write(rel, html):
     html = tools.enhance(rel, html)
     import compare
     html = compare.enhance(rel, html)
+    import mfx
+    html = mfx.enhance(rel, html)
     import pbui
     html = pbui.enhance(rel, html)
     html = compliance.apply(rel, html)
@@ -934,4 +936,6 @@ if __name__ == "__main__":
     tools.build_all()
     import compare
     compare.build_all()
+    import mfx
+    mfx.build_all()
     sitemap()

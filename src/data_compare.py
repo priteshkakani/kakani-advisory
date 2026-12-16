@@ -70,3 +70,33 @@ GENERAL = [
     ("Cholamandalam MS General Insurance", 87.08, 6.73, 621734), ("ICICI Lombard General Insurance", 85.82, 8.77, 3272809), ("Raheja QBE General Insurance", 85.53, 3.00, 30689),
     ("Zurich Kotak General Insurance", 85.07, 3.94, 257311), ("Tata AIG General Insurance", 84.07, 2.93, 2323605), ("Navi General Insurance", 80.34, 19.03, 9390),
 ]
+
+# Home loans: published rate ranges as tabulated by secondary sites in Dec 2026. Not verified on lenders' pages.
+PV = ("Propvate home loan rate table (Dec 2026)", "https://propvate.com/home-loan-interest-rates", "2026-12-16")
+UMH = ("UrbanMoney home loan rates (Dec 2026)", "https://www.urbanmoney.com/home-loan/interest-rate", "2026-12-16")
+FP = ("FinancePaisa rate comparison (Nov 2026)", "https://www.financepaisa.com/home-loan/interest-rates", "2026-12-16")
+# lender, type, min, max, fee text, max tenure (yrs), source
+HOME_LOANS = [
+    ("State Bank of India", "Public sector bank", 7.50, 8.70, "0.35% (min ₹2,000, max ₹10,000) + GST", 30, PV),
+    ("Bank of Baroda", "Public sector bank", 7.45, 9.20, None, 30, PV),
+    ("Punjab National Bank", "Public sector bank", 7.40, 11.35, None, None, UMH),
+    ("HDFC Bank", "Private bank", 7.90, 9.40, "Up to 0.50% or ₹3,000, whichever is higher, + GST", 30, PV),
+    ("ICICI Bank", "Private bank", 7.70, 9.80, "0.50%–2.00% + GST", 30, PV),
+    ("Axis Bank", "Private bank", 8.00, 9.40, None, 30, PV),
+    ("Kotak Mahindra Bank", "Private bank", 7.60, 12.00, "0.5% salaried, 1% self-employed", None, FP),
+    ("LIC Housing Finance", "Housing finance company", 7.50, 9.50, "0.25%–0.50% (max ₹15,000) + GST", 30, PV),
+    ("PNB Housing Finance", "Housing finance company", 7.75, 9.95, None, None, UMH),
+]
+HL_NOTE = "Published rate ranges, not offers. Home loan rates are linked to an external benchmark (mostly the repo rate), so they move when the RBI changes the repo rate; the RBI raised it on 4 Dec 2026 and some ranges above may be older. Your rate depends on your credit score, income, loan-to-value and property."
+
+KT = ("Keiritech rate tracker, read from lender sites (26 Oct 2026)", "https://keiritech.com/funding-desk/rates/business-loan", "2026-10-26")
+# lender, type, min, max, max amount (₹ lakh), source
+BIZ_LOANS = [
+    ("HDFC Bank", "Private bank", 10.75, 22.50, 75, KT),
+    ("ICICI Bank", "Private bank", 13.00, 17.50, 100, KT),
+    ("Kotak Mahindra Bank", "Private bank", 9.50, None, None, KT),
+    ("Tata Capital", "NBFC", 12.00, 30.00, 75, KT),
+    ("Bajaj Finance", "NBFC", 14.00, 23.50, 80, KT),
+    ("Lendingkart", "NBFC", 15.00, 30.00, 200, KT),
+]
+BL_NOTE = "Unsecured (collateral-free) business loan ranges, not offers. Your rate depends on turnover, business vintage, ITRs, GST filings and credit score. Processing fees on business loans are often 1%–3% plus GST; check the Key Fact Statement."
