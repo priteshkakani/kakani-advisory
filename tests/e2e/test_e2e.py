@@ -206,8 +206,8 @@ async def main():
         a = await pg.locator("#sc-out").inner_text(); await pg.locator("#sc-form input[name=late][value='3']").check(); await pg.wait_for_timeout(100)
         ok("Excellent" in a and "Needs work" in await pg.locator("#sc-out").inner_text(), "credit health check updates band")
         labels = await pg.locator(".dd-toggle").all_text_contents()
-        ok([l.replace("▾", "").strip() for l in labels] == ["Investments", "Bonds & FDs", "Loans", "Credit Score", "Insurance", "Claims", "Credit Cards", "Learn"], f"nav tabs {labels}")
-        ok(await pg.locator(".topbar a[href='/support/']").count() == 1 and await pg.locator(".header-cta").inner_text() == "Talk to Expert", "Support and Talk to Expert on top")
+        ok([l.replace("▾", "").strip() for l in labels] == ["Insurance Products", "Loans & Cards", "Investments", "Claim", "Support"], f"nav tabs {labels}")
+        ok(await pg.locator(".topbar a[href='/support/']").count() == 1 and "Talk to Expert" in await pg.locator(".header-cta").text_content() and "My Account" in await pg.locator(".nav-signin").text_content(), "Talk to Expert and My Account on top")
         await ctx.close()
 
         # ---- comparators: checkbox filter, checkbox sort, header sort, side-by-side
@@ -230,11 +230,38 @@ async def main():
         ok(await pg.locator("#cmp-gen tbody tr:not([hidden])").count() == 4, "general insurers PSU filter")
         await ctx.close()
 
+        # ---- health plans: tabs, sector, add to compare, members journey saves an enquiry
+        ctx = await ctx_for(b); pg = await ctx.new_page(); await pg.goto(base + "/insurance/health-insurance/"); await pg.wait_for_timeout(600)
+        vis = lambda: pg.locator(".hp-card:not([hidden])").count()
+        n_ind = await vis(); await pg.click(".hp-tab[data-t='S']"); n_sen = await vis()
+        ok(n_ind == 6 and n_sen == 2, f"plan tabs filter ({n_ind}, {n_sen})")
+        await pg.check("input[name='hp-sector'][value='Public']"); ok(await vis() == 0 and await pg.locator(".hp-empty").is_visible(), "public insurer filter shows honest empty state")
+        await pg.check("input[name='hp-sector'][value='Private']"); await pg.click(".hp-tab[data-t='I']")
+        boxes = pg.locator(".hp-card:not([hidden]) .hp-cmp-box")
+        await boxes.nth(0).check(); ok(await pg.locator(".hp-tray").is_visible() and await pg.locator(".hp-tray-go").is_disabled(), "compare tray opens; needs 2 plans")
+        await boxes.nth(1).check(); await boxes.nth(2).check(); await boxes.nth(3).click()
+        ok(await pg.locator(".hp-cmp-box:checked").count() == 3, "compare limited to 3 plans")
+        await pg.click(".hp-tray-go"); await pg.wait_for_timeout(200)
+        ok(await pg.locator(".hp-modal").is_visible() and await pg.locator(".hp-cmp-t th").count() >= 4, "compare modal shows plans side by side")
+        await pg.keyboard.press("Escape"); ok(not await pg.locator(".hp-modal").is_visible(), "compare modal closes")
+        await pg.locator(".hp-card .hp-quote").first.click(); await pg.wait_for_timeout(400)
+        await pg.check("input[name='mem'][value='Spouse']"); await pg.click(".mj-step[data-step='1'] .mj-next")
+        ok(await pg.locator(".mj-ages input").count() == 2, "journey asks age per selected member")
+        await pg.locator(".mj-ages input").nth(0).fill("34"); await pg.locator(".mj-ages input").nth(1).fill("31"); await pg.fill("#mj [name=city]", "Nagpur")
+        await pg.click(".mj-step[data-step='2'] .mj-next")
+        await pg.fill("#mj [name=name]", "Ravi Shah"); await pg.fill("#mj [name=phone]", "9876501234"); await pg.check("#mj [name=consent]")
+        await pg.click("#mj button[type=submit]"); await pg.wait_for_timeout(900)
+        w = await pg.evaluate("(window.__writes.find(w=>w[1].startsWith('leads/'))||[])")
+        ok(bool(w) and w[2]["members"] == "Self 34, Spouse 31" and w[2]["form"] == "health-quote" and "gender" not in w[2] and "mem" not in w[2] and "HDFC ERGO" in w[2]["note"], "health journey saves enquiry with members and plan")
+        await pg.goto(base + "/insurance/"); await pg.wait_for_timeout(300)
+        ok(await pg.locator(".pg-tile").count() == 14 and await pg.locator("#advantage").count() == 1 and await pg.locator("#get-app [data-install]").count() == 1, "insurance home: product grid, advantage, app")
+        await ctx.close()
+
         # ---- layout: no horizontal scroll
         for w in (360, 390, 768, 1366):
             ctx = await ctx_for(b, width=w); pg = await ctx.new_page(); bad = []
             for u in ["/", "/mutual-funds/", "/services/pms/", "/bonds/", "/fixed-deposits/compare-fd-rates/", "/loans/business-loan/", "/insurance/health-insurance/",
-                      "/legal/privacy-policy/", "/calculators/", "/admin/", "/account/", "/nps/", "/claims/", "/claims/new/", "/support/", "/loans/", "/credit-score/", "/loans/personal-loan/", "/insurance/compare-insurers/"]:
+                      "/legal/privacy-policy/", "/calculators/", "/admin/", "/account/", "/nps/", "/claims/", "/claims/new/", "/support/", "/loans/", "/credit-score/", "/loans/personal-loan/", "/insurance/compare-insurers/", "/insurance/"]:
                 await pg.goto(base + u); await pg.wait_for_timeout(250)
                 if await pg.evaluate("document.documentElement.scrollWidth") > w + 1: bad.append(u)
             ok(not bad, f"no horizontal scroll at {w}px {bad}")

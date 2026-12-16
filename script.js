@@ -1139,3 +1139,93 @@ window.addEventListener("load", () => {
     apply();
   });
 })();
+
+/* ---- Health members journey (enquiry), plan tabs, Add to compare tray and modal, app install ---- */
+(function () {
+  var mj = document.getElementById("mj");
+  if (mj) {
+    var steps = mj.querySelectorAll(".mj-step"), at = 0;
+    var show = function (i) { at = i; steps.forEach(function (s, k) { s.hidden = k !== i; }); };
+    var mems = function () { return Array.prototype.slice.call(document.querySelectorAll('input[name="mem"]:checked')).map(function (c) { return c.value; }); };
+    mj.addEventListener("click", function (e) {
+      if (e.target.closest(".mj-back")) { show(at - 1); return; }
+      if (!e.target.closest(".mj-next")) return;
+      if (at === 0) {
+        var m = mems(); if (!m.length) { alertBox("Select at least one member."); return; }
+        var box = mj.querySelector(".mj-ages"), old = {};
+        box.querySelectorAll("input").forEach(function (i) { old[i.dataset.m] = i.value; });
+        box.innerHTML = m.map(function (x) { return '<label>' + x + ' age<input type="number" form="mj-x" min="0" max="99" data-m="' + x + '" value="' + (old[x] || "") + '" required></label>'; }).join("");
+        show(1);
+      } else if (at === 1) {
+        var ages = mj.querySelectorAll(".mj-ages input"), bad = false;
+        ages.forEach(function (i) { if (i.value === "" || +i.value < 0 || +i.value > 99) bad = true; });
+        if (bad) { alertBox("Enter an age for each member."); return; }
+        if (!mj.city.value.trim()) { alertBox("Enter your city."); return; }
+        var g = (document.querySelector('input[name="gender"]:checked') || {}).value || "";
+        mj.members.value = Array.prototype.map.call(ages, function (i) { return i.dataset.m + " " + i.value; }).join(", ").slice(0, 200);
+        mj.note.value = ("Health plan comparison. Proposer: " + g + ". Plans of interest: " + (mj.dataset.plans || "any")).slice(0, 500);
+        show(2);
+      }
+    });
+    function alertBox(t) { var o = mj.querySelector(".cf-out"); if (!o) { o = document.createElement("div"); o.className = "cf-out"; mj.appendChild(o); } o.innerHTML = '<p class="cf-err">' + t + "</p>"; }
+    mj.addEventListener("submit", function (e) { e.preventDefault(); if (window.kwSubmitLead) window.kwSubmitLead(mj, { form: "health-quote" }); });
+    document.addEventListener("click", function (e) {
+      var q = e.target.closest(".hp-quote"); if (!q) return;
+      mj.dataset.plans = q.dataset.planName; show(0);
+      mj.scrollIntoView({ behavior: "smooth" });
+    });
+  }
+
+  var list = document.querySelector(".hp-list");
+  if (list) {
+    var tab = "I", sector = "Private";
+    var cards = Array.prototype.slice.call(list.querySelectorAll(".hp-card"));
+    var filt = function () {
+      var n = 0;
+      cards.forEach(function (c) { var ok = c.dataset.types.indexOf(tab) > -1 && c.dataset.sector === sector; c.hidden = !ok; if (ok) n++; });
+      list.querySelector(".hp-empty").hidden = n > 0;
+    };
+    document.querySelectorAll(".hp-tab").forEach(function (b) { b.addEventListener("click", function () { document.querySelectorAll(".hp-tab").forEach(function (x) { x.classList.toggle("is-on", x === b); }); tab = b.dataset.t; filt(); }); });
+    document.querySelectorAll('input[name="hp-sector"]').forEach(function (r) { r.addEventListener("change", function () { sector = r.value; filt(); }); });
+    filt();
+    var tray = document.querySelector(".hp-tray"), modal = document.querySelector(".hp-modal");
+    var picked = function () { return cards.filter(function (c) { return c.querySelector(".hp-cmp-box").checked; }).map(function (c) { return JSON.parse(c.dataset.plan); }); };
+    var esc = function (t) { var d = document.createElement("div"); d.textContent = t == null ? "" : String(t); return d.innerHTML; };
+    var drawTray = function () {
+      var p = picked(); tray.hidden = p.length === 0;
+      tray.querySelector(".hp-tray-items").innerHTML = p.map(function (x) { return '<span class="hp-chip">' + esc(x.ins + " " + x.plan) + ' <button type="button" data-rm="' + x.id + '" aria-label="Remove">✕</button></span>'; }).join("") + (p.length < 3 ? '<span class="hp-chip hp-chip-empty">Add ' + (3 - p.length) + ' more</span>' : "");
+      tray.querySelector(".hp-tray-go").disabled = p.length < 2;
+    };
+    list.addEventListener("change", function (e) {
+      if (!e.target.classList.contains("hp-cmp-box")) return;
+      if (picked().length > 3) { e.target.checked = false; }
+      e.target.closest(".hp-card").classList.toggle("is-picked", e.target.checked);
+      drawTray();
+    });
+    tray.addEventListener("click", function (e) {
+      var rm = e.target.closest("[data-rm]");
+      if (rm) { var b = list.querySelector('.hp-cmp-box[value="' + rm.dataset.rm + '"]'); b.checked = false; b.closest(".hp-card").classList.remove("is-picked"); drawTray(); }
+      if (e.target.closest(".hp-tray-clear")) { list.querySelectorAll(".hp-cmp-box").forEach(function (b) { b.checked = false; b.closest(".hp-card").classList.remove("is-picked"); }); drawTray(); }
+      if (e.target.closest(".hp-tray-go")) {
+        var p = picked(), max = Math.max.apply(null, p.map(function (x) { return x.feats.length; }));
+        var rows = '<tr><th>Plan</th>' + p.map(function (x) { return "<th>" + esc(x.ins) + "<br><b>" + esc(x.plan) + "</b></th>"; }).join("") + "</tr>";
+        rows += "<tr><th>Insurer claims paid FY2024-25</th>" + p.map(function (x) { return "<td><b>" + (x.csr ? x.csr.toFixed(2) + "%" : "–") + "</b></td>"; }).join("") + "</tr>";
+        for (var i = 0; i < max; i++) rows += "<tr><th>" + (i === 0 ? "Key features" : "") + "</th>" + p.map(function (x) { return "<td>" + esc(x.feats[i] || "") + "</td>"; }).join("") + "</tr>";
+        rows += "<tr><th>Premium</th>" + p.map(function (x) { return '<td><button type="button" class="btn btn-cta btn-sm hp-quote" data-plan-name="' + esc(x.ins + " " + x.plan) + '">Check premium ›</button></td>'; }).join("") + "</tr>";
+        rows += "<tr><th>Source</th>" + p.map(function (x) { return '<td class="small-note">' + esc(x.src) + "</td>"; }).join("") + "</tr>";
+        modal.querySelector(".hp-modal-body").innerHTML = '<div class="table-wrap"><table class="mk-table hp-cmp-t">' + rows + "</table></div>";
+        modal.hidden = false; document.body.classList.add("hp-noscroll");
+      }
+    });
+    modal.addEventListener("click", function (e) { if (e.target === modal || e.target.closest(".hp-modal-x") || e.target.closest(".hp-quote")) { modal.hidden = true; document.body.classList.remove("hp-noscroll"); } });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) { modal.hidden = true; document.body.classList.remove("hp-noscroll"); } });
+  }
+
+  var deferred = null;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-install]"); if (!b) return;
+    if (deferred) { deferred.prompt(); deferred = null; return; }
+    var n = b.closest(".appx") && b.closest(".appx").querySelector(".appx-note"); if (n) n.hidden = false;
+  });
+})();

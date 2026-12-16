@@ -54,8 +54,7 @@ async function start() {
   const updateNav = () => {
     $$(".nav-signin").forEach((a) => {
       a.hidden = false;
-      if (user) { a.textContent = "My Account"; a.href = "/account/"; }
-      else { a.textContent = "Sign In"; a.href = "/login/?next=" + encodeURIComponent(location.pathname); }
+      a.href = user ? "/account/" : "/login/?next=/account/";
     });
   };
 
