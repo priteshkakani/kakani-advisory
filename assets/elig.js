@@ -72,7 +72,9 @@
       var want = Math.min(need, max), wantEmi = want ? want * (t.rate / 1200) / (1 - Math.pow(1 + t.rate / 1200, -yrs * 12)) : 0;
       if (need) kv.push(["You asked for", inr(need)], ["EMI on " + inr(want), inr(wantEmi) + "/month"]);
       if (A.type === "home") flags.push("Banks fund up to 90% of a home's value up to ₹30 lakh, 80% up to ₹75 lakh and 75% above that (RBI limits); the rest is your down payment.");
-      if (need > max && max > 0) flags.push("The amount you asked for is above this estimate. A co-applicant's income, a longer tenure or closing a small loan first can raise it.");
+      var ltvCap = A.type === "home" && max >= need * (need <= 3e6 ? 0.9 : need <= 7.5e6 ? 0.8 : 0.75) - 1;
+      if (ltvCap) flags.push("Down payment needed: about " + inr(need - max) + " plus stamp duty and registration.");
+      else if (need > max && max > 0) flags.push("The amount you asked for is above this estimate. A co-applicant's income, a longer tenure or closing a small loan first can raise it.");
       if (cap <= 0) flags.push("Your existing EMIs already use most of what lenders allow. Paying off a loan or adding a co-applicant would help.");
       if (age + yrs > retire) flags.push("Lenders usually want the loan repaid by about " + retire + "; we shortened the tenure.");
     }
