@@ -9,6 +9,28 @@
   function unitPrice(b) { return b.price || b.minInvest || b.face || 0; }
   window.kwBondMath = { months: months, grade: grade };
 
+  /* ---------------- demo mode (?demo=1): test bonds and a simulated checkout, never real ---------------- */
+  var qs = new URLSearchParams(location.search);
+  try { if (qs.get("demo") === "1") sessionStorage.setItem("kwDemo", "1"); if (qs.get("demo") === "0") sessionStorage.removeItem("kwDemo"); } catch (e) {}
+  var DEMO = false; try { DEMO = sessionStorage.getItem("kwDemo") === "1"; } catch (e) { DEMO = qs.get("demo") === "1"; }
+  function iso(dt) { return dt.toISOString().slice(0, 10); }
+  var t0 = new Date(), st = new Date(t0); st.setDate(st.getDate() + 2);
+  function plusM(n) { var d = new Date(st); d.setMonth(d.getMonth() + n); return iso(d); }
+  var stamp = iso(t0) + "T10:00";
+  var DEMO_BONDS = [
+    { id: "demo-1", demo: true, issuer: "Demo Finance Ltd (test)", isin: "DEMO00000001", type: "Corporate bond / NCD", sector: "NBFC", rating: "BBB", agency: "Demo Ratings", ratingDate: plusM(-5),
+      coupon: 12, ytm: 15, settle: iso(st), maturity: (function () { var d = new Date(plusM(15)); d.setDate(d.getDate() - 14); return iso(d); })(), freq: "Monthly", principal: "At maturity", face: 10000, price: 9817.51, maxUnits: 15, secured: true,
+      trustee: "Demo Trusteeship Pvt Ltd", taxStatus: "Taxable", platform: "Demo platform", source: "Test data", asOf: stamp, active: true,
+      about: "A fictional lender used to test this page. It does not exist.", highlights: "Monthly interest\nSecured by receivables (demo)\nRated BBB (demo)" },
+    { id: "demo-2", demo: true, issuer: "Sample Infra Bonds (test)", isin: "DEMO00000002", type: "PSU bond", sector: "Infrastructure", rating: "AAA", agency: "Demo Ratings",
+      coupon: 7.4, ytm: 7.25, settle: iso(st), maturity: plusM(36), freq: "Annual", principal: "At maturity", face: 100000, price: 100410, maxUnits: 50, secured: true,
+      taxStatus: "Taxable", platform: "Demo platform", source: "Test data", asOf: stamp, active: true, about: "Fictional issuer for testing.", highlights: "AAA (demo)" },
+    { id: "demo-3", demo: true, issuer: "Test Housing Finance (test)", isin: "DEMO00000003", type: "Corporate bond / NCD", sector: "HFC", rating: "AA-", agency: "Demo Ratings",
+      coupon: 10.2, ytm: 11.1, settle: iso(st), maturity: plusM(9), freq: "Quarterly", principal: "Quarterly", face: 10000, price: 9952.4, maxUnits: 30, secured: false,
+      taxStatus: "Taxable", platform: "Demo platform", source: "Test data", asOf: stamp, active: true, about: "Fictional issuer for testing.", highlights: "Short tenure (demo)" }
+  ];
+  if (DEMO) document.querySelectorAll(".demo-banner").forEach(function (d) { d.hidden = false; });
+
   /* ---------------- listings grid ---------------- */
   var grid = document.getElementById("bx-grid");
   if (grid) {
@@ -21,11 +43,11 @@
     };
     function card(b) {
       var m = months(b);
-      return '<a class="bq-card" href="/bonds/opportunity/?id=' + encodeURIComponent(b.id) + '">' +
+      return '<a class="bq-card" href="/bonds/opportunity/?id=' + encodeURIComponent(b.id) + (b.demo ? "&demo=1" : "") + '">' +
         '<div class="bq-top"><span class="bq-logo" aria-hidden="true">' + esc(b.issuer.slice(0, 1)) + '</span><h3>' + esc(b.issuer) + '</h3><span class="bq-rate">◔ ' + esc(b.rating) + "</span></div>" +
         '<dl class="bq-kpi"><div><dd class="bq-y">' + Number(b.ytm).toFixed(2) + '<small>%</small></dd><dt>Yield</dt></div><div><dd>' + m + '<small>M</small></dd><dt>Tenure</dt></div><div><dd>' + (unitPrice(b) ? inr(unitPrice(b)) : "–") + "</dd><dt>Min investment</dt></div></dl>" +
         '<p class="bq-foot">Interest <b>' + esc(b.freq) + '</b> · Principal <b>' + esc(b.principal || "At maturity") + "</b></p>" +
-        '<p class="bq-src">' + esc(b.platform) + " · as of " + esc(String(b.asOf).replace("T", " ")) + "</p></a>";
+        (b.demo ? '<p class="bq-demo">DEMO · test data</p>' : "") + '<p class="bq-src">' + esc(b.platform) + " · as of " + esc(String(b.asOf).replace("T", " ")) + "</p></a>";
     }
     function render() {
       var rows = all.filter(function (b) { return Object.keys(on).every(function (k) { return !on[k] || TEST[k](b); }); });
@@ -38,8 +60,8 @@
     document.querySelectorAll(".bq-chip").forEach(function (c) { c.addEventListener("click", function () { on[c.dataset.q] = !on[c.dataset.q]; c.classList.toggle("is-on", on[c.dataset.q]); c.setAttribute("aria-pressed", on[c.dataset.q]); render(); }); });
     document.querySelector(".bq-clear").addEventListener("click", function () { on = {}; document.querySelectorAll(".bq-chip").forEach(function (c) { c.classList.remove("is-on"); c.setAttribute("aria-pressed", "false"); }); render(); });
     sortSel.addEventListener("change", render);
-    window.kwBondInit = function (rows) { all = rows || []; render(); };
-    if (window.kwBonds) window.kwBondInit(window.kwBonds);
+    window.kwBondInit = function (rows) { all = (DEMO ? DEMO_BONDS : []).concat(rows || []); render(); };
+    if (window.kwBonds) window.kwBondInit(window.kwBonds); else if (DEMO) window.kwBondInit([]);
   }
 
   /* ---------------- detail page ---------------- */
@@ -56,7 +78,7 @@
   }
   function row(k, v) { return v ? "<div><dt>" + k + "</dt><dd>" + v + "</dd></div>" : ""; }
   function fmtD(s) { if (!s) return ""; var d = new Date(s); return isNaN(d) ? esc(s) : d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }); }
-  window.kwBondDetail = function (b) {
+  function show(b) {
     if (!b) { $("bo-name").textContent = "Bond not found"; $("bo-missing").hidden = false; return; }
     document.title = b.issuer + " bond: " + b.ytm + "% yield | Kakani Wealth";
     $("bo-name").textContent = b.issuer; $("bo-logo").textContent = b.issuer.slice(0, 1);
@@ -95,13 +117,67 @@
     $("bo-plus").onclick = function () { n.value = +n.value + 1; calc(); };
     n.oninput = calc; calc();
     $("bo-sched-btn").onclick = function () { $("bo-modal").hidden = false; };
-    $("bo-invest").onclick = function () {
-      var c = calc(), f = $("bo-lead").querySelector("form");
+    function lead(c) {
+      var f = $("bo-lead").querySelector("form");
       $("bo-lead-name").textContent = b.issuer;
       var note = f.querySelector("input[name=note]"); if (!note) { note = document.createElement("input"); note.type = "hidden"; note.name = "note"; f.appendChild(note); }
       note.value = ("Bond: " + b.issuer + (b.isin ? " (" + b.isin + ")" : "") + ", " + b.ytm + "% YTM, " + c.u + " unit(s), approx " + (unitPrice(b) ? inr(c.p) : "price on request") + ", via " + b.platform).slice(0, 480);
       $("bo-lead").hidden = false;
+    }
+    var ORDER = null;
+    function view(v) {
+      ["bo-body", "bo-order", "bo-payv", "bo-done"].forEach(function (id) { $(id).hidden = id !== { detail: "bo-body", order: "bo-order", pay: "bo-payv", done: "bo-done" }[v]; });
+      document.querySelector(".bo-hero").hidden = v !== "detail";
+      window.scrollTo(0, 0);
+    }
+    function orderSheet() {
+      var c = calc(), u = c.u, face = b.face || unitPrice(b), dirty = unitPrice(b);
+      var per = { Monthly: 1, Quarterly: 3, "Half-yearly": 6, Annual: 12 }[b.freq] || 12;
+      var settle = b.settle ? new Date(b.settle) : new Date(), last = new Date(b.maturity);
+      while (last > settle) last.setMonth(last.getMonth() - per);
+      var days = Math.max(0, Math.round((settle - last) / 864e5));
+      var acc = Math.round(face * b.coupon / 100 * days / 365 * 100) / 100, clean = dirty - acc, disc = Math.round((face - clean) * 100) / 100;
+      var inv = Math.round(dirty * u * 100) / 100, stampD = Math.round(inv * 0.000001), tot = inv + stampD;
+      var d = new Date(), id = (b.demo ? "DEMO-" : "KW-") + d.toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+      ORDER = { id: id, u: u, tot: tot };
+      $("bo-o-logo").textContent = b.issuer.slice(0, 1); $("bo-o-name").textContent = b.issuer;
+      $("bo-o-tags").innerHTML = [b.type, b.sector, b.demo ? "Demo" : ""].filter(Boolean).map(function (t) { return '<span class="bo-otag">' + esc(t) + "</span>"; }).join("");
+      $("bo-o-left").innerHTML = row("ISIN", esc(b.isin || "–")) + row("Face value", inr(face)) + row("Yield to maturity", Number(b.ytm).toFixed(2) + "%") + row("Coupon rate", b.coupon + "%") +
+        row("Order raised on", fmtD(d)) + row("Settlement date", fmtD(b.settle) || "T+1 working day") + row("No. of units", String(u)) + '<div><dt></dt><dd><button type="button" class="btn btn-ghost-dark btn-sm" id="bo-o-rcpt">⤓ Order receipt</button></dd></div>';
+      $("bo-o-id").textContent = id;
+      $("bo-o-lines").innerHTML = row("Principal", inr(face * u, 2)) + row(disc >= 0 ? "Discount" : "Premium", inr(Math.abs(disc) * u, 2)) + row("Accrued interest", inr(acc * u, 2)) +
+        '<hr>' + row("Investment amount", inr(inv, 2)) + row("Stamp duty", inr(stampD));
+      $("bo-o-total").textContent = inr(tot, 2);
+      $("bo-o-note").textContent = b.demo ? "Note: demo order. The next step simulates payment; no money moves." : "Note: this sends an investment request. We will confirm availability and help you complete the purchase on " + b.platform + " in your own name.";
+      $("bo-o-go").textContent = b.demo ? "Continue to payment" : "Send investment request";
+      $("bo-o-agree-x").hidden = !b.demo;
+      $("bo-o-agree").checked = false; $("bo-o-go").disabled = true;
+      $("bo-o-rcpt").onclick = function () { window.print(); };
+      return c;
+    }
+    $("bo-invest").onclick = function () { orderSheet(); view("order"); history.pushState({ v: "order" }, "", "#order"); };
+    $("bo-o-agree").onchange = function () { $("bo-o-go").disabled = !this.checked; };
+    $("bo-o-go").onclick = function () {
+      if (!b.demo) { lead(calc()); return; }
+      $("bo-p-amt").textContent = inr(ORDER.tot, 2); view("pay"); history.pushState({ v: "pay" }, "", "#pay");
     };
+    document.querySelectorAll("input[name=bo-pm]").forEach(function (r) { r.onchange = function () {
+      document.querySelectorAll(".bo-pbox").forEach(function (x) { x.hidden = x.dataset.pm !== r.value; });
+      $("bo-p-go").textContent = r.value === "upi" ? "🛡 Pay securely via UPI" : "🛡 Pay securely via netbanking";
+    }; });
+    $("bo-p-go").onclick = function () {
+      var upi = document.querySelector("input[name=bo-pm]:checked").value === "upi";
+      $("bo-proc").querySelector("p").textContent = upi ? "Waiting for approval on your UPI app… (demo)" : "Redirecting to your bank… (demo)";
+      $("bo-proc").hidden = false; $("bo-p-go").disabled = true;
+      setTimeout(function () {
+        $("bo-proc").hidden = true; $("bo-p-go").disabled = false;
+        $("bo-d-id").textContent = ORDER.id; $("bo-d-units").textContent = ORDER.u + (ORDER.u === 1 ? " unit" : " units"); $("bo-d-name").textContent = b.issuer; $("bo-d-settle").textContent = fmtD(b.settle) || "the settlement date";
+        view("done"); history.pushState({ v: "done" }, "", "#done");
+      }, 1800);
+    };
+    $("bo-d-rcpt").onclick = function () { window.print(); };
+    document.querySelectorAll(".bo-back2").forEach(function (x) { x.onclick = function () { history.back(); }; });
+    window.addEventListener("popstate", function () { var h = location.hash.slice(1); view(h === "order" || h === "pay" || h === "done" ? h : "detail"); });
     document.querySelectorAll("#bo-root .hp-modal").forEach(function (m) { m.addEventListener("click", function (e) { if (e.target === m || e.target.closest("[data-close]")) m.hidden = true; }); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") document.querySelectorAll("#bo-root .hp-modal").forEach(function (m) { m.hidden = true; }); });
     document.addEventListener("click", function (e) { var c = e.target.closest(".bo-copy"); if (c && navigator.clipboard) { navigator.clipboard.writeText(c.dataset.isin).then(function () { c.textContent = "✓"; }).catch(function () {}); } });
@@ -112,5 +188,8 @@
       document.querySelectorAll(".bo-sec").forEach(function (s) { io.observe(s); });
     }
   };
-  if (window.kwBondOne !== undefined) window.kwBondDetail(window.kwBondOne || null);
+  var demoId = qs.get("id") || "";
+  var demoB = DEMO_BONDS.filter(function (x) { return x.id === demoId; })[0];
+  if (demoB) { window.kwBondDetail = function () {}; show(demoB); }
+  else { window.kwBondDetail = show; if (window.kwBondOne !== undefined) show(window.kwBondOne || null); }
 })();
