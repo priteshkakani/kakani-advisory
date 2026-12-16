@@ -120,6 +120,8 @@ def header_nav():
             body = "".join(f'<div class="m2-pane{" is-on" if i == 0 else ""}" data-p="{i}"><p class="m2-mh">{n}</p><div class="m2-cols">{_cols(c)}</div></div>' for i, (n, _, c) in enumerate(panes))
             menu = f'<div class="dd-menu mega2"><div class="m2-side">{side}</div><div class="m2-body">{body}</div></div>'
         out.append(f'<div class="nav-dd mega-dd"><button class="nav-link dd-toggle" type="button" aria-expanded="false">{label} <span class="caret">▾</span></button>{menu}</div>')
+    import support
+    out.append(f'<div class="nav-dd sp-dd"><button class="nav-link dd-toggle" type="button" aria-expanded="false">Support <span class="caret">▾</span></button>{support.menu()}</div>')
     return "\n          ".join(out)
 
 

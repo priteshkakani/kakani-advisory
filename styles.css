@@ -1768,3 +1768,27 @@ body { background: #fff; }
 .pf-kinds button.is-on { background: #eef3ff; border-color: var(--blue); color: var(--blue); font-weight: 600; }
 .pf-hits { display: grid; gap: .3rem; max-height: 220px; overflow: auto; } .pf-hits button { text-align: left; border: 1px solid #e5eaf2; background: #f8fafc; border-radius: 8px; padding: .5rem .7rem; font: inherit; font-size: .88rem; cursor: pointer; }
 .pf-hits button:hover { border-color: var(--blue); }
+
+/* ===== Support menu + pages (Policybazaar style) ===== */
+.sp-menu { display: grid; grid-template-columns: 1fr 1fr; padding: 0 !important; overflow: hidden; width: 760px; }
+@media (min-width: 981px) { .nav-dd.sp-dd { position: relative; } .sp-menu { right: 0; left: auto !important; } }
+.sp-col { display: grid; padding: .9rem; gap: .2rem; } .sp-alt { background: #f4f7fc; }
+.sp-item { display: grid; grid-template-columns: 48px 1fr auto; gap: .9rem; align-items: center; padding: .65rem .7rem; border-radius: 12px; color: var(--ink) !important; font-size: 1rem; }
+.sp-item:hover { background: rgba(37,99,235,.06); } .sp-item b { color: #64748b; font-size: 1.3rem; font-weight: 400; }
+.sp-ic { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; background: #fff; border: 1px solid #e5eaf2; color: #2563eb; }
+@media (max-width: 980px) { .sp-menu { grid-template-columns: 1fr; width: auto; } .sp-alt { background: none; } }
+.sp-grid { display: grid; gap: 2rem; } @media (min-width: 981px) { .sp-grid { grid-template-columns: 1fr 320px; align-items: start; } .sp-side { position: sticky; top: 96px; } }
+.sp-body { display: grid; gap: 1.4rem; }
+.sp-side { background: #f4f7fc; border-radius: 18px; padding: 1rem; display: grid; gap: .2rem; } .sp-side h3 { margin: .2rem .5rem .5rem; font-size: 1.05rem; }
+.sp-side .sp-item { font-size: .93rem; grid-template-columns: 40px 1fr auto; } .sp-side .sp-ic { width: 40px; height: 40px; }
+.sp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+.sp-card { display: grid; gap: .4rem; text-align: left; background: #fff; border: 1px solid #e5eaf2; border-radius: 16px; padding: 1.2rem; color: var(--ink); font: inherit; cursor: pointer; box-shadow: 0 4px 16px rgba(15,35,70,.05); }
+.sp-card:hover { border-color: #2563eb; } .sp-card b { color: var(--navy); font-size: 1.05rem; } .sp-card span { color: #4b5b6c; font-size: .93rem; } .sp-card em { font-style: normal; color: #2563eb; font-weight: 700; }
+.sp-form { background: #fff; border: 1px solid #e5eaf2; border-radius: 18px; padding: 1.4rem; } .sp-form h3 { margin-top: 0; }
+.sp-form textarea { width: 100%; font: inherit; padding: .7rem; border: 1px solid #d5dde8; border-radius: 10px; }
+.sp-esc { background: #fff8ec; border-left: 4px solid #f2a541; border-radius: 10px; padding: .9rem 1rem; }
+.sp-verify { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+.sp-verify > div { display: grid; gap: .25rem; background: linear-gradient(135deg, #eef3ff, #fff); border: 1px solid #d6e2fa; border-radius: 16px; padding: 1.2rem; }
+.sp-verify span { color: #5b6b7c; font-size: .85rem; } .sp-verify b { font-size: 1.5rem; color: var(--navy); } .sp-verify small { color: #4b5b6c; }
+.sp-hubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); border: 1px solid #e5eaf2; border-radius: 20px; overflow: hidden; background: #fff; }
+@media (min-width: 981px) and (max-width: 1640px) { .header-cta .hdr-t { display: none; } .hdr-btn.header-cta { padding-left: .7rem; padding-right: .7rem; } }

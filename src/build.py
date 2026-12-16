@@ -104,7 +104,7 @@ def header():
           {N.header_nav()}
         </nav>
 
-        <a class="hdr-btn header-cta" href="/expert-call/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A16 16 0 014 5a1 1 0 011-1z"/></svg>Talk to Expert</a>
+        <a class="hdr-btn header-cta" href="/expert-call/" aria-label="Talk to Expert" title="Talk to Expert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A16 16 0 014 5a1 1 0 011-1z"/></svg><span class="hdr-t">Talk to Expert</span></a>
         <a class="hdr-btn nav-signin" href="/account/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>My Account</a>
 
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
@@ -304,6 +304,8 @@ def write(rel, html):
     html = fdpages.enhance(rel, html)
     import eligibility
     html = eligibility.enhance(rel, html)
+    import support
+    html = support.enhance(rel, html)
     html = compliance.apply(rel, html)
     html = seo.enhance(rel, html)
     path = os.path.join(ROOT, rel)
@@ -960,4 +962,6 @@ if __name__ == "__main__":
     fdpages.build_all()
     import eligibility
     eligibility.build_all()
+    import support
+    support.build_all()
     sitemap()
