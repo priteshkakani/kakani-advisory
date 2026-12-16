@@ -1085,3 +1085,57 @@ window.addEventListener("load", () => {
   };
   f.addEventListener("change", run); run();
 })();
+
+/* ---- Comparison tables: checkbox filters, checkbox sort, header sort, side-by-side compare ---- */
+(function () {
+  document.querySelectorAll(".cmp-wrap").forEach(function (w) {
+    var tb = w.querySelector("tbody"), rows = Array.prototype.slice.call(tb.rows), sortKey = null, dir = 1;
+    var count = w.querySelector(".cmp-count"), bar = w.querySelector(".cmp-bar"), side = w.querySelector(".cmp-side");
+    var val = function (r, k) { var v = r.getAttribute("data-" + k); return v === "" || v == null ? null : isNaN(+v) ? v : +v; };
+    function apply() {
+      var groups = {};
+      w.querySelectorAll(".cmp-f:checked").forEach(function (c) { (groups[c.dataset.g] = groups[c.dataset.g] || []).push(c.value); });
+      var shown = 0;
+      rows.forEach(function (r) {
+        var cats = (r.dataset.cats || "").split("|");
+        var ok = Object.keys(groups).every(function (g) { return groups[g].some(function (v) { return cats.indexOf(v) > -1; }); });
+        r.hidden = !ok; if (ok) shown++;
+      });
+      var sorted = rows.slice();
+      if (sortKey) sorted.sort(function (a, b) { var x = val(a, sortKey), y = val(b, sortKey); if (x === null) return 1; if (y === null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * dir; });
+      sorted.forEach(function (r) { tb.appendChild(r); });
+      w.querySelectorAll(".cmp-th").forEach(function (b) { b.classList.toggle("is-sorted", b.dataset.k === sortKey); b.querySelector("span").textContent = b.dataset.k === sortKey ? (dir > 0 ? "▲" : "▼") : "↕"; });
+      count.textContent = shown + " of " + rows.length + " shown";
+    }
+    w.addEventListener("change", function (e) {
+      var t = e.target;
+      if (t.classList.contains("cmp-s")) {
+        w.querySelectorAll(".cmp-s").forEach(function (o) { if (o !== t) o.checked = false; });
+        sortKey = t.checked ? t.value : null; dir = t.dataset.dir === "desc" ? -1 : 1;
+      }
+      if (t.classList.contains("cmp-pick")) {
+        var picked = w.querySelectorAll(".cmp-pick:checked");
+        if (picked.length > 4) { t.checked = false; picked = w.querySelectorAll(".cmp-pick:checked"); }
+        bar.hidden = picked.length < 2; w.querySelector(".cmp-bar-n").textContent = picked.length + " selected (up to 4)";
+        if (picked.length < 2) side.hidden = true;
+        return;
+      }
+      apply();
+    });
+    w.addEventListener("click", function (e) {
+      var th = e.target.closest(".cmp-th");
+      if (th) { if (sortKey === th.dataset.k) dir = -dir; else { sortKey = th.dataset.k; dir = th.dataset.num === "1" ? 1 : 1; } w.querySelectorAll(".cmp-s").forEach(function (o) { o.checked = false; }); apply(); }
+      if (e.target.closest(".cmp-go")) {
+        var heads = Array.prototype.slice.call(w.querySelectorAll("thead th")).map(function (h) { return h.textContent.replace(/[↕▲▼]/g, "").trim(); });
+        var pick = rows.filter(function (r) { return r.querySelector(".cmp-pick").checked; });
+        var html = "<table class='mk-table cmp-side-t'><tbody>";
+        for (var i = 1; i < heads.length; i++) html += "<tr><th>" + heads[i] + "</th>" + pick.map(function (r) { return "<td>" + r.cells[i].innerHTML + "</td>"; }).join("") + "</tr>";
+        side.innerHTML = "<div class='cmp-side-h'><h3>Side by side</h3><button type='button' class='link-btn cmp-close'>Close</button></div><div class='table-wrap'>" + html + "</tbody></table></div>";
+        side.hidden = false; side.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      if (e.target.closest(".cmp-close")) side.hidden = true;
+      if (e.target.closest(".cmp-clear")) { w.querySelectorAll(".cmp-pick").forEach(function (c) { c.checked = false; }); bar.hidden = true; side.hidden = true; }
+    });
+    apply();
+  });
+})();
