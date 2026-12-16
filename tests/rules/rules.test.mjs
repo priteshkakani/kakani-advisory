@@ -106,3 +106,34 @@ test("staff invite can be claimed only by the invited verified email", async () 
   await assertFails(setDoc(doc(as("upgr", { email: "new@x.com", email_verified: true }), "staff/upgr"), { role: "founder", name: "U", email: "new@x.com", active: true, createdAt: serverTimestamp() }));
 });
 test("non-founders cannot change roles", async () => { await assertFails(updateDoc(doc(as("mgr"), "staff/exec1"), { role: "manager" })); });
+
+const claim = (uid, extra = {}) => ({ claimId: "KC-261216-AAAAA", uid, name: "Asha", phone: "9876543210", insurer: "Star Health", policyType: "Health", claimType: "Reimbursement",
+  issue: "Claim delayed", status: "received", history: [], consent: true, consentVersion: "claim-2026-12-v1", consentAt: serverTimestamp(), createdAt: serverTimestamp(), ...extra });
+test("claims: signed-in customer creates own request; guests, other uids, extra fields and preset status refused", async () => {
+  await assertFails(setDoc(doc(as(null), "claims/KC-261216-AAAAA"), claim("x")));
+  await assertFails(setDoc(doc(as("cust1"), "claims/KC-261216-AAAAA"), claim("cust2")));
+  await assertFails(setDoc(doc(as("cust1"), "claims/KC-261216-AAAAA"), claim("cust1", { medicalReport: "x" })));
+  await assertFails(setDoc(doc(as("cust1"), "claims/KC-261216-AAAAA"), claim("cust1", { status: "resolved" })));
+  await assertFails(setDoc(doc(as("cust1"), "claims/KC-261216-AAAAA"), claim("cust1", { consent: false })));
+  await assertSucceeds(setDoc(doc(as("cust1"), "claims/KC-261216-AAAAA"), claim("cust1")));
+});
+test("claims: owner and team read; others and the customer cannot update; staff update status", async () => {
+  await env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), "claims/KC-261216-BBBBB"), { ...claim("cust1"), claimId: "KC-261216-BBBBB", consentAt: new Date(), createdAt: new Date() }));
+  await assertSucceeds(getDoc(doc(as("cust1"), "claims/KC-261216-BBBBB")));
+  await assertFails(getDoc(doc(as("cust2"), "claims/KC-261216-BBBBB")));
+  await assertFails(getDoc(doc(as("ref1"), "claims/KC-261216-BBBBB")));
+  await assertSucceeds(getDoc(doc(as("view"), "claims/KC-261216-BBBBB")));
+  await assertFails(updateDoc(doc(as("cust1"), "claims/KC-261216-BBBBB"), { status: "resolved" }));
+  await assertFails(updateDoc(doc(as("view"), "claims/KC-261216-BBBBB"), { status: "review", updatedBy: "view", updatedAt: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(as("exec1"), "claims/KC-261216-BBBBB"), { status: "review", history: [{ status: "review", at: "16 Dec 2026", note: "ok" }], customerNote: "ok", updatedBy: "exec1", updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(as("mgr"), "claims/KC-261216-BBBBB"), { status: "paid", updatedBy: "mgr", updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(as("mgr"), "claims/KC-261216-BBBBB"), { insurer: "LIC", updatedBy: "mgr", updatedAt: serverTimestamp() }));
+});
+test("bond listings: public read, managers write with a source, others refused", async () => {
+  const b = { issuer: "Test Finance", type: "Corporate bond / NCD", rating: "AA", coupon: 9.5, ytm: 10.1, maturity: "2029-06-30", freq: "Monthly", platform: "Example OBPP", source: "copied", asOf: "2026-12-16T10:00", active: true, updatedAt: serverTimestamp() };
+  await assertSucceeds(getDocs(collection(as(null), "bondlist")));
+  await assertFails(setDoc(doc(as("exec1"), "bondlist/x"), { ...b, updatedBy: "exec1" }));
+  await assertSucceeds(setDoc(doc(as("mgr"), "bondlist/x"), { ...b, updatedBy: "mgr" }));
+  await assertFails(setDoc(doc(as("mgr"), "bondlist/y"), { ...b, updatedBy: "mgr", platform: "" }));
+  await assertFails(setDoc(doc(as("mgr"), "bondlist/z"), { ...b, updatedBy: "mgr", ytm: 40 }));
+});

@@ -74,7 +74,9 @@ def header():
         <div class="topbar-contact">
           <a href="tel:+918618302179">{PHONE}</a>
           <a href="mailto:{EMAIL}">{EMAIL}</a>
-          <a href="/service-requests/">Service &amp; claims</a>
+          <a href="/support/" class="tb-strong">Support</a>
+          <a href="/account/#claims">Track claim</a>
+          <a href="/expert-call/" class="tb-strong">Talk to an Expert</a>
         </div>
         <p class="topbar-reg">{REG}</p>
       </div>
@@ -95,7 +97,8 @@ def header():
         </nav>
 
         <a class="nav-signin" href="/login/" hidden>Sign In</a>
-        <a class="btn btn-accent header-cta" href="/expert-call/">Book a Consultation</a>
+        <a class="header-support" href="/support/">Support</a>
+        <a class="btn btn-accent header-cta" href="/expert-call/">Talk to Expert</a>
 
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
           <span></span><span></span><span></span>
@@ -278,6 +281,8 @@ def write(rel, html):
     pillar.ensure()
     html = cards.enhance(rel, html)
     html = pillar.enhance(rel, html)
+    import tools
+    html = tools.enhance(rel, html)
     html = compliance.apply(rel, html)
     html = seo.enhance(rel, html)
     path = os.path.join(ROOT, rel)
@@ -922,4 +927,6 @@ if __name__ == "__main__":
     import pillar
     pillar.ensure()
     pillar.build_all()
+    import tools
+    tools.build_all()
     sitemap()

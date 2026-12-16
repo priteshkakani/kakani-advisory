@@ -131,6 +131,12 @@ async function start() {
 
   /* ---------- product availability override from /admin/ (config/products) ---------- */
   applyProducts(FS, db);
+  if (document.getElementById("bx-rows")) {
+    FS.getDocs(FS.collection(db, "bondlist")).then((snap) => {
+      const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((r) => r.active === true);
+      window.kwBonds = rows; if (window.kwBondInit) window.kwBondInit(rows);
+    }).catch(() => {});
+  }
   if (document.getElementById("fd-data")) {
     FS.getDocs(FS.collection(db, "rates")).then((snap) => {
       const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((r) => r.active !== false);
@@ -150,9 +156,66 @@ async function start() {
     prefill();
     if (PAGE === "login") loginState();
     if (PAGE === "account") accountState();
+    if (PAGE === "claim-new") claimNewState();
     window.kwFB = { A, AU, FS, app, auth, db, user, profile };
     document.dispatchEvent(new CustomEvent("kw:auth", { detail: window.kwFB }));
   });
+
+  /* =================================================== CLAIM HELP */
+  const CLAIM_STATUS = { received: "Received", review: "Under review", guidance: "Documents guidance shared", insurer: "With insurer", escalated: "Escalated", resolved: "Resolved", closed: "Closed" };
+  const CLAIM_STEPS = ["received", "review", "guidance", "insurer", "resolved"];
+  function claimNewState() {
+    const f = $("#claim-new"), gate = $("#claim-signin");
+    if (!f) return;
+    if (!user) { gate.hidden = false; f.hidden = true; return; }
+    gate.hidden = true; f.hidden = false;
+    if (profile) {
+      if (!f.name.value) f.name.value = profile.name || "";
+      if (!f.phone.value) f.phone.value = (profile.phone || "").replace(/^\+91/, "");
+      if (!f.email.value) f.email.value = profile.email || user.email || "";
+    }
+    if (f.dataset.bound) return; f.dataset.bound = "1";
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const m = $("#claim-msg"), btn = f.querySelector("button[type=submit]");
+      const phone = f.phone.value.replace(/\D/g, "").slice(-10);
+      if (f.name.value.trim().length < 2) { m.textContent = "Please enter your name."; return; }
+      if (!/^[6-9]\d{9}$/.test(phone)) { m.textContent = "Enter a valid 10-digit mobile number."; return; }
+      if (!f.insurer.value || !f.policyType.value || !f.claimType.value || !f.issue.value) { m.textContent = "Please choose the insurer, policy type, claim type and what you need help with."; return; }
+      if (!f.consent.checked) { m.textContent = "Please tick the consent box to continue."; return; }
+      const d = new Date(), pad = (n) => String(n).padStart(2, "0");
+      const rnd = Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
+      const id = `KC-${String(d.getFullYear()).slice(2)}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${rnd}`;
+      const rec = { claimId: id, uid: user.uid, name: f.name.value.trim().slice(0, 100), phone, insurer: f.insurer.value, policyType: f.policyType.value,
+        claimType: f.claimType.value, issue: f.issue.value, status: "received", history: [], consent: true, consentVersion: "claim-2026-12-v1",
+        consentAt: FS.serverTimestamp(), createdAt: FS.serverTimestamp() };
+      const opt = { email: f.email.value.trim().slice(0, 120), claimNo: f.claimNo.value.trim().slice(0, 40), amount: f.amount.value.replace(/[^\d]/g, "").slice(0, 20),
+        claimDate: f.claimDate.value, summary: f.summary.value.trim().slice(0, 600) };
+      Object.entries(opt).forEach(([k, v]) => { if (v) rec[k] = v; });
+      btn.disabled = true; m.textContent = "Submitting…";
+      try {
+        await FS.setDoc(FS.doc(db, "claims", id), rec);
+        f.innerHTML = `<h3>Request received</h3><p>Your claim help reference is <b>${esc(id)}</b>. We will call you within 2 working days.</p><p>Track every update in <a class="btn btn-accent" href="/account/#claims">My Account › My claims</a></p>`;
+        if (window.kwTrack) window.kwTrack("claim_request", { policyType: rec.policyType });
+      } catch (err) { btn.disabled = false; m.textContent = niceError(err); }
+    });
+  }
+  async function loadClaims() {
+    const box = $("#acct-claims"); if (!box) return;
+    try {
+      const q = FS.query(FS.collection(db, "claims"), FS.where("uid", "==", user.uid));
+      const rows = (await FS.getDocs(q)).docs.map((d) => d.data()).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      box.innerHTML = rows.length ? rows.map((c) => {
+        const at = CLAIM_STEPS.indexOf(c.status === "escalated" ? "insurer" : c.status === "closed" ? "resolved" : c.status);
+        const steps = CLAIM_STEPS.map((s, i) => `<li class="${i < at ? "done" : i === at ? "now" : ""}">${CLAIM_STATUS[s]}</li>`).join("");
+        const hist = (c.history || []).slice().reverse().map((h) => `<li><b>${esc(CLAIM_STATUS[h.status] || h.status)}</b> · ${esc(h.at || "")}${h.note ? `<br><span>${esc(h.note)}</span>` : ""}</li>`).join("");
+        return `<article class="claim-card"><header><div><b>${esc(c.insurer)}</b> · ${esc(c.policyType)} · ${esc(c.claimType)}<br><span class="small-note">Ref ${esc(c.claimId)} · sent ${fmtDate(c.createdAt)}${c.claimNo ? " · claim/policy no. " + esc(c.claimNo) : ""}</span></div>
+          <span class="claim-badge s-${esc(c.status)}">${esc(CLAIM_STATUS[c.status] || c.status)}</span></header>
+          <ol class="claim-steps">${steps}</ol>${c.status === "escalated" ? '<p class="small-note"><b>Escalated</b> to the insurer\'s grievance officer, Bima Bharosa or the Ombudsman.</p>' : ""}
+          ${c.customerNote ? `<p class="claim-note"><b>Latest note:</b> ${esc(c.customerNote)}</p>` : ""}${hist ? `<details><summary>Full history</summary><ul class="claim-hist">${hist}</ul></details>` : ""}</article>`;
+      }).join("") : '<p class="small-note">No claim help requests yet. <a href="/claims/new/">Request claim help</a> for a health, life, motor or travel claim.</p>';
+    } catch (e) { box.innerHTML = '<p class="small-note">Could not load your claims. Please refresh.</p>'; }
+  }
 
   /* =================================================== LOGIN PAGE */
   let confirmation = null, timer = null;
@@ -262,6 +325,8 @@ async function start() {
       if (refs && $("#acct-erase")) $("#acct-erase").href = `mailto:priteshkakani@outlook.com?subject=${encodeURIComponent("Delete my enquiries")}&body=${encodeURIComponent("Please delete my enquiries: " + refs)}`;
     } catch (e) { $("#acct-enq").innerHTML = '<tr><td colspan="4">Could not load enquiries.</td></tr>'; }
     loadReminders();
+    loadClaims();
+    if (location.hash === "#claims") setTimeout(() => { const c = $("#claims"); if (c) c.scrollIntoView(); }, 300);
   }
 
   const remCol = () => FS.collection(db, "users", user.uid, "reminders");

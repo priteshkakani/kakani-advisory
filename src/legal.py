@@ -59,6 +59,7 @@ PAGES = [
              "Your consent record: the consent text version and the time you agreed.",
              "How you reached us: source, campaign and landing page (from the link you used), stored on your device for up to 90 days and attached to an enquiry.",
              "Account details if you sign in: name, email, mobile, city, sign-in method, and reminders you add.",
+             "Claim help requests: insurer, policy type, claim type, claim or policy number, approximate amount, date and a short summary you write, plus the status updates we add. We do not collect medical records, identity documents or bank details for claim help.",
              "Anonymous click counts, for example how many times a WhatsApp button was tapped on a page."),
           "We do not ask for Aadhaar, PAN, bank account or card numbers, passwords, OTPs or medical records in enquiry forms. KYC documents for an investment are collected only through the authorised KYC process when you choose to invest."),
         S("Why we use it",
@@ -157,6 +158,7 @@ PAGES = [
           f'<tr><td>Client records, consent and communication linked to transactions</td><td>{TBC("PERIOD REQUIRED UNDER SEBI / AMFI RECORD-KEEPING RULES, TO BE CONFIRMED BY COMPLIANCE REVIEW")}</td></tr>'
           '<tr><td>Unsent website enquiries stored in the browser</td><td>Up to 7 days or until saved, whichever comes first</td></tr>'
           '<tr><td>Account profile and reminders</td><td>Until you delete your account</td></tr>'
+          '<tr><td>Claim help requests and status history</td><td>Up to 3 years after the request is closed, or earlier on request unless the law requires us to keep it</td></tr>'
           '<tr><td>Anonymous click counts</td><td>Up to 2 years</td></tr>'
           '<tr><td>Anti-spam marker (last 10 digits of mobile and the latest enquiry reference)</td><td>Overwritten on each enquiry; deleted with your data on request</td></tr>'
           '<tr><td>Audit log of staff changes</td><td>As long as the related records</td></tr>'
