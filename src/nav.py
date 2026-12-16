@@ -3,16 +3,123 @@ its section hub's directory, so no URL is removed."""
 import build as B
 import market as M
 
-NAV = [('Insurance Products', [('Life and health', [('/insurance/term-insurance/', 'Term insurance'), ('/insurance/health-insurance/', 'Health insurance'), ('/insurance/family-floater-health-insurance/', 'Family floater'), ('/insurance/senior-citizen-health-insurance/', 'Senior citizen health')]), ('Motor, travel and more', [('/insurance/car-insurance/', 'Car insurance'), ('/insurance/two-wheeler-insurance/', 'Two-wheeler insurance'), ('/insurance/travel-insurance/', 'Travel insurance'), ('/insurance/home-insurance/', 'Home insurance'), ('/insurance/compare-insurers/', 'Compare insurers'), ('/insurance/', 'All insurance')]), ('Compare and renew', [('/insurance/compare-insurers/', 'Compare insurers'), ('/insurance/health-insurance/#hp-plans', 'Compare health plans'), ('/insurance/renew-insurance-policy/', 'Renew your policy'), ('/account/', 'Renewal reminders (My Account)'), ('/insurance/', 'All insurance products')])]), ('Loans & Cards', [('For business', [('/loans/business-loan/', 'Business loan'), ('/loans/cgtmse-loan/', 'Collateral-free MSME loan'), ('/loans/machinery-loan/', 'Machinery loan'), ('/loans/commercial-vehicle-loan/', 'Commercial vehicle loan'), ('/loans/loan-against-property/', 'Loan against property')]), ('For you', [('/loans/home-loan/', 'Home loan'), ('/loans/personal-loan/', 'Personal loan'), ('/loans/car-loan/', 'Car loan'), ('/loans/education-loan/', 'Education loan'), ('/loans/gold-loan/', 'Gold loan'), ('/loans/', 'All loans')]), ('Loan tools', [('/loans/personal-loan/#pl-compare', 'Compare personal loan rates'), ('/loans/#loan-finder', 'Loan finder and eligibility'), ('/calculators/emi-calculator/', 'EMI calculator'), ('/loans/#prepay-calc', 'Prepayment savings'), ('/loans/#bt-calc', 'Balance transfer savings'), ('/calculators/loan-eligibility-calculator/', 'Loan eligibility calculator'), ('/loans/mudra-loan/', 'Mudra loan')]), ('Credit score & cards', [('/credit-score/#score-check', 'Credit health check'), ('/credit-score/', 'Credit score guide'), ('/credit-cards/', 'Compare credit cards'), ('/credit-cards/compare/', 'Card compare tool'), ('/credit-cards/lifetime-free-credit-cards/', 'Lifetime free cards')])]), ('Investments', [('Mutual funds', [('/mutual-funds/', 'All mutual funds'), ('/services/mutual-funds/', 'Start a mutual fund enquiry'), ('/mutual-funds/equity-mutual-funds/', 'Equity funds'), ('/mutual-funds/debt-mutual-funds/', 'Debt funds'), ('/mutual-funds/hybrid-mutual-funds/', 'Hybrid funds'), ('/services/elss-tax-saving/', 'ELSS tax-saving'), ('/mutual-funds/index-funds-etfs/', 'Index funds and ETFs')]), ('Wealth and HNI', [('/services/pms/', 'Portfolio Management Services'), ('/services/sif/', 'SIF · Coming soon'), ('/services/aif/', 'AIF · Coming soon'), ('/#nri', 'NRI investing'), ('/nps/', 'NPS · Education'), ('/investments/', 'All investments')]), ('Bonds', [('/bonds/#bond-explorer', 'Bond explorer and quotes'), ('/bonds/#bond-calc', 'Bond yield calculator'), ('/bonds/', 'All bonds'), ('/bonds/corporate-bonds/', 'Corporate bonds and NCDs'), ('/bonds/government-bonds/', 'Government bonds'), ('/bonds/tax-free-bonds/', 'Tax-free bonds'), ('/bonds/capital-gain-bonds/', '54EC capital gain bonds'), ('/bonds/how-to-invest-in-bonds/', 'How to invest in bonds')]), ('Deposits', [('/fixed-deposits/', 'All fixed deposits'), ('/fixed-deposits/compare-fd-rates/', 'Compare deposit rates'), ('/fixed-deposits/corporate-fd/', 'Corporate FDs'), ('/fixed-deposits/small-finance-bank-fd/', 'Small finance bank FDs'), ('/fixed-deposits/senior-citizen-fd/', 'Senior citizen FDs'), ('/fixed-deposits/post-office-fd/', 'Post Office deposits')]), ('Small savings', [('/investments/ppf/', 'PPF'), ('/investments/sukanya-samriddhi-yojana/', 'Sukanya Samriddhi Yojana'), ('/investments/senior-citizen-savings-scheme/', 'Senior Citizen Savings Scheme'), ('/nps/', 'NPS')])]), ('Claim', [('Claim help', [('/claims/', 'Claim help centre'), ('/claims/new/', 'Request claim help'), ('/account/#claims', 'Track my claim status'), ('/claims/#pl-documents', 'Documents checklist')]), ('By policy type', [('/claims/#pl-health-claims', 'Health insurance claims'), ('/claims/#pl-life-and-term-claims', 'Life and term claims'), ('/claims/#pl-motor-claims', 'Car and bike claims'), ('/claims/#pl-travel-claims', 'Travel claims'), ('/claims/#pl-rejected-or-delayed', 'Rejected or delayed claim')])]), ('Support', [('Help', [('/support/', 'Support centre'), ('/expert-call/', 'Talk to an expert'), ('/service-requests/', 'Service requests'), ('/account/#claims', 'Track my claim'), ('/legal/grievance-redressal/', 'Grievance redressal'), ('https://wa.me/918618302179', 'WhatsApp +91 86183 02179')]), ('Calculators', [('/calculators/sip-calculator/', 'SIP calculator'), ('/calculators/lumpsum-calculator/', 'Lump sum calculator'), ('/calculators/goal-planner/', 'Goal planner'), ('/calculators/emi-calculator/', 'EMI calculator'), ('/calculators/income-tax-calculator/', 'Income tax calculator'), ('/calculators/', 'All calculators')]), ('Learn', [('/learn/', 'All guides'), ('/#risk-profiler', 'Risk profiler'), ('/kakani-bot/', 'Kakani Bot'), ('/invest-online/', 'Invest online from anywhere in India')]), ('About us', [('/about/', 'About Pritesh Kakani'), ('/investment-process/', 'How we work'), ('/product-availability/', 'What we offer'), ('/commission-disclosure/', 'How we are paid'), ('/legal/', 'Legal and disclosures'), ('/partner/', 'Partner with us'), ('/review/', 'Review us on Google')])])]
+L = lambda *a: list(a)
+
+# Two-level menus (Paisabazaar style): tab -> left list of groups -> columns of links.
+NAV = [
+ ("Insurance", [
+  ("Health insurance", "/insurance/health-insurance/", [
+    ("Overview", L(("/insurance/health-insurance/", "Health insurance"), ("/insurance/health-insurance/#hp-plans", "Compare health plans"), ("/insurance/health-insurance-companies/", "Health insurance companies"), ("/insurance/cashless-network-hospitals/", "Cashless hospitals"), ("/insurance/health-insurance-portability/", "Port your policy"), ("/insurance/mediclaim-policy/", "Mediclaim policy"))),
+    ("By member", L(("/insurance/family-floater-health-insurance/", "Family floater"), ("/insurance/health-insurance-for-parents/", "Health insurance for parents"), ("/insurance/senior-citizen-health-insurance/", "Senior citizen health"), ("/insurance/maternity-health-insurance/", "Maternity cover"), ("/insurance/nri-health-insurance/", "NRI health insurance"), ("/insurance/group-health-insurance/", "Group health for employers"))),
+    ("By need", L(("/insurance/1-crore-health-insurance/", "₹1 crore health cover"), ("/insurance/super-top-up-health-insurance/", "Super top-up"), ("/insurance/critical-illness-insurance/", "Critical illness"), ("/insurance/cancer-insurance/", "Cancer insurance"), ("/insurance/pre-existing-disease-health-insurance/", "Pre-existing diseases"), ("/insurance/opd-health-insurance/", "OPD cover"), ("/insurance/personal-accident-insurance/", "Personal accident"))),
+  ]),
+  ("Term & life", "/insurance/term-insurance/", [
+    ("Term insurance", L(("/insurance/term-insurance/", "Term insurance"), ("/insurance/best-term-insurance-plan/", "Choosing a term plan"), ("/insurance/1-crore-term-insurance/", "₹1 crore term cover"), ("/insurance/return-of-premium-term-insurance/", "Return of premium"), ("/insurance/zero-cost-term-insurance/", "Zero cost term"), ("/insurance/term-insurance-riders/", "Riders"), ("/insurance/term-insurance-claim/", "Term claims"))),
+    ("By profile", L(("/insurance/term-insurance-for-women/", "For women"), ("/insurance/term-insurance-self-employed/", "For self-employed"), ("/insurance/term-insurance-for-hni/", "For HNIs"), ("/insurance/term-insurance-for-diabetics/", "For diabetics"), ("/insurance/nri-term-insurance/", "For NRIs"))),
+    ("Life insurance", L(("/insurance/life-insurance/", "Life insurance"), ("/insurance/whole-life-insurance/", "Whole life"), ("/insurance/lic-policies/", "LIC policies"), ("/insurance/compare-insurers/#life", "Compare life insurers"))),
+  ]),
+  ("Investment plans", "/insurance/best-investment-plans/", [
+    ("Plans", L(("/insurance/best-investment-plans/", "Investment plans"), ("/insurance/ulip-plans/", "ULIPs"), ("/insurance/guaranteed-return-plans/", "Guaranteed return plans"), ("/insurance/endowment-plans/", "Endowment plans"), ("/insurance/money-back-plans/", "Money back plans"), ("/insurance/capital-guarantee-plans/", "Capital guarantee plans"))),
+    ("Goals", L(("/insurance/child-savings-plans/", "Child plans"), ("/insurance/pension-plans/", "Pension plans"), ("/insurance/annuity-plans/", "Annuity plans"), ("/insurance/tax-saving-insurance-plans/", "Tax-saving plans"), ("/insurance/nri-investment-plans/", "NRI plans"))),
+  ]),
+  ("Motor insurance", "/insurance/motor-insurance/", [
+    ("Car", L(("/insurance/car-insurance/", "Car insurance"), ("/insurance/comprehensive-car-insurance/", "Comprehensive"), ("/insurance/third-party-car-insurance/", "Third party"), ("/insurance/zero-depreciation-car-insurance/", "Zero depreciation"), ("/insurance/car-insurance-add-ons/", "Add-ons"), ("/insurance/car-insurance-companies/", "Car insurance companies"), ("/insurance/pay-as-you-drive-insurance/", "Pay as you drive"))),
+    ("Bike and more", L(("/insurance/two-wheeler-insurance/", "Two-wheeler insurance"), ("/insurance/third-party-bike-insurance/", "Third party bike"), ("/insurance/electric-vehicle-insurance/", "EV insurance"), ("/insurance/commercial-vehicle-insurance/", "Commercial vehicles"), ("/insurance/no-claim-bonus/", "No claim bonus"), ("/insurance/check-vehicle-insurance-status/", "Check policy status"))),
+  ]),
+  ("Travel, home & business", "/insurance/", [
+    ("Travel and home", L(("/insurance/travel-insurance/", "Travel insurance"), ("/insurance/international-travel-insurance/", "International travel"), ("/insurance/schengen-travel-insurance/", "Schengen visa travel"), ("/insurance/home-insurance/", "Home insurance"), ("/insurance/home-loan-protection-insurance/", "Home loan protection"), ("/insurance/pet-insurance/", "Pet insurance"), ("/insurance/cyber-insurance/", "Personal cyber"))),
+    ("Business", L(("/insurance/shop-insurance/", "Shop insurance"), ("/insurance/fire-insurance/", "Fire insurance"), ("/insurance/marine-insurance/", "Marine"), ("/insurance/workmens-compensation-insurance/", "Workmen compensation"), ("/insurance/professional-indemnity-insurance/", "Professional indemnity"), ("/insurance/directors-officers-liability-insurance/", "Directors & officers"), ("/insurance/surety-bond-insurance/", "Surety bonds"), ("/insurance/solar-panel-insurance/", "Solar panel"))),
+  ]),
+  ("Claim & renew", "/claims/", [
+    ("Claim help", L(("/claims/", "Claim help centre"), ("/claims/new/", "Request claim help"), ("/account/#claims", "Track my claim"), ("/claims/#pl-documents", "Documents checklist"), ("/claims/#pl-rejected-or-delayed", "Rejected or delayed claim"), ("/insurance/insurance-claim-guide/", "Claim guide"), ("/insurance/insurance-ombudsman-grievance/", "Ombudsman and grievance"))),
+    ("Renew and compare", L(("/insurance/renew-insurance-policy/", "Renew your policy"), ("/insurance/compare-insurers/", "Compare insurers"), ("/account/", "Renewal reminders"), ("/insurance/", "All insurance products"))),
+  ]),
+ ]),
+ ("Loans", [
+  ("Personal loan", "/loans/personal-loan/", [
+    ("Overview", L(("/loans/personal-loan/", "Personal loan"), ("/loans/personal-loan/#pl-compare", "Compare lenders"), ("/loans/pre-approved-personal-loan/", "Pre-approved personal loan"), ("/loans/personal-loan-interest-rates/", "Interest rates"), ("/loans/instant-personal-loan/", "Instant personal loan"), ("/loans/personal-loan-app/", "Personal loan apps"), ("/loans/personal-loan-low-cibil-score/", "Low CIBIL score"), ("/loans/loan-balance-transfer/", "Balance transfer"), ("/loans/loan-on-credit-card/", "Loan on credit card"))),
+    ("By amount", L(("/loans/5-lakh-personal-loan/", "₹5 lakh personal loan"), ("/loans/10-lakh-personal-loan/", "₹10 lakh personal loan"), ("/loans/20-lakh-personal-loan/", "₹20 lakh personal loan"), ("/loans/30-lakh-personal-loan/", "₹30 lakh personal loan"), ("/loans/40-lakh-personal-loan/", "₹40 lakh personal loan"), ("/loans/50-lakh-personal-loan/", "₹50 lakh personal loan"))),
+    ("By profile", L(("/loans/personal-loan-for-salaried/", "For salaried employees"), ("/loans/personal-loan-for-self-employed/", "For self-employed"), ("/loans/loan-for-senior-citizens/", "For senior citizens"), ("/loans/loan-for-students/", "For students"), ("/loans/loan-for-doctors/", "For doctors"), ("/loans/personal-loan-for-women/", "For women"))),
+    ("By need", L(("/loans/medical-loan/", "Medical loan"), ("/loans/travel-loan/", "Travel loan"), ("/loans/debt-consolidation-loan/", "Debt consolidation"), ("/loans/wedding-loan/", "Wedding loan"), ("/loans/overdraft-loan/", "Overdraft loan"), ("/loans/flexi-loan/", "Flexi loan"), ("/loans/short-term-loan/", "Short-term loan"), ("/loans/consumer-durable-loan/", "Consumer durable loan"))),
+  ]),
+  ("Business loan", "/loans/business-loan/", [
+    ("Overview", L(("/loans/business-loan/", "Business loan"), ("/loans/business-loan/#bl-compare", "Compare lenders"), ("/loans/business-loan-interest-rates/", "Interest rates"), ("/loans/business-loan-offers/", "Business loan types compared"), ("/loans/business-loan-low-cibil/", "Low CIBIL score"), ("/loans/msme-loan/", "MSME loan"), ("/loans/small-business-loan/", "Small business loan"), ("/loans/startup-loan/", "Startup loan"))),
+    ("By purpose", L(("/loans/working-capital-loan/", "Working capital"), ("/loans/term-loan/", "Term loan"), ("/loans/machinery-loan/", "Machinery loan"), ("/loans/commercial-vehicle-loan/", "Commercial vehicle loan"), ("/loans/letter-of-credit/", "Letter of credit"), ("/loans/loan-against-property/", "Loan against property"))),
+    ("Government schemes", L(("/loans/mudra-loan/", "Mudra loan"), ("/loans/pmegp-loan/", "PMEGP loan"), ("/loans/cgtmse-loan/", "CGTMSE collateral-free loan"), ("/loans/micro-loan/", "Microfinance loan"))),
+    ("By profession", L(("/loans/professional-loan/", "Professional loan"), ("/loans/loan-for-doctors/", "Loan for doctors"), ("/loans/loan-for-ca/", "Loan for CAs"), ("/loans/dairy-farming-loan/", "Dairy farming"), ("/loans/poultry-farm-loan/", "Poultry farm"), ("/loans/goat-farming-loan/", "Goat farming"))),
+  ]),
+  ("Home loan", "/loans/home-loan/", [
+    ("Overview", L(("/loans/home-loan/", "Home loan"), ("/loans/home-loan/#hl-compare", "Compare lenders"), ("/loans/home-loan-interest-rates/", "Interest rates"), ("/loans/home-loan-balance-transfer/", "Balance transfer"), ("/loans/home-loan-low-cibil/", "Low CIBIL score"))),
+    ("By amount", L(("/loans/20-lakh-home-loan/", "₹20 lakh home loan"), ("/loans/40-lakh-home-loan/", "₹40 lakh home loan"), ("/loans/60-lakh-home-loan/", "₹60 lakh home loan"), ("/loans/1-crore-home-loan/", "₹1 crore home loan"), ("/loans/2-crore-home-loan/", "₹2 crore home loan"), ("/loans/5-crore-home-loan/", "₹5 crore home loan"))),
+    ("By scheme", L(("/loans/home-renovation-loan/", "Home renovation loan"), ("/loans/plot-loan/", "Plot loan"), ("/loans/top-up-home-loan/", "Top-up home loan"), ("/loans/home-construction-loan/", "Home construction loan"), ("/loans/nri-home-loan/", "NRI home loan"), ("/loans/home-extension-loan/", "Home extension loan"))),
+    ("By profession", L(("/loans/home-loan/", "For salaried employees"), ("/loans/home-loan-for-self-employed/", "For self-employed"), ("/loans/home-loan-for-women/", "For women"))),
+  ]),
+  ("Other loans", "/loans/", [
+    ("Secured loans", L(("/loans/gold-loan/", "Gold loan"), ("/loans/loan-against-property/", "Loan against property"), ("/loans/loan-against-mutual-funds/", "Loan against mutual funds"), ("/loans/loan-against-shares/", "Loan against shares"), ("/fixed-deposits/loan-against-fd/", "Loan against FD"), ("/loans/loan-against-car/", "Loan against car"))),
+    ("Vehicle and education", L(("/loans/car-loan/", "Car loan"), ("/loans/used-car-loan/", "Used car loan"), ("/loans/two-wheeler-loan/", "Two-wheeler loan"), ("/loans/education-loan/", "Education loan"))),
+    ("Loan tools", L(("/loans/#loan-finder", "Loan finder"), ("/calculators/emi-calculator/", "EMI calculator"), ("/calculators/loan-eligibility-calculator/", "Eligibility calculator"), ("/loans/#prepay-calc", "Prepayment savings"), ("/loans/#bt-calc", "Balance transfer savings"), ("/loans/", "All loans"))),
+  ]),
+ ]),
+ ("Credit Score", [
+  ("Credit score", "/credit-score/", [
+    ("Know your score", L(("/credit-score/#score-check", "Free credit health check"), ("/credit-score/", "Credit score guide"), ("/credit-score/cibil-score/", "CIBIL score"), ("/credit-score/experian-credit-score/", "Experian score"), ("/credit-score/equifax-credit-score/", "Equifax score"), ("/credit-score/crif-high-mark-score/", "CRIF High Mark score"), ("/credit-score/free-credit-report/", "Free credit report"))),
+    ("Improve and fix", L(("/credit-score/improve-credit-score/", "How to increase your score"), ("/credit-score/cibil-score-check-by-pan/", "Checking your score with PAN"), ("/credit-score/cibil-score-for-personal-loan/", "Score needed for a personal loan"), ("/credit-score/cibil-dispute/", "Raise and resolve a CIBIL dispute"), ("/loans/personal-loan-low-cibil-score/", "Loans with a low score"))),
+  ]),
+ ]),
+ ("Credit Cards", [
+  ("Credit cards", "/credit-cards/", [
+    ("By type", L(("/credit-cards/lifetime-free-credit-cards/", "Lifetime free"), ("/credit-cards/cashback-credit-cards/", "Cashback"), ("/credit-cards/rewards-credit-cards/", "Rewards"), ("/credit-cards/travel-credit-cards/", "Travel"), ("/credit-cards/fuel-credit-cards/", "Fuel"), ("/credit-cards/shopping-credit-cards/", "Shopping"), ("/credit-cards/premium-credit-cards/", "Premium"), ("/credit-cards/rupay-upi-credit-cards/", "RuPay UPI"), ("/credit-cards/secured-credit-cards/", "Secured (against FD)"), ("/credit-cards/business-credit-cards/", "Business"))),
+    ("By bank", L(("/credit-cards/issuer/hdfc-bank/", "HDFC Bank"), ("/credit-cards/issuer/sbi-card/", "SBI Card"), ("/credit-cards/issuer/icici-bank/", "ICICI Bank"), ("/credit-cards/issuer/axis-bank/", "Axis Bank"), ("/credit-cards/issuer/idfc-first-bank/", "IDFC FIRST Bank"), ("/credit-cards/issuer/american-express/", "American Express"))),
+    ("Tools", L(("/credit-cards/", "All credit cards"), ("/credit-cards/compare/", "Compare cards side by side"), ("/loans/loan-on-credit-card/", "Loan on credit card"), ("/credit-score/", "Check your credit health"))),
+  ]),
+ ]),
+ ("Investment", [
+  ("Mutual funds", "/mutual-funds/", [
+    ("Explore", L(("/mutual-funds/explore/", "Fund explorer (live NAV)"), ("/mutual-funds/", "Mutual funds guide"), ("/services/mutual-funds/", "Start investing"), ("/services/sip-investment/", "SIP investment"), ("/mutual-funds/daily-sip/", "Daily SIP"), ("/mutual-funds/how-to-choose-sip-funds/", "Choosing SIP funds"))),
+    ("By type", L(("/mutual-funds/equity-mutual-funds/", "Equity funds"), ("/mutual-funds/debt-mutual-funds/", "Debt funds"), ("/mutual-funds/hybrid-mutual-funds/", "Hybrid funds"), ("/services/elss-tax-saving/", "ELSS tax saver"), ("/mutual-funds/index-funds-etfs/", "Index funds and ETFs"))),
+    ("By size", L(("/mutual-funds/large-cap-funds/", "Large cap funds"), ("/mutual-funds/mid-cap-funds/", "Mid cap funds"), ("/mutual-funds/small-cap-funds/", "Small cap funds"), ("/mutual-funds/explore/#cat=Flexi%20cap", "Flexi cap funds"))),
+  ]),
+  ("Fixed deposits", "/fixed-deposits/", [
+    ("Deposits", L(("/fixed-deposits/", "All fixed deposits"), ("/fixed-deposits/compare-fd-rates/", "Compare FD rates"), ("/fixed-deposits/fd-interest-rates/", "FD interest rates"), ("/fixed-deposits/corporate-fd/", "Corporate FDs"), ("/fixed-deposits/small-finance-bank-fd/", "Small finance bank FDs"), ("/fixed-deposits/senior-citizen-fd/", "Senior citizen FDs"), ("/fixed-deposits/tax-saver-fd/", "Tax saver FD"), ("/fixed-deposits/nri-fd/", "NRI FD"))),
+    ("Guides", L(("/fixed-deposits/recurring-deposit/", "Recurring deposit"), ("/fixed-deposits/fd-laddering/", "FD laddering"), ("/fixed-deposits/dicgc-fd-insurance/", "DICGC deposit insurance"), ("/fixed-deposits/fd-vs-mutual-funds/", "FD vs mutual funds"), ("/fixed-deposits/fd-vs-rd/", "FD vs RD"), ("/fixed-deposits/loan-against-fd/", "Loan against FD"))),
+  ]),
+  ("Bonds", "/bonds/", [
+    ("Bonds", L(("/bonds/#bond-explorer", "Bond explorer"), ("/bonds/#bond-calc", "Bond yield calculator"), ("/bonds/", "All bonds"), ("/bonds/corporate-bonds/", "Corporate bonds and NCDs"), ("/bonds/government-bonds/", "Government bonds"), ("/bonds/tax-free-bonds/", "Tax-free bonds"))),
+    ("More", L(("/bonds/capital-gain-bonds/", "54EC capital gain bonds"), ("/bonds/sovereign-gold-bonds/", "Sovereign gold bonds"), ("/bonds/floating-rate-bonds/", "Floating rate bonds"), ("/bonds/zero-coupon-bonds/", "Zero coupon bonds"), ("/bonds/how-to-invest-in-bonds/", "How to invest in bonds"))),
+  ]),
+  ("Small savings & NPS", "/investments/", [
+    ("Government schemes", L(("/investments/ppf/", "PPF"), ("/investments/sukanya-samriddhi-yojana/", "Sukanya Samriddhi Yojana"), ("/investments/senior-citizen-savings-scheme/", "Senior Citizen Savings Scheme"), ("/fixed-deposits/post-office-fd/", "Post Office deposits"), ("/nps/", "NPS"))),
+  ]),
+  ("Wealth & HNI", "/investments/", [
+    ("For larger portfolios", L(("/services/pms/", "Portfolio Management Services"), ("/services/sif/", "SIF · Coming soon"), ("/services/aif/", "AIF · Coming soon"), ("/#nri", "NRI investing"), ("/portfolio-planning/", "Portfolio planning"), ("/investments/", "All investments"))),
+  ]),
+ ]),
+ ("Calculators", [
+  ("Calculators", "/calculators/", [
+    ("Investment", L(("/calculators/sip-calculator/", "SIP calculator"), ("/calculators/step-up-sip-calculator/", "Step-up SIP"), ("/calculators/lumpsum-calculator/", "Lump sum"), ("/calculators/swp-calculator/", "SWP"), ("/calculators/fd-calculator/", "FD calculator"), ("/calculators/rd-calculator/", "RD calculator"))),
+    ("Loans", L(("/calculators/emi-calculator/", "EMI calculator"), ("/calculators/loan-eligibility-calculator/", "Loan eligibility"), ("/loans/#prepay-calc", "Prepayment savings"), ("/loans/#bt-calc", "Balance transfer savings"), ("/bonds/#bond-calc", "Bond yield"))),
+    ("Insurance", L(("/calculators/term-insurance-calculator/", "Term insurance cover"), ("/calculators/health-insurance-calculator/", "Health cover"), ("/calculators/car-insurance-calculator/", "Car insurance"), ("/calculators/bike-insurance-calculator/", "Bike insurance"), ("/calculators/idv-calculator/", "IDV calculator"))),
+    ("Planning and tax", L(("/calculators/goal-planner/", "Goal planner"), ("/calculators/retirement-calculator/", "Retirement"), ("/calculators/children-education-planner/", "Child education"), ("/calculators/income-tax-calculator/", "Income tax"), ("/calculators/", "All calculators"))),
+  ]),
+ ]),
+]
+
+
+def _cols(cols):
+    return "".join(f'<div class="mega-col"><p class="mega-h">{h}</p>' + "".join(f'<a href="{u}">{t}</a>' for u, t in items) + "</div>" for h, items in cols)
 
 
 def header_nav():
     out = []
-    for label, cols in NAV:
-        body = "".join(f'<div class="mega-col"><p class="mega-h">{h}</p>' + "".join(f'<a href="{u}">{t}</a>' for u, t in items) + "</div>" for h, items in cols)
-        cls = "nav-dd mega-dd" if len(cols) > 1 else "nav-dd"
-        out.append(f'<div class="{cls}"><button class="nav-link dd-toggle" type="button" aria-expanded="false">{label} <span class="caret">▾</span></button>'
-                   f'<div class="dd-menu{" mega cols-" + str(len(cols)) if len(cols) > 1 else ""}">{body}</div></div>')
+    for label, panes in NAV:
+        if len(panes) == 1:
+            cols = panes[0][2]
+            menu = f'<div class="dd-menu mega cols-{len(cols)}">{_cols(cols)}</div>'
+        else:
+            side = "".join(f'<a class="m2-tab{" is-on" if i == 0 else ""}" href="{u}" data-p="{i}">{n}<span aria-hidden="true">›</span></a>' for i, (n, u, _) in enumerate(panes))
+            body = "".join(f'<div class="m2-pane{" is-on" if i == 0 else ""}" data-p="{i}"><p class="m2-mh">{n}</p><div class="m2-cols">{_cols(c)}</div></div>' for i, (n, _, c) in enumerate(panes))
+            menu = f'<div class="dd-menu mega2"><div class="m2-side">{side}</div><div class="m2-body">{body}</div></div>'
+        out.append(f'<div class="nav-dd mega-dd"><button class="nav-link dd-toggle" type="button" aria-expanded="false">{label} <span class="caret">▾</span></button>{menu}</div>')
     return "\n          ".join(out)
 
 

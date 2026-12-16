@@ -95,6 +95,42 @@ def general():
                  "Source: IRDAI Handbook on Indian Insurance Statistics 2024-25.")
 
 
+def home_loans():
+    rows = []
+    for name, typ, lo, hi, fee, ten, (src, url, chk) in D.HOME_LOANS:
+        e = round(emi(5000000, lo, 240))
+        rows.append({"_name": name, "_src": src, "_url": url, "_checked": chk, "_verified": False,
+                     "_cats": [typ] + (["lt76"] if lo < 7.6 else []) + (["cap"] if fee and "max" in fee else []),
+                     "lender": name, "lender_html": f"<b>{E(name)}</b><br><span class='small-note'>{E(typ)}</span>",
+                     "rate": lo, "rate_html": f"<b>{lo:.2f}%</b> – {hi:.2f}%",
+                     "emi": e, "emi_html": f"₹{e:,}", "per": round(emi(100000, lo, 240)), "per_html": f"₹{round(emi(100000, lo, 240)):,}",
+                     "fee": fee, "fee_html": E(fee) if fee else "Check with lender",
+                     "tenure": ten, "tenure_html": f"Up to {ten} years" if ten else None})
+    return table("cmp-hl", [("lender", "Lender", False), ("rate", "Interest rate (p.a.)", True), ("emi", "EMI on ₹50 lakh, 20 yrs*", True), ("per", "EMI per ₹1 lakh*", True), ("fee", "Processing fee", False), ("tenure", "Max tenure", True)],
+                 rows, [("Lender type", [("Public sector bank", "Public sector banks"), ("Private bank", "Private banks"), ("Housing finance company", "Housing finance companies")]),
+                        ("Features", [("lt76", "Starting rate below 7.6%"), ("cap", "Processing fee capped in rupees")])],
+                 [("rate", "Lowest interest rate", "asc"), ("emi", "Lowest EMI", "asc"), ("tenure", "Longest tenure", "desc")],
+                 "*EMI at the lender's starting rate. " + D.HL_NOTE + " Kakani Wealth is not a lender or loan agent and has no tie-ups with these lenders.",
+                 "Sources: lenders' published ranges as reported by the comparison sites named in each row. Verify on the lender's website before applying.")
+
+
+def biz_loans():
+    rows = []
+    for name, typ, lo, hi, amt, (src, url, chk) in D.BIZ_LOANS:
+        e = round(emi(1000000, lo, 36))
+        rows.append({"_name": name, "_src": src, "_url": url, "_checked": chk, "_verified": False,
+                     "_cats": [typ] + (["lt12"] if lo < 12 else []) + (["big"] if (amt or 0) >= 100 else []),
+                     "lender": name, "lender_html": f"<b>{E(name)}</b><br><span class='small-note'>{E(typ)}</span>",
+                     "rate": lo, "rate_html": f"<b>{lo:.2f}%</b>" + (f" – {hi:.2f}%" if hi else " onwards"),
+                     "emi": e, "emi_html": f"₹{e:,}",
+                     "amount": amt, "amount_html": (f"Up to ₹{amt} lakh" if amt < 100 else f"Up to ₹{amt/100:g} crore") if amt else None})
+    return table("cmp-bl", [("lender", "Lender", False), ("rate", "Interest rate (p.a.)", True), ("emi", "EMI on ₹10 lakh, 3 yrs*", True), ("amount", "Max loan (collateral-free)", True)],
+                 rows, [("Lender type", [("Private bank", "Banks"), ("NBFC", "NBFCs")]), ("Features", [("lt12", "Starting rate below 12%"), ("big", "₹1 crore or more")])],
+                 [("rate", "Lowest interest rate", "asc"), ("amount", "Highest loan amount", "desc")],
+                 "*EMI at the lender's starting rate. " + D.BL_NOTE + " Kakani Wealth is not a lender or loan agent and has no tie-ups with these lenders. Government-backed options: <a href='/loans/mudra-loan/'>Mudra</a>, <a href='/loans/cgtmse-loan/'>CGTMSE</a>, <a href='/loans/pmegp-loan/'>PMEGP</a>.",
+                 "Source: lender websites as read by the tracker named in each row. Verify on the lender's website before applying.")
+
+
 def section(sid, eyebrow, h, lede, body):
     return f'''      <section class="section cmp-sec" id="{sid}">
         <div class="wrap">
@@ -112,6 +148,16 @@ def enhance(rel, html):
         "insurance/term-insurance/index.html": lambda: section("ins-compare", "Compare insurers", "Life insurers compared on death claims", "All 22 life insurers on IRDAI's FY2024-25 individual death claims data.", life()),
         "insurance/life-insurance/index.html": lambda: section("ins-compare", "Compare insurers", "Life insurers compared on death claims", "All 22 life insurers on IRDAI's FY2024-25 individual death claims data.", life()),
     }
+    hl = lambda: section("hl-compare", "Compare lenders", "Home loan interest rates compared", "9 banks and housing finance companies: published rate ranges, EMI on ₹50 lakh, fees and tenure. Filter, sort and compare side by side.", home_loans())
+    bl = lambda: section("bl-compare", "Compare lenders", "Business loan interest rates compared", "Banks and NBFCs offering collateral-free business loans: published ranges, EMI and maximum amounts.", biz_loans())
+    pl = blocks["loans/personal-loan/index.html"]
+    blocks.update({"loans/home-loan/index.html": hl, "loans/home-loan-interest-rates/index.html": hl, "loans/home-loan-balance-transfer/index.html": hl,
+                   "loans/business-loan/index.html": bl, "loans/business-loan-interest-rates/index.html": bl, "loans/msme-loan/index.html": bl,
+                   "loans/personal-loan-interest-rates/index.html": pl, "loans/pre-approved-personal-loan/index.html": pl})
+    for a in ("5", "10", "20", "30", "40", "50"):
+        blocks[f"loans/{a}-lakh-personal-loan/index.html"] = pl
+    for a in ("20-lakh", "40-lakh", "60-lakh", "1-crore", "2-crore", "5-crore"):
+        blocks[f"loans/{a}-home-loan/index.html"] = hl
     for g in ("car-insurance", "two-wheeler-insurance", "travel-insurance", "home-insurance"):
         blocks[f"insurance/{g}/index.html"] = lambda: section("ins-compare", "Compare insurers", "General insurers compared on claims", "24 general insurers on IRDAI's FY2024-25 claims data (all lines).", general())
     f = blocks.get(rel)
