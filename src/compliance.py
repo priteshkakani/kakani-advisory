@@ -72,7 +72,8 @@ def cta(rel):
     if k == "loans":
         kind = ("business" if any(w in p for w in ("business", "msme", "mudra", "pmegp", "cgtmse", "working-capital", "startup", "dairy", "goat", "poultry", "letter-of-credit", "professional", "loan-for-ca", "term-loan", "machinery", "commercial-vehicle"))
                 else "home" if any(w in p for w in ("home", "plot", "construction", "renovation", "nri-home")) else "personal" if "personal" in p or "lakh-personal" in p else "")
-        return (f"Check {kind + ' ' if kind else ''}loan eligibility", C + "loan-eligibility-calculator/")
+        typ = kind or ("gold" if "gold" in p else "car" if "car-loan" in p or "two-wheeler" in p else "education" if "education" in p else "lap" if "against-property" in p else "personal")
+        return (f"Check {kind + ' ' if kind else ''}loan eligibility", f"/loans/check-eligibility/?type={typ}")
     if k == "ins":
         if "health" in p or "mediclaim" in p or "opd" in p or "cancer" in p or "critical" in p or "hospital" in p:
             return "Understand health cover options", "#apply"

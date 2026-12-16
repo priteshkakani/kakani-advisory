@@ -400,6 +400,33 @@ async def main():
         ok(await pg.locator("#fd-pan").input_value() == "", "demo PAN cleared after use")
         await ctx.close()
 
+        # ---- loan eligibility wizard
+        ctx = await ctx_for(b); pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
+        await pg.goto(base + "/loans/home-loan/"); await pg.wait_for_timeout(300)
+        ok(await pg.locator("a[href='/loans/check-eligibility/?type=home']").count() >= 2 and await pg.locator(".el-sticky").count() == 1, "home loan page links to eligibility check + sticky bar")
+        await pg.goto(base + "/loans/check-eligibility/?type=personal"); await pg.wait_for_timeout(300)
+        ok("personal loan" in await pg.locator(".el-h1").inner_text(), "wizard opens on personal loan")
+        await pg.locator("[data-go=type]").click(); ok(await pg.locator("#el-e0").is_visible(), "wizard validates name and mobile")
+        await pg.locator("#el-name").fill("Asha Rao"); await pg.locator("#el-phone").fill("98765432101"); 
+        ok(await pg.locator("#el-phone").input_value() == "9876543210", "mobile limited to 10 digits")
+        await pg.locator("[data-go=type]").click(); await pg.locator("[data-type=personal]").click(); await pg.locator("[data-emp=Salaried]").click()
+        await pg.locator("#el-inc").fill("100000"); await pg.locator("[data-go=emi]").click()
+        await pg.locator("#el-emi").fill("10000"); await pg.locator("[data-go=amount]").click()
+        await pg.locator("#el-amt").fill("500000"); await pg.select_option("#el-ten", "5"); await pg.locator("[data-go=about]").click()
+        await pg.locator("#el-dob").fill("1990-01-01"); await pg.locator("#el-city").fill("Pune"); await pg.locator("[data-go=score]").click()
+        ok("Step 7 of 7" in await pg.locator("#el-stepn").text_content(), "wizard shows step progress")
+        await pg.locator("[data-sc='750']").click(); await pg.wait_for_timeout(100)
+        ok(await pg.locator("#el-r-max").text_content() == "₹20.22 lakh", "eligibility: ₹1L income, ₹10k EMI, 55% FOIR, 12%, 5y")
+        ok(await pg.locator(".el-lend").count() == 6, "result lists lenders to compare")
+        f = pg.locator(".el-lead form")
+        ok(await f.locator("[name=name]").input_value() == "Asha Rao" and await f.locator("[name=city]").input_value() == "Pune" and "Eligibility check" in await f.locator("[name=note]").input_value(), "enquiry prefilled from answers")
+        await f.locator("input[name=consent]").check(); await f.locator("button[type=submit]").click(); await pg.wait_for_timeout(600)
+        w = await pg.evaluate("Object.entries(window.__store||{}).filter(([k])=>k.startsWith('leads/')).map(([k,v])=>v)")
+        ok(any(x.get("note","").startswith("Eligibility check") and x.get("product") == "Personal loan" for x in w), "eligibility enquiry saved as lead")
+        await pg.goto(base + "/loans/check-eligibility/?type=gold"); await pg.wait_for_timeout(200)
+        ok("gold loan" in await pg.locator(".el-h1").inner_text(), "wizard opens on gold loan")
+        await ctx.close()
+
         # ---- layout: no horizontal scroll
         for w in (360, 390, 768, 1366):
             ctx = await ctx_for(b, width=w); pg = await ctx.new_page(); bad = []

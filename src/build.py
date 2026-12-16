@@ -294,6 +294,8 @@ def write(rel, html):
     html = bondpage.enhance(rel, html)
     import fdpages
     html = fdpages.enhance(rel, html)
+    import eligibility
+    html = eligibility.enhance(rel, html)
     html = compliance.apply(rel, html)
     html = seo.enhance(rel, html)
     path = os.path.join(ROOT, rel)
@@ -948,4 +950,6 @@ if __name__ == "__main__":
     bondpage.build_all()
     import fdpages
     fdpages.build_all()
+    import eligibility
+    eligibility.build_all()
     sitemap()
