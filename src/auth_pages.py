@@ -1,6 +1,9 @@
 """Sign-in, account and admin pages (Firebase-backed; see AUTH_SETUP.md)."""
 import build as B
 
+# Mobile OTP needs Firebase phone sign-in enabled, which requires the paid Blaze plan. Set True once enabled.
+PHONE_OTP = False
+
 NOINDEX = '<meta name="robots" content="noindex, nofollow" />'
 
 UNCONFIGURED = '''<p class="info-note" id="auth-unconfigured" hidden>Sign-in is being set up and will be available soon. Meanwhile, you can reach us on
@@ -36,15 +39,15 @@ def login_page():
             <div data-needs-config>
               <div class="auth-step" id="step-phone">
                 <h2>Login / Sign up</h2>
-                <p class="auth-sub">Use your mobile number or Google account.</p>
-                <form id="phone-form" novalidate>
+                <p class="auth-sub">{"Use your mobile number or Google account." if PHONE_OTP else "Sign in securely with your Google account."}</p>
+                {"" if PHONE_OTP else '<button class="btn auth-google" id="google-btn" type="button">' + GOOGLE_SVG + '<span>Continue with Google</span></button><p class="auth-sub auth-otp-soon">Sign-in with mobile OTP is coming soon. Until then, please use Google. Need help? <a href="https://wa.me/918618302179">WhatsApp us</a>.</p>'}
+                <form id="phone-form" novalidate{"" if PHONE_OTP else " hidden"}>
                   <label for="phone">Mobile number</label>
                   <div class="phone-input"><span>+91</span><input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit mobile number" required /></div>
                   <label class="consent"><input type="checkbox" id="terms" checked /> <span>I agree to the <a href="/#terms">Terms of Use</a> and <a href="/#privacy">Privacy Policy</a>, and to be contacted about my account and enquiries.</span></label>
                   <button class="btn btn-accent auth-btn" id="send-otp" type="submit">Send OTP</button>
                 </form>
-                <div class="auth-or"><span>or</span></div>
-                <button class="btn auth-google" id="google-btn" type="button">{GOOGLE_SVG}<span>Continue with Google</span></button>
+                {('<div class="auth-or"><span>or</span></div><button class="btn auth-google" id="google-btn" type="button">' + GOOGLE_SVG + '<span>Continue with Google</span></button>') if PHONE_OTP else ""}
               </div>
 
               <div class="auth-step" id="step-otp" hidden>
