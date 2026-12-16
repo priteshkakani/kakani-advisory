@@ -292,6 +292,8 @@ def write(rel, html):
     html = modern.enhance(rel, html)
     import bondpage
     html = bondpage.enhance(rel, html)
+    import fdpages
+    html = fdpages.enhance(rel, html)
     html = compliance.apply(rel, html)
     html = seo.enhance(rel, html)
     path = os.path.join(ROOT, rel)
@@ -944,4 +946,6 @@ if __name__ == "__main__":
     mfx.build_all()
     import bondpage
     bondpage.build_all()
+    import fdpages
+    fdpages.build_all()
     sitemap()

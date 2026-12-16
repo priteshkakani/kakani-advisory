@@ -80,7 +80,7 @@ NAV = [
     ("By size", L(("/mutual-funds/large-cap-funds/", "Large cap funds"), ("/mutual-funds/mid-cap-funds/", "Mid cap funds"), ("/mutual-funds/small-cap-funds/", "Small cap funds"), ("/mutual-funds/explore/#cat=Flexi%20cap", "Flexi cap funds"))),
   ]),
   ("Fixed deposits", "/fixed-deposits/", [
-    ("Deposits", L(("/fixed-deposits/", "All fixed deposits"), ("/fixed-deposits/compare-fd-rates/", "Compare FD rates"), ("/fixed-deposits/fd-interest-rates/", "FD interest rates"), ("/fixed-deposits/corporate-fd/", "Corporate FDs"), ("/fixed-deposits/small-finance-bank-fd/", "Small finance bank FDs"), ("/fixed-deposits/senior-citizen-fd/", "Senior citizen FDs"), ("/fixed-deposits/tax-saver-fd/", "Tax saver FD"), ("/fixed-deposits/nri-fd/", "NRI FD"))),
+    ("Deposits", L(("/fixed-deposits/rates/", "FD rates by bank (calculator)"), ("/fixed-deposits/", "All fixed deposits"), ("/fixed-deposits/compare-fd-rates/", "Compare FD rates"), ("/fixed-deposits/fd-interest-rates/", "FD interest rates"), ("/fixed-deposits/corporate-fd/", "Corporate FDs"), ("/fixed-deposits/small-finance-bank-fd/", "Small finance bank FDs"), ("/fixed-deposits/senior-citizen-fd/", "Senior citizen FDs"), ("/fixed-deposits/tax-saver-fd/", "Tax saver FD"), ("/fixed-deposits/nri-fd/", "NRI FD"))),
     ("Guides", L(("/fixed-deposits/recurring-deposit/", "Recurring deposit"), ("/fixed-deposits/fd-laddering/", "FD laddering"), ("/fixed-deposits/dicgc-fd-insurance/", "DICGC deposit insurance"), ("/fixed-deposits/fd-vs-mutual-funds/", "FD vs mutual funds"), ("/fixed-deposits/fd-vs-rd/", "FD vs RD"), ("/fixed-deposits/loan-against-fd/", "Loan against FD"))),
   ]),
   ("Bonds", "/bonds/", [
