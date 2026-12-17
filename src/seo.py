@@ -81,11 +81,16 @@ def enhance(rel, html):
     # Breadcrumbs
     items = [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://kakaniwealth.com/"}]
     url = "https://kakaniwealth.com/"
+    import os
+    _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     for i, seg in enumerate(parts):
         url += seg + "/"
         last = i == len(parts) - 1
+        # Skip folders that have no page of their own (they would show as 404s in Search Console)
+        if not last and not os.path.exists(os.path.join(_root, *parts[: i + 1], "index.html")):
+            continue
         name = (h1.split(":")[0] if last and h1 else SECTION_NAMES.get(seg, seg.replace("-", " ").capitalize()))
-        items.append({"@type": "ListItem", "position": i + 2, "name": name[:80], "item": url})
+        items.append({"@type": "ListItem", "position": len(items) + 1, "name": name[:80], "item": url})
     ld = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items}]
     if parts[0] in GUIDE_ROOTS and len(parts) >= 2 and h1:
         dm = re.search(r'<meta name="description" content="([^"]*)"', html)
