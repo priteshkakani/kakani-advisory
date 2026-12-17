@@ -141,6 +141,12 @@ async function start() {
       window.kwBonds = rows; if (window.kwBondInit) window.kwBondInit(rows);
     }).catch(() => {});
   }
+  if (document.getElementById("pr-grid") || document.getElementById("pr-latest") || document.getElementById("pr-detail")) {
+    FS.getDocs(FS.collection(db, "proplist")).then((snap) => {
+      const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((r) => r.active === true);
+      window.kwProps = rows; if (window.kwPropInit) window.kwPropInit(rows);
+    }).catch(() => { window.kwProps = []; if (window.kwPropInit) window.kwPropInit([]); });
+  }
   if (document.getElementById("fd-data")) {
     FS.getDocs(FS.collection(db, "rates")).then((snap) => {
       const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((r) => r.active !== false);

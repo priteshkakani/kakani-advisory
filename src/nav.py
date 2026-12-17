@@ -102,6 +102,17 @@ NAV = [
     ("Planning and tax", L(("/calculators/goal-planner/", "Goal planner"), ("/calculators/retirement-calculator/", "Retirement"), ("/calculators/children-education-planner/", "Child education"), ("/calculators/income-tax-calculator/", "Income tax"), ("/calculators/", "All calculators"))),
   ]),
  ]),
+ ("Property", [
+  ("Buy & rent", "/property/", [
+    ("Buy", L(("/property/search/?purpose=sell", "Homes for sale"), ("/property/search/?purpose=sell&type=Flat+%2F+apartment", "Flats for sale"), ("/property/search/?purpose=sell&type=Plot+%2F+land", "Plots for sale"), ("/property/requirement/", "Post your requirement"))),
+    ("Rent", L(("/property/search/?purpose=rent", "Homes for rent"), ("/property/search/?purpose=rent&type=Shop+%2F+showroom", "Shops for rent"), ("/property/search/?purpose=rent&type=Office+space", "Offices for rent"), ("/property/requirement/", "Post your requirement"))),
+    ("Sell", L(("/property/post/", "Post property free"), ("/property/", "Property home"))),
+  ]),
+  ("Home loan & tools", "/property/affordability-calculator/", [
+    ("Home loan", L(("/loans/check-eligibility/?type=home", "Home loan eligibility"), ("/loans/home-loan/", "Compare home loans"), ("/calculators/emi-calculator/", "EMI calculator"))),
+    ("Buyer tools", L(("/property/affordability-calculator/", "Affordability calculator"), ("/property/rent-vs-buy-calculator/", "Rent vs buy"), ("/property/rera-check/", "RERA check guide"))),
+  ]),
+ ]),
 ]
 
 
