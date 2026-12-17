@@ -101,7 +101,7 @@
         MAP = L.map("sy-leaf", { scrollWheelZoom: true }).setView([19.07, 72.88], 11);
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(MAP);
       }
-      setTimeout(function () { MAP.invalidateSize(); }, 50);
+      MAP.invalidateSize();
       if (LAYER) LAYER.remove();
       var pts = LAST.filter(function (p) { return p.lat && p.lng; });
       LAYER = L.layerGroup(pts.map(function (p) {
@@ -112,7 +112,8 @@
         m.on("mouseout", function () { $$(".sy-card.is-hl").forEach(function (c) { c.classList.remove("is-hl"); }); });
         m._kw = p.id; return m;
       })).addTo(MAP);
-      if (pts.length) MAP.fitBounds(L.latLngBounds(pts.map(function (p) { return [p.lat, p.lng]; })).pad(0.15), { maxZoom: 14 });
+      var fit = function () { try { MAP.invalidateSize(); if (pts.length && MAP.getSize().x > 0) MAP.fitBounds(L.latLngBounds(pts.map(function (p) { return [p.lat, p.lng]; })).pad(0.15), { maxZoom: 14 }); } catch (e) {} };
+      fit(); setTimeout(fit, 120);
       window.kwMapPins = pts.length;
     });
   }
@@ -162,7 +163,8 @@
       '<div id="d-loan">' + loan + "</div>" +
       '<div class="pr-check"><h3>Before you pay a token amount</h3><ul><li>See the original sale deed / title documents and match the owner\'s ID.</li><li>Check society NOC, property tax receipts and the occupancy certificate.</li><li>For under-construction homes, check the project on the state <a href="/property/rera-check/">RERA portal</a>.</li><li>Never pay cash or transfer money before a written agreement.</li></ul></div>';
     if (p.lat) leaflet(function () {
-      var L = window.L, m = L.map("sy-dmap", { scrollWheelZoom: false }).setView([p.lat, p.lng], 14);
+      var el = document.getElementById("sy-dmap"); if (!el || el._leaflet_id) return;
+      var L = window.L, m = L.map(el, { scrollWheelZoom: false }).setView([p.lat, p.lng], 14);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(m);
       L.circle([p.lat, p.lng], { radius: 400, color: "#1d4ed8" }).addTo(m);
     });
