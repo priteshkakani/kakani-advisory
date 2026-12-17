@@ -77,6 +77,7 @@ def header():
           <a href="/support/" class="tb-strong">Support</a>
           <a href="/account/#claims">Track claim</a>
           <a href="/expert-call/" class="tb-strong">Talk to an Expert</a>
+          <a href="/partners/loan-partner/" class="tb-partner">🤝 Become a Partner</a>
           <div class="tb-app"><a href="/app/" class="tb-app-btn" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true">📲</span> Get the App</a>
             <div class="tb-app-pop" role="dialog" aria-label="Get the Kakani Wealth app">
               <div class="tb-app-art" aria-hidden="true"><div class="tb-phone"><div class="tb-ph-top">Hi there 👋</div><div class="tb-ph-hero">Your money,<br>one place</div><div class="tb-ph-grid"><span>📈<i>SIP</i></span><span>🏦<i>FDs</i></span><span>🛡️<i>Insure</i></span><span>💳<i>Loans</i></span></div></div></div>
@@ -964,4 +965,6 @@ if __name__ == "__main__":
     eligibility.build_all()
     import support
     support.build_all()
+    import partner
+    partner.build_all()
     sitemap()
