@@ -36,7 +36,7 @@
   var VALID = {
     type: function () {
       var n = $("el-name").value.trim(), p = $("el-phone").value.replace(/\D/g, "");
-      return err("el-e0", n.length < 2 ? "Please enter your name." : !/^[6-9]\d{9}$/.test(p) ? "Enter a valid 10-digit Indian mobile number." : "");
+      return err("el-e0", n.length < 2 ? "Please enter your name." : /\b[A-Z]{5}\d{4}[A-Z]\b/i.test(n) || /\d{4}/.test(n) ? "Please enter your name, not a PAN or ID number." : !/^[6-9]\d{9}$/.test(p) ? "Enter a valid 10-digit Indian mobile number." : "");
     },
     emi: function () { var v = num($("el-inc").value); return err("el-e1", v < 5000 ? "Enter your monthly income (at least ₹5,000)." : ""); },
     about: function () { var v = num($("el-amt").value); return err("el-e2", v < 10000 ? "Enter an amount of ₹10,000 or more." : ""); },

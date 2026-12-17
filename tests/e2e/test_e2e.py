@@ -472,6 +472,12 @@ async def main():
         w = await pg.evaluate("Object.entries(window.__store||{}).filter(([k])=>k.startsWith('leads/')).map(([k,v])=>v)")
         ok(any(x.get("form") == "support-issue" and x.get("topic") == "Enquiry not answered" and x.get("note") == "Enquiry not answered yet" for x in w), "report-issue form saves to CRM")
         await pg.goto(base + "/support/"); ok(await pg.locator("#sp-hub .sp-item").count() == 9, "support hub lists help options")
+        await pg.goto(base + "/loans/check-eligibility/"); await pg.locator("#el-name").fill("HTXPM4623N"); await pg.locator("#el-phone").fill("9876543210"); await pg.locator("[data-go=type]").click()
+        ok("not a PAN" in await pg.locator("#el-e0").text_content() and await pg.locator(".el-step[data-s=start]").is_visible(), "eligibility rejects a PAN typed as name")
+        await pg.goto(base + "/support/call-back/"); f = pg.locator("form[data-kind=callback]")
+        await f.locator("[name=name]").fill("ABCDE1234F"); await f.locator("[name=phone]").fill("9876501299"); await f.locator("[name=consent]").check(); await f.locator("button[type=submit]").click(); await pg.wait_for_timeout(400)
+        w = await pg.evaluate("Object.values(window.__store||{}).filter(v=>v && v.name==='ABCDE1234F').length")
+        ok(w == 0 and "ID numbers" in await f.locator(".cf-out").inner_text(), "enquiry forms refuse PAN-like names")
         await ctx.close()
 
         # ---- layout: no horizontal scroll
