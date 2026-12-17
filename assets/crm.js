@@ -764,6 +764,8 @@ async function startExtra() {
   if (can.manage()) {
     try { BONDS = (await FS.getDocs(FS.collection(db, "bondlist"))).docs.map((d) => ({ id: d.id, ...d.data() })); } catch (e) {}
     renderBonds();
+    try { PROPS = (await FS.getDocs(FS.collection(db, "proplist"))).docs.map((d) => ({ id: d.id, ...d.data() })); } catch (e) {}
+    renderProps();
   }
   $("#crm-claim-filter")?.addEventListener("change", renderClaims);
   document.addEventListener("click", extraClick);
@@ -792,6 +794,33 @@ function renderBonds() {
   el.innerHTML = BONDS.length ? BONDS.map((b) => `<tr><td><b>${esc(b.issuer)}</b>${b.isin ? "<br><span class='small-note'>" + esc(b.isin) + "</span>" : ""}</td><td>${esc(b.type)}</td><td>${esc(b.rating)} ${esc(b.agency || "")}</td><td class="num">${esc(b.coupon)}%</td><td class="num">${esc(b.ytm)}%</td>
     <td>${esc(b.maturity)}</td><td>${b.sourceUrl ? `<a href="${esc(b.sourceUrl)}" target="_blank" rel="noopener">${esc(b.platform)}</a>` : esc(b.platform)}</td><td>${esc(b.asOf)}</td><td>${b.active ? "Live" : "Hidden"}</td>
     <td><button type="button" class="link-btn" data-bond="${esc(b.id)}">Edit</button></td></tr>`).join("") : '<tr><td colspan="10">No listings. The website shows "No live bond quotes" until you add listings from a real platform.</td></tr>';
+}
+/* ---------- property listings (proplist: public, no owner contact) ---------- */
+let PROPS = [];
+const PTYPES = ["Flat / apartment", "Independent house / villa", "Builder floor", "Plot / land", "Shop / showroom", "Office space", "Warehouse / godown"];
+const PCITIES = ["Pune", "Mumbai", "Thane", "Navi Mumbai", "Ahilyanagar", "Nashik", "Nagpur", "Aurangabad", "Bengaluru", "Hyderabad", "Chennai", "Delhi", "Noida", "Gurugram", "Ahmedabad", "Kolkata", "Raipur", "Indore", "Jaipur"];
+function renderProps() {
+  const el = $("#crm-props"); if (!el) return;
+  el.innerHTML = PROPS.length ? PROPS.map((p) => `<tr><td><b>${esc(p.purpose === "rent" ? "Rent" : "Sale")}</b> · ${esc(p.ptype)}${p.bhk ? " · " + esc(p.bhk) + " BHK" : ""}</td><td>${esc(p.locality)}, ${esc(p.city)}</td>
+    <td class="num">₹${Number(p.price).toLocaleString("en-IN")}</td><td class="num">${esc(p.area)}</td><td>${esc(p.leadRef || "")}</td><td>${esc(p.postedOn)}</td><td>${p.active ? "Live" : "Hidden"}</td>
+    <td><a class="link-btn" href="/property/listing/?id=${esc(p.id)}" target="_blank">View</a> <button type="button" class="link-btn" data-prop="${esc(p.id)}">Edit</button></td></tr>`).join("")
+    : '<tr><td colspan="8">No listings yet. Owners\' submissions arrive as leads with form "property-post". Call the owner, confirm the details, then add the listing here.</td></tr>';
+}
+function propForm(p = {}) {
+  const f = (k, label, type = "text", extra = "") => `<label>${label}<input name="${k}" type="${type}" value="${esc(p[k] ?? "")}" ${extra}></label>`;
+  const sel = (k, label, list) => `<label>${label}<select name="${k}">${list.map((t) => `<option${String(t) === String(p[k] ?? "") ? " selected" : ""}>${t}</option>`).join("")}</select></label>`;
+  openModal(p.id ? "Edit property listing" : "Add property listing", `<form id="crm-prop-form" class="crm-grid" data-id="${p.id || ""}">
+    <label>Purpose<select name="purpose"><option value="sell"${p.purpose !== "rent" ? " selected" : ""}>Sale</option><option value="rent"${p.purpose === "rent" ? " selected" : ""}>Rent</option></select></label>
+    ${sel("ptype", "Type", PTYPES)}${sel("city", "City", PCITIES)}${f("locality", "Locality / society", "text", 'required maxlength="80"')}
+    ${f("bhk", "BHK (0 if not applicable)", "number", 'min="0" max="10" required')}${f("area", "Area (sq ft)", "number", 'min="1" max="1000000" required')}
+    ${f("price", "Price, or monthly rent (₹)", "number", 'min="1" max="10000000000" required')}
+    ${sel("furnish", "Furnishing", ["Unfurnished", "Semi-furnished", "Furnished"])}${sel("age", "Age", ["", "Under construction", "0–1 years", "1–5 years", "5–10 years", "10+ years"])}
+    ${f("floor", "Floor", "text", 'maxlength="20"')}${f("leadRef", "Owner's lead reference (KW-…), staff only", "text", 'maxlength="20"')}${f("postedOn", "Listed on", "date", "required")}
+    <label class="crm-wide">About (no phone numbers or owner name)<textarea name="about" maxlength="1000" rows="3">${esc(p.about || "")}</textarea></label>
+    <label class="crm-wide"><input type="checkbox" name="active"${p.active !== false ? " checked" : ""}> Show on website</label>
+    <p class="small-note crm-wide">Publish only after calling the owner. Never add a project you are marketing for a builder: that needs RERA agent registration.</p>
+    <div class="crm-wide crm-row"><button class="btn btn-accent" type="submit">Save listing</button>${p.id ? '<button type="button" class="link-btn crm-danger" id="crm-prop-del">Delete</button>' : ""}</div></form>`);
+  if (!p.postedOn) $("#crm-prop-form").postedOn.value = new Date().toLocaleDateString("en-CA");
 }
 function bondForm(b = {}) {
   const f = (k, label, type = "text", extra = "") => `<label>${label}<input name="${k}" type="${type}" value="${esc(b[k] ?? "")}" ${extra}></label>`;
@@ -823,6 +852,14 @@ function extraClick(e) {
   const c = e.target.closest("[data-claim]"); if (c) { claimForm(CLAIMS.find((x) => x.id === c.dataset.claim)); return; }
   const b = e.target.closest("[data-bond]"); if (b) { bondForm(BONDS.find((x) => x.id === b.dataset.bond)); return; }
   if (e.target.id === "crm-bond-new") { bondForm(); return; }
+  const pp = e.target.closest("[data-prop]"); if (pp) { propForm(PROPS.find((x) => x.id === pp.dataset.prop)); return; }
+  if (e.target.id === "crm-prop-new") { propForm(); return; }
+  if (e.target.id === "crm-prop-del") {
+    const id = $("#crm-prop-form").dataset.id; if (!confirmInline(e.target, "Click again to delete")) return;
+    const { FS, db } = FB;
+    FS.deleteDoc(FS.doc(db, "proplist", id)).then(async () => { await audit("property.delete", id, ""); PROPS = PROPS.filter((x) => x.id !== id); renderProps(); closeModal(); }).catch((err) => toast(nice(err), true));
+    return;
+  }
   if (e.target.id === "crm-bond-del") {
     const id = $("#crm-bond-form").dataset.id; if (!confirmInline(e.target, "Click again to delete")) return;
     const { FS, db } = FB;
@@ -841,6 +878,20 @@ async function extraSubmit(e) {
       history: changed ? (c.history || []).concat([entry]).slice(-60) : c.history || [] };
     try { await FS.updateDoc(FS.doc(db, "claims", c.id), upd); await audit("claims.update", c.claimId, `${c.status} → ${upd.status}`); closeModal(); toast("Claim updated. The customer sees it in My Account."); }
     catch (err) { toast(nice(err), true); }
+  }
+  if (f.id === "crm-prop-form") {
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (/\d{10}/.test(f.about.value.replace(/[\s-]/g, ""))) { toast("Remove phone numbers from 'About' before publishing.", true); return; }
+    const rec = { purpose: f.purpose.value, ptype: f.ptype.value, city: f.city.value, locality: f.locality.value.trim(), bhk: Number(f.bhk.value), area: Number(f.area.value),
+      price: Number(f.price.value), furnish: f.furnish.value, postedOn: f.postedOn.value, active: f.active.checked, updatedAt: FS.serverTimestamp(), updatedBy: me.uid };
+    [["age", f.age.value], ["floor", f.floor.value.trim()], ["about", f.about.value.trim()], ["leadRef", f.leadRef.value.trim()]].forEach(([k, v]) => { if (v) rec[k] = v; });
+    try {
+      const id = f.dataset.id;
+      if (id) { await FS.setDoc(FS.doc(db, "proplist", id), rec); } else { await FS.addDoc(FS.collection(db, "proplist"), rec); }
+      await audit(id ? "property.update" : "property.add", rec.locality + ", " + rec.city, `${rec.purpose} · ₹${rec.price}`);
+      PROPS = (await FS.getDocs(FS.collection(db, "proplist"))).docs.map((d) => ({ id: d.id, ...d.data() })); renderProps(); closeModal(); toast("Listing saved.");
+    } catch (err) { toast(nice(err), true); }
+    return;
   }
   if (f.id === "crm-bond-form") {
     e.preventDefault(); e.stopImmediatePropagation();

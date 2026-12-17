@@ -156,6 +156,14 @@ async def main():
         flow = await pg.locator("#crm-flow").inner_text()
         ok("Last 7 days" in flow and "2" in flow and await pg.locator("#crm-flow .crm-bar").count() == 30, "CRM lead-flow shows 7-day count and a 30-day daily chart")
         ok("Median first response" in flow and "By source" in flow and "By form" in flow, "CRM lead-flow shows response time and source/form splits")
+        await pg.click(".crm-tab[data-panel=p-props]"); await pg.click("#crm-prop-new"); await pg.wait_for_timeout(200)
+        pf = pg.locator("#crm-prop-form")
+        await pf.locator("[name=locality]").fill("Kothrud"); await pf.locator("[name=bhk]").fill("2"); await pf.locator("[name=area]").fill("1050"); await pf.locator("[name=price]").fill("9200000")
+        await pf.locator("[name=about]").fill("Owner number 9876501234"); await pf.locator("button[type=submit]").click(); await pg.wait_for_timeout(300)
+        ok(not await pg.evaluate("Object.keys(window.__store).some(k=>k.startsWith('proplist/'))"), "CRM refuses to publish a listing with a phone number")
+        await pf.locator("[name=about]").fill("East facing, near park"); await pf.locator("button[type=submit]").click(); await pg.wait_for_timeout(600)
+        pl = await pg.evaluate("Object.entries(window.__store).filter(([k])=>k.startsWith('proplist/')).map(([k,v])=>v)")
+        ok(len(pl) == 1 and pl[0]["locality"] == "Kothrud" and pl[0]["active"] is True and "Kothrud" in await pg.inner_text("#crm-props"), "manager publishes a property listing from the CRM")
         await pg.click(".crm-tab[data-panel=p-leads]")
         ok(await pg.locator("#crm-body tr").count() == 2 and await pg.locator(".crm-dup").count() == 2, "leads visible with duplicate flag")
         await pg.locator(".crm-name").first.click(); await pg.wait_for_timeout(400)
@@ -242,7 +250,7 @@ async def main():
         a = await pg.locator("#sc-out").inner_text(); await pg.locator("#sc-form input[name=late][value='3']").check(); await pg.wait_for_timeout(100)
         ok("Excellent" in a and "Needs work" in await pg.locator("#sc-out").inner_text(), "credit health check updates band")
         labels = await pg.locator(".dd-toggle").all_text_contents()
-        ok([l.replace("▾", "").strip() for l in labels] == ["Insurance", "Loans", "Credit Score", "Credit Cards", "Investment", "Calculators", "Support"], f"nav tabs {labels}")
+        ok([l.replace("▾", "").strip() for l in labels] == ["Insurance", "Loans", "Credit Score", "Credit Cards", "Investment", "Calculators", "Property", "Support"], f"nav tabs {labels}")
         ok(await pg.locator(".topbar a[href='/support/']").count() == 1 and "Talk to Expert" in await pg.locator(".header-cta").text_content() and "My Account" in await pg.locator(".nav-signin").text_content(), "Talk to Expert and My Account on top")
         await ctx.close()
 
@@ -519,11 +527,48 @@ async def main():
         ok(w == 0 and "ID numbers" in await f.locator(".cf-out").inner_text(), "enquiry forms refuse PAN-like names")
         await ctx.close()
 
+        # ---- property section
+        pseed = "window.__store={'proplist/p1':{purpose:'rent',ptype:'Flat / apartment',city:'Nagpur',locality:'Dharampeth',bhk:2,area:900,price:22000,furnish:'Furnished',postedOn:'2026-12-16',active:true},'proplist/p2':{purpose:'sell',ptype:'Flat / apartment',city:'Nagpur',locality:'Hidden one',bhk:2,area:900,price:5000000,furnish:'Furnished',postedOn:'2026-12-16',active:false}};"
+        ctx = await ctx_for(b, seed=pseed); pg = await ctx.new_page()
+        await pg.goto(base + "/property/"); await pg.wait_for_timeout(1200)
+        ok("not a RERA-registered real estate agent" in await pg.inner_text("main"), "property hub states Kakani is not a RERA agent")
+        latest = await pg.inner_text("#pr-latest")
+        ok("Dharampeth" in latest and "Hidden one" not in latest and "SAMPLE" not in latest, "hub shows only active real listings, no samples without demo")
+        await pg.goto(base + "/property/search/?purpose=rent&city=Nagpur"); await pg.wait_for_timeout(1200)
+        ok("1 property in Nagpur" in await pg.inner_text("#pr-count"), "search filters by purpose and city")
+        await pg.goto(base + "/property/listing/?id=p2"); await pg.wait_for_timeout(1200)
+        ok("not available" in await pg.inner_text("#pr-detail"), "hidden listing is not shown on its detail page")
+        await pg.goto(base + "/property/search/?demo=1&purpose=sell&city=Pune"); await pg.wait_for_timeout(1200)
+        ok(await pg.locator("#pr-grid .pr-item").count() == 1 and await pg.locator("#pr-grid .pr-sample").count() == 1, "demo mode adds SAMPLE listings and filters them")
+        await pg.click("#pr-grid .pr-item"); await pg.wait_for_timeout(1200)
+        dm = await pg.inner_text("#pr-dmain")
+        ok("SAMPLE LISTING" in dm and "Home loan estimate" in dm and "₹8,947" in dm.replace("\u00a0", " ") or "8,947" in dm, f"detail shows sample badge and EMI estimate")
+        ok("Baner" in await pg.input_value("#pr-prod"), "property enquiry carries the listing reference")
+        await pg.goto(base + "/property/post/?demo=0"); await pg.wait_for_timeout(600)
+        f = pg.locator("#property-post-form")
+        await f.locator("[name=name]").fill("Owner Test"); await f.locator("[name=phone]").fill("9876501234")
+        await f.locator("[name=p_loc]").fill("Kothrud"); await f.locator("[name=p_area]").fill("1050"); await f.locator("[name=p_price]").fill("9200000")
+        await f.locator("[name=p_desc]").fill("Call me on 98765 01234"); await f.locator("[name=p_owner]").check(); await f.locator("[name=consent]").check()
+        await f.locator("button[type=submit]").click(); await pg.wait_for_timeout(500)
+        ok("phone numbers" in await f.locator(".cf-out").inner_text(), "post property refuses phone numbers in the description")
+        await f.locator("[name=p_desc]").fill("Near park, east facing"); await f.locator("button[type=submit]").click(); await pg.wait_for_timeout(1200)
+        lead = await pg.evaluate("Object.values(window.__store).find(v=>v && v.form==='property-post') || null")
+        ok(bool(lead) and lead["note"].startswith("SELL | Flat / apartment | 2 BHK | Kothrud | 1050 sqft | ₹9200000") and "p_loc" not in lead, "owner post saves a lead with packed details only")
+        ok(await pg.evaluate("Object.keys(window.__store).some(k=>k.startsWith('proplist/') && JSON.stringify(window.__store[k]).includes('Kothrud'))") is False, "owner post never writes to the public listing")
+        await pg.goto(base + "/property/affordability-calculator/"); await pg.wait_for_timeout(500)
+        out = await pg.inner_text("#pr-aff .pr-calc-out")
+        ok("72.62 lakh" in out and "EMI capacity" in out, f"affordability calculator: price limited by EMI {out[:80]}")
+        await ctx.close()
+        ctx = await ctx_for(b, width=1366); pg = await ctx.new_page(); await pg.goto(base + "/"); await pg.wait_for_timeout(300)
+        over = await pg.evaluate("(()=>{const h=document.querySelector('.site-header .wrap, header .wrap')||document.querySelector('header');const r=h.getBoundingClientRect();return [...h.querySelectorAll('a,button')].filter(e=>e.offsetParent).some(e=>e.getBoundingClientRect().right>r.right+1)})()")
+        ok(not over, "header items fit at 1366px with the Property tab")
+        await ctx.close()
+
         # ---- layout: no horizontal scroll
         for w in (360, 390, 768, 1366):
             ctx = await ctx_for(b, width=w); pg = await ctx.new_page(); bad = []
             for u in ["/", "/mutual-funds/", "/services/pms/", "/bonds/", "/fixed-deposits/compare-fd-rates/", "/loans/business-loan/", "/insurance/health-insurance/",
-                      "/legal/privacy-policy/", "/calculators/", "/admin/", "/account/", "/nps/", "/claims/", "/claims/new/", "/support/", "/loans/", "/credit-score/", "/loans/personal-loan/", "/insurance/compare-insurers/", "/insurance/"]:
+                      "/legal/privacy-policy/", "/calculators/", "/admin/", "/account/", "/nps/", "/claims/", "/claims/new/", "/support/", "/loans/", "/credit-score/", "/loans/personal-loan/", "/insurance/compare-insurers/", "/insurance/", "/property/", "/property/search/", "/property/post/", "/property/affordability-calculator/"]:
                 await pg.goto(base + u); await pg.wait_for_timeout(250)
                 if await pg.evaluate("document.documentElement.scrollWidth") > w + 1: bad.append(u)
             ok(not bad, f"no horizontal scroll at {w}px {bad}")

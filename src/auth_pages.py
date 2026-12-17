@@ -214,6 +214,7 @@ def admin_page():
               <button type="button" class="crm-tab" data-panel="p-claims" data-need="founder manager exec viewer">Claims</button>
               <button type="button" class="crm-tab" data-panel="p-rates" data-need="founder manager">Rates</button>
               <button type="button" class="crm-tab" data-panel="p-bonds" data-need="founder manager">Bonds</button>
+              <button type="button" class="crm-tab" data-panel="p-props" data-need="founder manager">Property</button>
               <button type="button" class="crm-tab" data-panel="p-team" data-need="founder">Team</button>
               <button type="button" class="crm-tab" data-panel="p-audit" data-need="founder manager">Audit log</button>
               <button type="button" class="crm-tab" data-panel="p-playbook">Playbook</button>
@@ -283,6 +284,12 @@ def admin_page():
               <div class="crm-row"><p class="small-note">Bond listings shown on /bonds/. Add a listing only from a SEBI-registered online bond platform or an exchange, with its name, link and the exact time you copied it. The website marks listings older than 3 days as "may have changed". Never enter a price or yield you have not seen on the source.</p>
                 <button type="button" class="btn btn-accent" id="crm-bond-new">+ Add listing</button></div>
               {T("crm-bonds", ["Issuer", "Type", "Rating", "Coupon", "YTM", "Maturity", "Platform", "As of", "Status", ""], "")}
+            </section>
+
+            <section class="crm-panel" id="p-props" hidden>
+              <div class="crm-row"><p class="small-note">Owner listings shown on /property/. Owners submit through /property/post/ and arrive as leads (form "property-post"). Call the owner, confirm ownership and details, then add the listing. The owner's name and number are never published. Do not list builder projects: Kakani Wealth is not a RERA agent.</p>
+                <button type="button" class="btn btn-accent" id="crm-prop-new">+ Add listing</button></div>
+              {T("crm-props", ["Listing", "Locality", "Price / rent", "Sq ft", "Owner lead", "Listed", "Status", ""], "")}
             </section>
 
             <section class="crm-panel" id="p-team" hidden>
