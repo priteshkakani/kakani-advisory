@@ -220,6 +220,8 @@ def admin_page():
             </nav>
 
             <section class="crm-panel" id="p-dash">
+              <h3 class="sub-h">Lead flow</h3><div id="crm-flow"></div>
+              <h3 class="sub-h">Overall</h3>
               <div class="adm-stats crm-tiles" id="crm-tiles"></div>
               <div class="crm-cols">
                 <div><h3 class="sub-h">Reminders</h3><div id="crm-reminders"></div><p class="small-note">The CRM runs in your browser on Firebase's free plan, so alerts appear while this page is open (enable new-lead alerts above). Check this list each morning.</p></div>

@@ -236,6 +236,7 @@ function renderDash() {
     ["Cost per converted customer", spend && won ? inr(spend / won) : "No data yet"], ["Operating expenses (total)", opex ? inr(opex) : "No data yet"],
     ["WhatsApp clicks (30 days)", EVENTS.filter((e) => e.type === "wa_click").length || "No data yet"],
   );
+  renderFlow();
   $("#crm-tiles").innerHTML = tiles.map(([k, v]) => `<div><span>${k}</span><b${v === "No data yet" ? ' class="nd"' : ""}>${esc(v)}</b></div>`).join("");
   const group = (fn) => { const m = {}; LEADS.forEach((l) => { const k = fn(l) || "Unknown"; m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 12); };
   const table = (rows) => rows.length ? rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join("") : '<tr><td colspan="2">No data yet</td></tr>';
@@ -245,6 +246,36 @@ function renderDash() {
   $("#crm-by-person").innerHTML = Object.entries(per).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v.n}</td><td>${pct(v.c, v.n)}</td><td>${v.w}</td></tr>`).join("") || '<tr><td colspan="4">No data yet</td></tr>';
   const rev = {}; COMMS.filter((c) => c.kind === "received" || c.kind === "clawback").forEach((c) => { const k = c.product || "Other"; rev[k] = (rev[k] || 0) + (+c.amount || 0) * (c.kind === "clawback" ? -1 : 1); });
   $("#crm-rev").innerHTML = Object.entries(rev).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${inr(v)}</td></tr>`).join("") || '<tr><td colspan="2">No data yet</td></tr>';
+}
+
+/* ---------- lead flow (daily trend, response time, sources) ---------- */
+const isTestLead = (l) => l.isTest === true || /^test\b/i.test(String(l.name || "").trim());
+function renderFlow() {
+  const box = $("#crm-flow"); if (!box) return;
+  const real = LEADS.filter((l) => !isTestLead(l)), tests = LEADS.length - real.length;
+  const secs = (l) => l.createdAt?.seconds || 0, now = Date.now() / 1000;
+  const inDays = (d) => real.filter((l) => secs(l) >= now - d * 86400).length;
+  const resp = real.filter((l) => l.firstContactAt && secs(l)).map((l) => (new Date(l.firstContactAt) / 1000 - secs(l)) / 60).filter((m) => m >= 0).sort((a, b) => a - b);
+  const med = resp.length ? resp[Math.floor(resp.length / 2)] : null;
+  const fmtMin = (m) => (m == null ? "No data yet" : m < 60 ? Math.round(m) + " min" : m < 1440 ? (m / 60).toFixed(1) + " h" : (m / 1440).toFixed(1) + " days");
+  const in10 = resp.length ? pct(resp.filter((m) => m <= 10).length, resp.length) : "No data yet";
+  const waiting = real.filter((l) => ["new", "assigned"].includes(l.stage)).length;
+  const tiles = [["Leads today", real.filter((l) => day(l.createdAt) === today()).length], ["Last 7 days", inDays(7)], ["Last 30 days", inDays(30)],
+    ["Median first response", fmtMin(med)], ["Contacted within 10 min", in10], ["Waiting for first call", waiting]];
+  const days = [...Array(30)].map((_, i) => new Date(Date.now() - (29 - i) * 864e5).toISOString().slice(0, 10));
+  const per = days.map((d) => real.filter((l) => day(l.createdAt) === d).length), mx = Math.max(1, ...per);
+  const bars = days.map((d, i) => `<div class="crm-bar" title="${d}: ${per[i]} lead${per[i] === 1 ? "" : "s"}"><i style="height:${Math.round((per[i] / mx) * 100)}%"></i>${per[i] ? `<b>${per[i]}</b>` : ""}</div>`).join("");
+  const grp = (fn) => { const m = {}; real.filter((l) => secs(l) >= now - 30 * 86400).forEach((l) => { const k = fn(l) || "Unknown"; m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 8); };
+  const tbl = (h, rows) => `<table class="adm-table"><thead><tr><th>${h}</th><th>Leads (30d)</th></tr></thead><tbody>${rows.length ? rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join("") : '<tr><td colspan="2">No data yet</td></tr>'}</tbody></table>`;
+  const funnel = STAGES.map(([k, lab]) => [lab, real.filter((l) => l.stage === k).length]).filter(([, v]) => v);
+  box.innerHTML = `<div class="adm-stats crm-tiles">${tiles.map(([k, v]) => `<div><span>${k}</span><b${v === "No data yet" ? ' class="nd"' : ""}>${esc(v)}</b></div>`).join("")}</div>
+    <h3 class="sub-h">Leads per day (last 30 days)</h3><div class="crm-bars" role="img" aria-label="Leads per day, last 30 days">${bars}</div>
+    <div class="crm-bars-x"><span>${days[0].slice(5)}</span><span>${days[29].slice(5)}</span></div>
+    <div class="crm-cols3"><div><h3 class="sub-h">By source</h3>${tbl("Source", grp((l) => [l.src || "direct", l.medium].filter((x) => x && x !== "none").join(" / ")))}</div>
+    <div><h3 class="sub-h">By form</h3>${tbl("Form", grp((l) => l.form))}</div>
+    <div><h3 class="sub-h">By landing page</h3>${tbl("Page", grp((l) => l.landing || l.page))}</div></div>
+    <h3 class="sub-h">Pipeline now</h3>${funnel.length ? `<div class="crm-funnel">${funnel.map(([k, v]) => `<div><span>${esc(k)}</span><i style="width:${Math.max(4, Math.round((v / Math.max(...funnel.map((f) => f[1]))) * 100))}%"></i><b>${v}</b></div>`).join("")}</div>` : '<p class="small-note">No data yet</p>'}
+    <p class="small-note">Test leads (name starting with "TEST") are left out of these numbers${tests ? ` (${tests} hidden)` : ""}. Response time counts from the enquiry to the first call, WhatsApp, email or meeting you log in the lead's activity.</p>`;
 }
 
 /* ---------- reminders ---------- */
@@ -563,6 +594,7 @@ function bindAdmin() {
         const b = FS.writeBatch(db);
         b.set(FS.doc(FS.collection(db, "leads", id, "activity")), { type: fd.get("type"), text: fd.get("text").toString().slice(0, 1000), by: me.uid, byName: myName.slice(0, 80), at: FS.serverTimestamp() });
         const patch = { lastContactAt: new Date().toISOString(), updatedAt: FS.serverTimestamp(), updatedBy: me.uid };
+        if (!l.firstContactAt && ["call", "meeting", "whatsapp", "email"].includes(fd.get("type"))) patch.firstContactAt = patch.lastContactAt;
         if (["call", "meeting", "whatsapp", "email"].includes(fd.get("type")) && ["new", "assigned"].includes(l.stage)) patch.stage = "attempted";
         b.update(FS.doc(db, "leads", id), patch);
         await b.commit(); f.reset(); toast("Logged"); loadActivity(id);

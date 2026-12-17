@@ -25,6 +25,7 @@
   function show(s, push) {
     document.querySelectorAll(".el-step").forEach(function (x) { x.hidden = x.dataset.s !== s; });
     if (push !== false) hist.push(s);
+    if (window.kwEvent) window.kwEvent(s === "result" ? "eligibility_complete" : "eligibility_step", { step: s, product: A.type || "" });
     var i = ORDER.indexOf(s);
     $("el-bar").style.width = Math.round(i / (ORDER.length - 1) * 100) + "%";
     $("el-back").hidden = s === "start" || s === "result";
