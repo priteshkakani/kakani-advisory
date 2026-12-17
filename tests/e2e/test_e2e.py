@@ -40,6 +40,11 @@ async def ctx_for(browser, uid=None, email="", seed="", width=1280, analytics=No
     await ctx.route("**/calendar.google.com/**", lambda r: r.fulfill(status=200, body=""))
     await ctx.route("**/googletagmanager.com/**", lambda r: r.fulfill(status=200, content_type="application/javascript", body=""))
     await ctx.route("**/assets/firebase-config.js*", lambda r: r.fulfill(status=200, content_type="application/javascript", body="window.KW_FIREBASE={apiKey:'x',projectId:'p'};window.KW_BOOKING=null;"))
+    _lf = "/tmp/lf/node_modules/leaflet/dist/"
+    if os.path.exists(_lf + "leaflet.js"):
+        await ctx.route("**/cdnjs.cloudflare.com/ajax/libs/leaflet/**/leaflet.min.js", lambda r: r.fulfill(status=200, content_type="application/javascript", body=open(_lf + "leaflet.js").read()))
+        await ctx.route("**/cdnjs.cloudflare.com/ajax/libs/leaflet/**/leaflet.min.css", lambda r: r.fulfill(status=200, content_type="text/css", body=open(_lf + "leaflet.css").read()))
+    await ctx.route("**/tile.openstreetmap.org/**", lambda r: r.fulfill(status=200, content_type="image/png", body=b""))
     await ctx.route("**/clarity.ms/**", lambda r: r.fulfill(status=200, content_type="application/javascript", body=""))
     import re as _re
     src = open(os.path.join(ROOT, "assets/analytics.js")).read()
@@ -527,24 +532,38 @@ async def main():
         ok(w == 0 and "ID numbers" in await f.locator(".cf-out").inner_text(), "enquiry forms refuse PAN-like names")
         await ctx.close()
 
-        # ---- property section
-        pseed = "window.__store={'proplist/p1':{purpose:'rent',ptype:'Flat / apartment',city:'Nagpur',locality:'Dharampeth',bhk:2,area:900,price:22000,furnish:'Furnished',postedOn:'2026-12-16',active:true},'proplist/p2':{purpose:'sell',ptype:'Flat / apartment',city:'Nagpur',locality:'Hidden one',bhk:2,area:900,price:5000000,furnish:'Furnished',postedOn:'2026-12-16',active:false}};"
+        # ---- property section (Square Yards style)
+        pseed = "window.__store={'proplist/p1':{purpose:'rent',ptype:'Flat / apartment',city:'Nagpur',locality:'Dharampeth',bhk:2,area:900,price:22000,furnish:'Furnished',postedOn:'2026-12-16',active:true,lat:21.14,lng:79.07},'proplist/p2':{purpose:'sell',ptype:'Flat / apartment',city:'Nagpur',locality:'Hidden one',bhk:2,area:900,price:5000000,furnish:'Furnished',postedOn:'2026-12-16',active:false}};"
         ctx = await ctx_for(b, seed=pseed); pg = await ctx.new_page()
         await pg.goto(base + "/property/"); await pg.wait_for_timeout(1200)
         ok("not a RERA-registered real estate agent" in await pg.inner_text("main"), "property hub states Kakani is not a RERA agent")
         latest = await pg.inner_text("#pr-latest")
-        ok("Dharampeth" in latest and "Hidden one" not in latest and "SAMPLE" not in latest, "hub shows only active real listings, no samples without demo")
+        ok("Dharampeth" in latest and "Hidden one" not in latest, "hub shows active real listings first, never hidden ones")
+        tabs = await pg.evaluate("[...[...document.querySelectorAll('.nav-dd')].find(d=>d.querySelector('.dd-toggle').textContent.trim().startsWith('Property')).querySelectorAll('.m2-tab')].map(a=>a.textContent.replace('›','').trim())")
+        ok(tabs == ["Buy", "Rent", "Sell", "Manage", "Finance", "Interiors", "Tools"], f"Property menu tabs {tabs}")
+        await pg.goto(base + "/property/sale/apartments-for-sale-in-mumbai/"); await pg.wait_for_timeout(1200)
+        h1 = await pg.inner_text("#sy-h1"); cnt = await pg.inner_text("#pr-count")
+        ok(h1 == "Apartments for sale in Mumbai" and int(cnt.split()[0]) >= 10, f"Mumbai apartments page lists sample flats ({h1}, {cnt})")
+        ok(await pg.locator("#pr-grid .sy-card").count() == await pg.locator("#pr-grid .pr-sample").count() and "not real" in await pg.inner_text(".sy-sample-note"), "every sample card is labelled SAMPLE with a banner")
+        await pg.click(".sy-chip[data-bhk='2']"); await pg.wait_for_timeout(300)
+        ok((await pg.inner_text("#sy-h1")).startswith("2 BHK apartments for sale in Mumbai") and "bhk=2" in pg.url, "BHK chip filters and updates heading and URL")
+        n2 = int((await pg.inner_text("#pr-count")).split()[0])
+        await pg.click(".sy-view [data-view=map]"); await pg.wait_for_timeout(1500)
+        pins = await pg.evaluate("document.querySelectorAll('#sy-leaf .sy-pin').length")
+        ok(await pg.locator("#sy-leaf").is_visible() and pins == n2 and "view=map" in pg.url, f"map view shows one price pin per listing ({pins}/{n2})")
+        await pg.locator("#sy-leaf .sy-pin").first.click(); await pg.wait_for_timeout(300)
+        ok("View details" in await pg.inner_text(".leaflet-popup-content"), "clicking a pin opens a popup with a details link")
+        await pg.click(".sy-view [data-view=list]"); await pg.wait_for_timeout(300)
+        ok(await pg.locator("#sy-map").is_hidden(), "list view hides the map")
         await pg.goto(base + "/property/search/?purpose=rent&city=Nagpur"); await pg.wait_for_timeout(1200)
-        ok("1 property in Nagpur" in await pg.inner_text("#pr-count"), "search filters by purpose and city")
+        ok(await pg.inner_text("#pr-count") == "1 property" and "Dharampeth" in await pg.inner_text("#pr-grid"), "search filters real listings by purpose and city")
         await pg.goto(base + "/property/listing/?id=p2"); await pg.wait_for_timeout(1200)
         ok("not available" in await pg.inner_text("#pr-detail"), "hidden listing is not shown on its detail page")
-        await pg.goto(base + "/property/search/?demo=1&purpose=sell&city=Pune"); await pg.wait_for_timeout(1200)
-        ok(await pg.locator("#pr-grid .pr-item").count() == 1 and await pg.locator("#pr-grid .pr-sample").count() == 1, "demo mode adds SAMPLE listings and filters them")
-        await pg.click("#pr-grid .pr-item"); await pg.wait_for_timeout(1200)
+        await pg.goto(base + "/property/listing/?id=sample-1"); await pg.wait_for_timeout(1800)
         dm = await pg.inner_text("#pr-dmain")
-        ok("SAMPLE LISTING" in dm and "Home loan estimate" in dm and "₹8,947" in dm.replace("\u00a0", " ") or "8,947" in dm, f"detail shows sample badge and EMI estimate")
-        ok("Baner" in await pg.input_value("#pr-prod"), "property enquiry carries the listing reference")
-        await pg.goto(base + "/property/post/?demo=0"); await pg.wait_for_timeout(600)
+        ok("SAMPLE LISTING" in dm and "Home loan estimate" in dm and "Amenities" in dm and await pg.locator("#sy-dmap .leaflet-container, #sy-dmap.leaflet-container").count() >= 1, "detail shows sample badge, amenities, map and EMI estimate")
+        ok("Andheri West" in await pg.input_value("#pr-prod") and await pg.locator("#pr-sim .pr-item").count() >= 1, "enquiry carries the listing; similar properties shown")
+        await pg.goto(base + "/property/post/"); await pg.wait_for_timeout(600)
         f = pg.locator("#property-post-form")
         await f.locator("[name=name]").fill("Owner Test"); await f.locator("[name=phone]").fill("9876501234")
         await f.locator("[name=p_loc]").fill("Kothrud"); await f.locator("[name=p_area]").fill("1050"); await f.locator("[name=p_price]").fill("9200000")
@@ -557,7 +576,13 @@ async def main():
         ok(await pg.evaluate("Object.keys(window.__store).some(k=>k.startsWith('proplist/') && JSON.stringify(window.__store[k]).includes('Kothrud'))") is False, "owner post never writes to the public listing")
         await pg.goto(base + "/property/affordability-calculator/"); await pg.wait_for_timeout(500)
         out = await pg.inner_text("#pr-aff .pr-calc-out")
-        ok("72.62 lakh" in out and "EMI capacity" in out, f"affordability calculator: price limited by EMI {out[:80]}")
+        ok("72.62 lakh" in out and "EMI capacity" in out, f"affordability calculator: price limited by EMI")
+        await pg.goto(base + "/property/interiors/"); await pg.wait_for_timeout(500)
+        out = await pg.inner_text("#pr-int .pr-calc-out")
+        ok("₹9.56 lakh – ₹12.94 lakh" in out, f"interiors estimate for 750 sq ft premium {out[:60]}")
+        for u in ["/property/manage/", "/property/finance/"]:
+            await pg.goto(base + u); await pg.wait_for_timeout(300)
+        ok(await pg.locator(".pr-card").count() >= 8, "finance page lists property loan options")
         await ctx.close()
         ctx = await ctx_for(b, width=1366); pg = await ctx.new_page(); await pg.goto(base + "/"); await pg.wait_for_timeout(300)
         over = await pg.evaluate("(()=>{const h=document.querySelector('.site-header .wrap, header .wrap')||document.querySelector('header');const r=h.getBoundingClientRect();return [...h.querySelectorAll('a,button')].filter(e=>e.offsetParent).some(e=>e.getBoundingClientRect().right>r.right+1)})()")
@@ -568,7 +593,7 @@ async def main():
         for w in (360, 390, 768, 1366):
             ctx = await ctx_for(b, width=w); pg = await ctx.new_page(); bad = []
             for u in ["/", "/mutual-funds/", "/services/pms/", "/bonds/", "/fixed-deposits/compare-fd-rates/", "/loans/business-loan/", "/insurance/health-insurance/",
-                      "/legal/privacy-policy/", "/calculators/", "/admin/", "/account/", "/nps/", "/claims/", "/claims/new/", "/support/", "/loans/", "/credit-score/", "/loans/personal-loan/", "/insurance/compare-insurers/", "/insurance/", "/property/", "/property/search/", "/property/post/", "/property/affordability-calculator/"]:
+                      "/legal/privacy-policy/", "/calculators/", "/admin/", "/account/", "/nps/", "/claims/", "/claims/new/", "/support/", "/loans/", "/credit-score/", "/loans/personal-loan/", "/insurance/compare-insurers/", "/insurance/", "/property/", "/property/search/", "/property/post/", "/property/affordability-calculator/", "/property/sale/apartments-for-sale-in-mumbai/", "/property/listing/?id=sample-1", "/property/interiors/", "/property/manage/"]:
                 await pg.goto(base + u); await pg.wait_for_timeout(250)
                 if await pg.evaluate("document.documentElement.scrollWidth") > w + 1: bad.append(u)
             ok(not bad, f"no horizontal scroll at {w}px {bad}")
