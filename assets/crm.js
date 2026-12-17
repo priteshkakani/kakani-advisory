@@ -58,9 +58,10 @@ const PLAYBOOK_DEFAULT = [
 ];
 
 const fmtDate = (ts) => (ts && ts.seconds ? new Date(ts.seconds * 1000).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
-const day = (ts) => (ts && ts.seconds ? new Date(ts.seconds * 1000).toISOString().slice(0, 10) : "");
-const today = () => new Date().toISOString().slice(0, 10);
-const plusDays = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+const ymd = (d) => d.toLocaleDateString("en-CA"); // local (IST) calendar date, YYYY-MM-DD
+const day = (ts) => (ts && ts.seconds ? ymd(new Date(ts.seconds * 1000)) : "");
+const today = () => ymd(new Date());
+const plusDays = (n) => ymd(new Date(Date.now() + n * 864e5));
 const inr = (n) => (n == null || n === "" || isNaN(+n) ? "–" : "₹" + Math.round(+n).toLocaleString("en-IN"));
 const num = (v) => (v === "" || v == null || isNaN(+v) ? null : +v);
 const pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "No data yet");
@@ -262,7 +263,7 @@ function renderFlow() {
   const waiting = real.filter((l) => ["new", "assigned"].includes(l.stage)).length;
   const tiles = [["Leads today", real.filter((l) => day(l.createdAt) === today()).length], ["Last 7 days", inDays(7)], ["Last 30 days", inDays(30)],
     ["Median first response", fmtMin(med)], ["Contacted within 10 min", in10], ["Waiting for first call", waiting]];
-  const days = [...Array(30)].map((_, i) => new Date(Date.now() - (29 - i) * 864e5).toISOString().slice(0, 10));
+  const days = [...Array(30)].map((_, i) => ymd(new Date(Date.now() - (29 - i) * 864e5)));
   const per = days.map((d) => real.filter((l) => day(l.createdAt) === d).length), mx = Math.max(1, ...per);
   const bars = days.map((d, i) => `<div class="crm-bar" title="${d}: ${per[i]} lead${per[i] === 1 ? "" : "s"}"><i style="height:${Math.round((per[i] / mx) * 100)}%"></i>${per[i] ? `<b>${per[i]}</b>` : ""}</div>`).join("");
   const grp = (fn) => { const m = {}; real.filter((l) => secs(l) >= now - 30 * 86400).forEach((l) => { const k = fn(l) || "Unknown"; m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 8); };
