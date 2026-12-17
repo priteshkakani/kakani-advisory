@@ -114,6 +114,20 @@ async def main():
         ok("generate_lead" in dl and "9811100000" not in dl and "Test Person" not in dl, "analytics events carry no personal data")
         await ctx.close()
 
+        # ---- become a loan partner
+        ctx = await ctx_for(b, width=1280); pg = await ctx.new_page()
+        await pg.goto(base + "/"); await pg.wait_for_timeout(300)
+        ok(await pg.locator(".tb-partner").is_visible(), "Become a Partner button visible in the top bar")
+        ok(await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), "top bar still fits at 1280px")
+        await pg.click(".tb-partner"); await pg.wait_for_load_state()
+        ok("/partners/loan-partner/" in pg.url and "no lender agreements" in await pg.inner_text("main"), "partner page opens with the no-commission note")
+        await pg.fill("#pt-form [name=name]", "Asha Patil"); await pg.fill("#pt-form [name=phone]", "9876543210"); await pg.fill("#pt-form [name=city]", "Pune")
+        await pg.select_option("#pt-form [name=purpose]", "Property dealers and builders")
+        await pg.check("#pt-form [name=consent]"); await pg.click("#pt-form button[type=submit]"); await pg.wait_for_timeout(800)
+        lead = await pg.evaluate("Object.values(Object.fromEntries(Object.entries(window.__store).filter(([k])=>k.startsWith('leads/'))))[0] || null")
+        ok(bool(lead) and lead.get("form") == "loan-partner" and lead.get("purpose") == "Property dealers and builders", "partner form saves a lead tagged loan-partner")
+        await ctx.close()
+
         # ---- conversion events: delegated clicks, eligibility steps, Clarity only after consent
         ctx = await ctx_for(b, analytics="G-TEST"); pg = await ctx.new_page()
         await pg.goto(base + "/loans/check-eligibility/?type=personal"); await pg.wait_for_timeout(600)
