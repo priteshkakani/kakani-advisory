@@ -103,14 +103,33 @@ NAV = [
   ]),
  ]),
  ("Property", [
-  ("Buy & rent", "/property/", [
-    ("Buy", L(("/property/search/?purpose=sell", "Homes for sale"), ("/property/search/?purpose=sell&type=Flat+%2F+apartment", "Flats for sale"), ("/property/search/?purpose=sell&type=Plot+%2F+land", "Plots for sale"), ("/property/requirement/", "Post your requirement"))),
-    ("Rent", L(("/property/search/?purpose=rent", "Homes for rent"), ("/property/search/?purpose=rent&type=Shop+%2F+showroom", "Shops for rent"), ("/property/search/?purpose=rent&type=Office+space", "Offices for rent"), ("/property/requirement/", "Post your requirement"))),
-    ("Sell", L(("/property/post/", "Post property free"), ("/property/", "Property home"))),
+  ("Buy", "/property/search/?purpose=sell", [
+    ("Apartments by city", L(("/property/sale/apartments-for-sale-in-mumbai/", "Flats in Mumbai"), ("/property/sale/apartments-for-sale-in-thane/", "Flats in Thane"), ("/property/sale/apartments-for-sale-in-navi-mumbai/", "Flats in Navi Mumbai"), ("/property/sale/apartments-for-sale-in-pune/", "Flats in Pune"), ("/property/sale/apartments-for-sale-in-ahilyanagar/", "Flats in Ahilyanagar"), ("/property/sale/apartments-for-sale-in-nashik/", "Flats in Nashik"), ("/property/sale/apartments-for-sale-in-bengaluru/", "Flats in Bengaluru"), ("/property/sale/apartments-for-sale-in-hyderabad/", "Flats in Hyderabad"))),
+    ("Houses and villas", L(("/property/sale/villas-for-sale-in-mumbai/", "Villas in Mumbai"), ("/property/sale/villas-for-sale-in-thane/", "Villas in Thane"), ("/property/sale/villas-for-sale-in-navi-mumbai/", "Villas in Navi Mumbai"), ("/property/sale/villas-for-sale-in-pune/", "Villas in Pune"), ("/property/sale/villas-for-sale-in-ahilyanagar/", "Villas in Ahilyanagar"), ("/property/sale/villas-for-sale-in-nashik/", "Villas in Nashik"), ("/property/sale/villas-for-sale-in-bengaluru/", "Villas in Bengaluru"), ("/property/sale/villas-for-sale-in-hyderabad/", "Villas in Hyderabad"))),
+    ("By budget", L(("/property/search/?purpose=sell&max=5000000", "Under ₹50 lakh"), ("/property/search/?purpose=sell&min=5000000&max=10000000", "₹50 lakh – ₹1 crore"), ("/property/search/?purpose=sell&min=10000000&max=20000000", "₹1 – 2 crore"), ("/property/search/?purpose=sell&min=20000000", "Above ₹2 crore"), ("/property/search/?purpose=sell&type=Plot+%2F+land", "Plots"), ("/property/requirement/", "Post your requirement"))),
   ]),
-  ("Home loan & tools", "/property/affordability-calculator/", [
-    ("Home loan", L(("/loans/check-eligibility/?type=home", "Home loan eligibility"), ("/loans/home-loan/", "Compare home loans"), ("/calculators/emi-calculator/", "EMI calculator"))),
-    ("Buyer tools", L(("/property/affordability-calculator/", "Affordability calculator"), ("/property/rent-vs-buy-calculator/", "Rent vs buy"), ("/property/rera-check/", "RERA check guide"))),
+  ("Rent", "/property/search/?purpose=rent", [
+    ("Flats for rent", L(("/property/rent/apartments-for-rent-in-mumbai/", "Rent in Mumbai"), ("/property/rent/apartments-for-rent-in-thane/", "Rent in Thane"), ("/property/rent/apartments-for-rent-in-navi-mumbai/", "Rent in Navi Mumbai"), ("/property/rent/apartments-for-rent-in-pune/", "Rent in Pune"), ("/property/rent/apartments-for-rent-in-ahilyanagar/", "Rent in Ahilyanagar"), ("/property/rent/apartments-for-rent-in-nashik/", "Rent in Nashik"), ("/property/rent/apartments-for-rent-in-bengaluru/", "Rent in Bengaluru"), ("/property/rent/apartments-for-rent-in-hyderabad/", "Rent in Hyderabad"))),
+    ("By type", L(("/property/search/?purpose=rent&furnish=Furnished", "Furnished homes"), ("/property/search/?purpose=rent&bhk=1", "1 BHK for rent"), ("/property/search/?purpose=rent&bhk=2", "2 BHK for rent"), ("/property/search/?purpose=rent&type=Shop+%2F+showroom", "Shops"), ("/property/search/?purpose=rent&type=Office+space", "Offices"), ("/property/requirement/", "Post your requirement"))),
+  ]),
+  ("Sell", "/property/post/", [
+    ("Owners", L(("/property/post/", "Post property free"), ("/property/manage/", "Find a tenant"), ("/property/rera-check/", "RERA check guide"))),
+    ("Property for sale by city", L(("/property/sale/property-for-sale-in-mumbai/", "Property in Mumbai"), ("/property/sale/property-for-sale-in-thane/", "Property in Thane"), ("/property/sale/property-for-sale-in-navi-mumbai/", "Property in Navi Mumbai"), ("/property/sale/property-for-sale-in-pune/", "Property in Pune"), ("/property/sale/property-for-sale-in-ahilyanagar/", "Property in Ahilyanagar"), ("/property/sale/property-for-sale-in-nashik/", "Property in Nashik"), ("/property/sale/property-for-sale-in-bengaluru/", "Property in Bengaluru"), ("/property/sale/property-for-sale-in-hyderabad/", "Property in Hyderabad"))),
+  ]),
+  ("Manage", "/property/manage/", [
+    ("Landlords", L(("/property/manage/", "Property management"), ("/property/manage/#mg-form", "Rent agreement help"), ("/property/manage/#mg-form", "Tenant verification"), ("/property/manage/#mg-form", "NRI property care"))),
+    ("Protect", L(("/insurance/home-insurance/", "Home insurance"), ("/account/", "Track rent and documents"))),
+  ]),
+  ("Finance", "/property/finance/", [
+    ("Home loans", L(("/loans/home-loan/", "Home loan"), ("/loans/check-eligibility/?type=home", "Home loan eligibility"), ("/loans/home-loan-balance-transfer/", "Balance transfer"), ("/loans/top-up-home-loan/", "Top-up loan"), ("/loans/nri-home-loan/", "NRI home loan"))),
+    ("Other property loans", L(("/loans/loan-against-property/", "Loan against property"), ("/loans/plot-loan/", "Plot loan"), ("/loans/home-construction-loan/", "Construction loan"), ("/loans/home-renovation-loan/", "Renovation loan"))),
+  ]),
+  ("Interiors", "/property/interiors/", [
+    ("Interiors", L(("/property/interiors/", "Interior cost estimator"), ("/property/interiors/#in-form", "Modular kitchen"), ("/property/interiors/#in-form", "Wardrobes"), ("/loans/home-renovation-loan/", "Renovation loan"))),
+  ]),
+  ("Tools", "/property/affordability-calculator/", [
+    ("Calculators", L(("/property/affordability-calculator/", "Affordability"), ("/property/rent-vs-buy-calculator/", "Rent vs buy"), ("/calculators/emi-calculator/", "Home loan EMI"), ("/property/interiors/", "Interior cost"))),
+    ("Guides", L(("/property/rera-check/", "RERA check guide"), ("/property/", "Property home"))),
   ]),
  ]),
 ]

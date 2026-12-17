@@ -232,7 +232,10 @@ service cloud.firestore {
       allow read: if true;
       allow delete: if isManager();
       allow create, update: if isManager()
-        && request.resource.data.keys().hasOnly(['purpose', 'ptype', 'city', 'locality', 'bhk', 'area', 'price', 'furnish', 'age', 'floor', 'about', 'postedOn', 'leadRef', 'active', 'updatedAt', 'updatedBy'])
+        && request.resource.data.keys().hasOnly(['purpose', 'ptype', 'city', 'locality', 'bhk', 'area', 'price', 'furnish', 'age', 'floor', 'about', 'postedOn', 'leadRef', 'active', 'updatedAt', 'updatedBy', 'lat', 'lng', 'bath', 'facing', 'parking'])
+        && (!('lat' in request.resource.data) || (request.resource.data.lat is number && request.resource.data.lat > 6 && request.resource.data.lat < 38))
+        && (!('lng' in request.resource.data) || (request.resource.data.lng is number && request.resource.data.lng > 68 && request.resource.data.lng < 98))
+        && optNum(request.resource.data, 'bath', 20) && optStr(request.resource.data, 'facing', 20) && optStr(request.resource.data, 'parking', 30)
         && request.resource.data.purpose in ['sell', 'rent'] && str(request.resource.data.ptype, 40) && str(request.resource.data.city, 40)
         && str(request.resource.data.locality, 80) && request.resource.data.locality.size() > 1
         && request.resource.data.bhk is number && request.resource.data.bhk >= 0 && request.resource.data.bhk <= 10

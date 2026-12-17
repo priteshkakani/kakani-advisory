@@ -39,7 +39,7 @@ def page(rel, title, desc, eyebrow, h1, lede, crumbs, body, noindex=False, js=Tr
     if noindex:
         head += '    <meta name="robots" content="noindex, follow" />\n'
     if js:
-        head += f'    <script src="{JS}?v={B._v("assets/property.js")}" defer></script>\n'
+        head += f'    <script src="/assets/propsamples.js?v={B._v("assets/propsamples.js")}" defer></script>\n    <script src="{JS}?v={B._v("assets/property.js")}" defer></script>\n'
     html = html.replace("</head>", head + "  </head>", 1)
     B.write(rel, html)
 
@@ -96,7 +96,8 @@ def build_all():
           <a class="pr-big" href="/property/post/"><b>Post your property free</b><span>Sell or rent out your home. No brokerage. Your number is never shown publicly.</span><i>Post property ›</i></a>
           <a class="pr-big pr-alt" href="/property/requirement/"><b>Tell us what you need</b><span>Looking to buy or rent? Share your budget and area; we call you with matching owner listings.</span><i>Post requirement ›</i></a>
         </div>
-        <h2>Latest owner listings</h2><div id="pr-latest" class="pr-list" data-limit="6"><p class="small-note">Loading listings…</p></div>
+        <h2>Explore by city</h2><div class="sy-cities">''' + "".join(f'<a href="/property/sale/apartments-for-sale-in-{c.lower().replace(" ", "-")}/"><b>{c}</b><span>Flats for sale ›</span></a>' for c in ["Mumbai", "Thane", "Navi Mumbai", "Pune", "Ahilyanagar", "Nashik", "Bengaluru", "Hyderabad"]) + '''</div>
+        <h2>Latest listings</h2><div id="pr-latest" class="pr-list" data-limit="6"><p class="small-note">Loading listings…</p></div>
         <p><a href="/property/search/?purpose=sell">See all homes for sale ›</a> · <a href="/property/search/?purpose=rent">See all homes for rent ›</a></p>
         <h2>Tools for home buyers</h2>{tools_grid()}
         <h2>Questions</h2><div class="faq">{"".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in faq)}</div>'''

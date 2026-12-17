@@ -815,7 +815,8 @@ function propForm(p = {}) {
     ${f("bhk", "BHK (0 if not applicable)", "number", 'min="0" max="10" required')}${f("area", "Area (sq ft)", "number", 'min="1" max="1000000" required')}
     ${f("price", "Price, or monthly rent (₹)", "number", 'min="1" max="10000000000" required')}
     ${sel("furnish", "Furnishing", ["Unfurnished", "Semi-furnished", "Furnished"])}${sel("age", "Age", ["", "Under construction", "0–1 years", "1–5 years", "5–10 years", "10+ years"])}
-    ${f("floor", "Floor", "text", 'maxlength="20"')}${f("leadRef", "Owner's lead reference (KW-…), staff only", "text", 'maxlength="20"')}${f("postedOn", "Listed on", "date", "required")}
+    ${f("floor", "Floor", "text", 'maxlength="20"')}${f("bath", "Bathrooms", "number", 'min="0" max="20"')}${f("facing", "Facing", "text", 'maxlength="20"')}${f("parking", "Parking", "text", 'maxlength="30"')}
+    ${f("lat", "Map latitude (locality, optional)", "number", 'step="0.00001" min="6" max="38"')}${f("lng", "Map longitude (optional)", "number", 'step="0.00001" min="68" max="98"')}${f("leadRef", "Owner's lead reference (KW-…), staff only", "text", 'maxlength="20"')}${f("postedOn", "Listed on", "date", "required")}
     <label class="crm-wide">About (no phone numbers or owner name)<textarea name="about" maxlength="1000" rows="3">${esc(p.about || "")}</textarea></label>
     <label class="crm-wide"><input type="checkbox" name="active"${p.active !== false ? " checked" : ""}> Show on website</label>
     <p class="small-note crm-wide">Publish only after calling the owner. Never add a project you are marketing for a builder: that needs RERA agent registration.</p>
@@ -884,7 +885,8 @@ async function extraSubmit(e) {
     if (/\d{10}/.test(f.about.value.replace(/[\s-]/g, ""))) { toast("Remove phone numbers from 'About' before publishing.", true); return; }
     const rec = { purpose: f.purpose.value, ptype: f.ptype.value, city: f.city.value, locality: f.locality.value.trim(), bhk: Number(f.bhk.value), area: Number(f.area.value),
       price: Number(f.price.value), furnish: f.furnish.value, postedOn: f.postedOn.value, active: f.active.checked, updatedAt: FS.serverTimestamp(), updatedBy: me.uid };
-    [["age", f.age.value], ["floor", f.floor.value.trim()], ["about", f.about.value.trim()], ["leadRef", f.leadRef.value.trim()]].forEach(([k, v]) => { if (v) rec[k] = v; });
+    [["age", f.age.value], ["floor", f.floor.value.trim()], ["about", f.about.value.trim()], ["leadRef", f.leadRef.value.trim()], ["facing", f.facing.value.trim()], ["parking", f.parking.value.trim()]].forEach(([k, v]) => { if (v) rec[k] = v; });
+    ["lat", "lng", "bath"].forEach((k) => { if (f[k].value) rec[k] = Number(f[k].value); });
     try {
       const id = f.dataset.id;
       if (id) { await FS.setDoc(FS.doc(db, "proplist", id), rec); } else { await FS.addDoc(FS.collection(db, "proplist"), rec); }

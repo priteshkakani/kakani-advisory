@@ -970,4 +970,6 @@ if __name__ == "__main__":
     partner.build_all()
     import property as PR
     PR.build_all()
+    import property2 as PR2
+    PR2.build_all()
     sitemap()
