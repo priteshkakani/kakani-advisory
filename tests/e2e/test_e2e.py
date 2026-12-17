@@ -40,9 +40,13 @@ async def ctx_for(browser, uid=None, email="", seed="", width=1280, analytics=No
     await ctx.route("**/calendar.google.com/**", lambda r: r.fulfill(status=200, body=""))
     await ctx.route("**/googletagmanager.com/**", lambda r: r.fulfill(status=200, content_type="application/javascript", body=""))
     await ctx.route("**/assets/firebase-config.js*", lambda r: r.fulfill(status=200, content_type="application/javascript", body="window.KW_FIREBASE={apiKey:'x',projectId:'p'};window.KW_BOOKING=null;"))
+    await ctx.route("**/clarity.ms/**", lambda r: r.fulfill(status=200, content_type="application/javascript", body=""))
+    import re as _re
+    src = open(os.path.join(ROOT, "assets/analytics.js")).read()
+    src = _re.sub(r'(ga4|gtm|clarity): "[^"]*"', r'\1: ""', src)
     if analytics:
-        src = open(os.path.join(ROOT, "assets/analytics.js")).read().replace('ga4: "",', f'ga4: "{analytics}",')
-        await ctx.route("**/assets/analytics.js*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=src))
+        src = src.replace('ga4: "",', f'ga4: "{analytics}",', 1)
+    await ctx.route("**/assets/analytics.js*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=src))
     await ctx.add_init_script(seed + ";window.open=()=>null;")
     return ctx
 
@@ -110,6 +114,20 @@ async def main():
         ok("generate_lead" in dl and "9811100000" not in dl and "Test Person" not in dl, "analytics events carry no personal data")
         await ctx.close()
 
+        # ---- conversion events: delegated clicks, eligibility steps, Clarity only after consent
+        ctx = await ctx_for(b, analytics="G-TEST"); pg = await ctx.new_page()
+        await pg.goto(base + "/loans/check-eligibility/?type=personal"); await pg.wait_for_timeout(600)
+        ok(await pg.evaluate("typeof window.clarity") == "undefined", "Clarity is not loaded before consent")
+        await pg.click(".kw-consent [data-c=yes]"); await pg.wait_for_timeout(200)
+        await pg.evaluate("""()=>{const d=document.createElement('div');d.innerHTML='<a id=t1 href="tel:+918618302179">Call</a><a id=t2 href="/loans/check-eligibility/?type=home">Check home loan eligibility</a>';document.body.appendChild(d);
+          document.querySelectorAll('#t1,#t2').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));}""")
+        await pg.click("#t1"); await pg.click("#t2")
+        await pg.evaluate("window.kwEvent('eligibility_step',{step:'emp',product:'personal'})")
+        dl = await pg.evaluate("JSON.stringify(window.dataLayer)")
+        ok('"phone_click"' in dl and '"eligibility_cta"' in dl and '"eligibility_step"' in dl, "phone, eligibility CTA and wizard-step events reach the dataLayer")
+        ok("8618302179" not in dl and "918618302179" not in dl, "phone click event does not carry the phone number")
+        await ctx.close()
+
         # ---- CRM as founder
         seed = """window.__store={'leads/KW-261210-AAAAA':{leadId:'KW-261210-AAAAA',name:'Ravi',phone:'9876543210',phoneKey:'9876543210',city:'Raipur',product:'Mutual Funds',stage:'new',createdAt:{seconds:Math.floor(Date.now()/1000)-90000}},
           'leads/KW-261210-CCCCC':{leadId:'KW-261210-CCCCC',name:'Ravi S',phone:'9876543210',phoneKey:'9876543210',stage:'new',createdAt:{seconds:Math.floor(Date.now()/1000)}},
@@ -117,6 +135,9 @@ async def main():
         ctx = await ctx_for(b, OWNER, "priteshgkakani@gmail.com", seed); pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(base + "/admin/"); await pg.wait_for_timeout(1500)
         ok("Founder" in await pg.locator("#crm-who").inner_text(), "founder signs in to the CRM")
+        flow = await pg.locator("#crm-flow").inner_text()
+        ok("Last 7 days" in flow and "2" in flow and await pg.locator("#crm-flow .crm-bar").count() == 30, "CRM lead-flow shows 7-day count and a 30-day daily chart")
+        ok("Median first response" in flow and "By source" in flow and "By form" in flow, "CRM lead-flow shows response time and source/form splits")
         await pg.click(".crm-tab[data-panel=p-leads]")
         ok(await pg.locator("#crm-body tr").count() == 2 and await pg.locator(".crm-dup").count() == 2, "leads visible with duplicate flag")
         await pg.locator(".crm-name").first.click(); await pg.wait_for_timeout(400)

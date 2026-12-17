@@ -128,10 +128,10 @@ service cloud.firestore {
     // Fields staff may change after creation
     function workKeys() {
       return ['stage', 'assignedTo', 'assignedName', 'followUp', 'meetingAt', 'lostReason', 'partnerId', 'partnerRef', 'txnValue',
-        'nextAction', 'lastContactAt', 'duplicateOf', 'updatedAt', 'updatedBy', 'owner', 'notes', 'priority'];
+        'nextAction', 'lastContactAt', 'firstContactAt', 'duplicateOf', 'updatedAt', 'updatedBy', 'owner', 'notes', 'priority'];
     }
     function execKeys() {
-      return ['stage', 'followUp', 'meetingAt', 'lostReason', 'partnerRef', 'txnValue', 'nextAction', 'lastContactAt', 'updatedAt', 'updatedBy', 'notes', 'priority'];
+      return ['stage', 'followUp', 'meetingAt', 'lostReason', 'partnerRef', 'txnValue', 'nextAction', 'lastContactAt', 'firstContactAt', 'updatedAt', 'updatedBy', 'notes', 'priority'];
     }
     match /leads/{id} {
       // Public website, signed-in customers and referral partners

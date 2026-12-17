@@ -201,6 +201,7 @@ async function start() {
         await FS.setDoc(FS.doc(db, "claims", id), rec);
         f.innerHTML = `<h3>Request received</h3><p>Your claim help reference is <b>${esc(id)}</b>. We will call you within 2 working days.</p><p>Track every update in <a class="btn btn-accent" href="/account/#claims">My Account › My claims</a></p>`;
         if (window.kwTrack) window.kwTrack("claim_request", { policyType: rec.policyType });
+        if (window.kwEvent) window.kwEvent("generate_lead", { form: "claim", product: rec.policyType });
       } catch (err) { btn.disabled = false; m.textContent = niceError(err); }
     });
   }
@@ -246,7 +247,7 @@ async function start() {
 
     $("#google-btn").addEventListener("click", async () => {
       msg("");
-      try { await AU.signInWithPopup(auth, new AU.GoogleAuthProvider()); }
+      try { await AU.signInWithPopup(auth, new AU.GoogleAuthProvider()); if (window.kwEvent) window.kwEvent("login", { method: "google" }); }
       catch (e) {
         if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") {
           msg("Opening Google sign-in…");
