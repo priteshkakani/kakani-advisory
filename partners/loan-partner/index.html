@@ -26,7 +26,7 @@
     <meta name="twitter:image" content="https://kakaniwealth.com/assets/og-image.jpg" />
     <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/styles.css?v=3c35ca60" />
+    <link rel="stylesheet" href="/styles.css?v=ae236ff2" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"FinancialService","name":"Kakani Wealth","legalName":"Kakani Financial Services","url":"https://kakaniwealth.com/","logo":"https://kakaniwealth.com/assets/icons/icon-512.png","image":"https://kakaniwealth.com/assets/og-image.jpg","slogan":"Your Money. Your Goals. Better Financial Decisions.","telephone":"+91-8618302179","email":"priteshkakani@outlook.com","founder":{"@type":"Person","name":"Pritesh Kakani"},"address":{"@type":"PostalAddress","addressLocality":"Ahilyanagar","addressRegion":"Maharashtra","addressCountry":"IN"},"areaServed":{"@type":"Country","name":"India"},"sameAs":["https://www.linkedin.com/company/144237225/","https://www.instagram.com/kakaniwealth/"]}</script>
     <meta name="theme-color" content="#0b2540" />
@@ -36,7 +36,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Kakani Wealth" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-      <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://kakaniwealth.com/"}, {"@type": "ListItem", "position": 2, "name": "Kakani Wealth Loan Partner Program", "item": "https://kakaniwealth.com/partners/loan-partner/"}]}</script>
+      <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://kakaniwealth.com/"}, {"@type": "ListItem", "position": 2, "name": "Partners", "item": "https://kakaniwealth.com/partners/"}, {"@type": "ListItem", "position": 3, "name": "Kakani Wealth Loan Partner Program", "item": "https://kakaniwealth.com/partners/loan-partner/"}]}</script>
   </head>
   <body>
     <div class="topbar">
@@ -47,7 +47,8 @@
           <a href="/support/" class="tb-strong">Support</a>
           <a href="/account/#claims">Track claim</a>
           <a href="/expert-call/" class="tb-strong">Talk to an Expert</a>
-          <a href="/partners/loan-partner/" class="tb-partner">🤝 Become a Partner</a>
+          <div class="tb-pt"><a href="/partners/" class="tb-partner" aria-haspopup="true">🤝 Become a Partner</a>
+            <div class="tb-pt-menu"><a href="/partners/loan-partner/">💳 Loan partner</a><a href="/partners/insurance-partner/">🛡️ Insurance partner</a><a href="/partner/">📈 Mutual fund partner</a></div></div>
           <div class="tb-app"><a href="/app/" class="tb-app-btn" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true">📲</span> Get the App</a>
             <div class="tb-app-pop" role="dialog" aria-label="Get the Kakani Wealth app">
               <div class="tb-app-art" aria-hidden="true"><div class="tb-phone"><div class="tb-ph-top">Hi there 👋</div><div class="tb-ph-hero">Your money,<br>one place</div><div class="tb-ph-grid"><span>📈<i>SIP</i></span><span>🏦<i>FDs</i></span><span>🛡️<i>Insure</i></span><span>💳<i>Loans</i></span></div></div></div>
@@ -93,7 +94,7 @@
     <main>
       <section class="page-hero ph-modern">
         <div class="wrap ph-grid"><div class="ph-main">
-          <p class="crumbs"><a href="/">Home</a> / Become a Partner</p>
+          <p class="crumbs"><a href="/">Home</a> / <a href="/partners/">Become a Partner</a> / Loan partner</p>
           <p class="eyebrow eyebrow-light">Partners</p>
           <h1>Kakani Wealth Loan Partner Program</h1>
           <p class="hero-lede">Meet people who need a loan? Refer them to us, and we help them compare lenders' published rates and apply directly with the lender. You track every case in one place.</p>
@@ -122,7 +123,7 @@
           <h2>Questions</h2><div class="faq"><details><summary>Do you pay referral commission?</summary><p>Not yet. Kakani Wealth has no lender agreements today, so we do not offer or promise any payout. If that changes we will share written terms with registered partners before any case is referred.</p></details><details><summary>Is Kakani Wealth a bank, NBFC or DSA?</summary><p>No. Kakani Wealth is not a lender, NBFC or loan agent. We help customers compare published rates and apply directly with lenders. Approval, rate and amount are always the lender's decision.</p></details><details><summary>What details can I share about my customer?</summary><p>Only name, mobile, city, loan type and rough amount, with the customer's permission. Never send PAN, Aadhaar, bank statements, OTPs or passwords on WhatsApp or through our forms.</p></details><details><summary>Is there any joining fee?</summary><p>No. Registering interest is free and does not commit you to anything.</p></details></div>
         </div>
         <aside class="pt-side"><form class="lead-form contact-form pt-form" id="pt-form" data-kind="loan-partner" novalidate>
-            <h2>Register as a loan partner</h2>
+            <h2>Register as loan partner</h2>
             <label>Full name<input name="name" required autocomplete="name" maxlength="100"></label>
             <label>Mobile<div class="pt-ph"><span>+91</span><input name="phone" type="tel" inputmode="numeric" required autocomplete="tel" maxlength="13" placeholder="10-digit mobile"></div></label>
             <label>City<input name="city" required maxlength="60" placeholder="e.g. Pune"></label>
@@ -132,6 +133,7 @@
             <label class="kw-hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label><label class="consent"><input type="checkbox" name="consent" required /> <span>I agree to be contacted by Kakani Financial Services by call, WhatsApp, SMS or email about this enquiry. This is not consent to marketing; I can withdraw it any time. <a href="/legal/consent-policy/">Consent policy</a></span></label>
             <button class="btn btn-accent" type="submit">Register interest</button>
             <p class="small-note">We will try to save your enquiry and show a reference only after it is saved. If saving fails, use the WhatsApp option to contact us. We never ask for OTPs, passwords, PAN, Aadhaar or card numbers in enquiry forms. <a href="/legal/privacy-policy/">Privacy</a></p>
+            <p class="small-note">Read our <a href="/legal/referral-partner-terms/">Referral and Partner Terms</a>. Approved partners get the <a href="/partner-portal/">partner portal</a> to refer customers and track each case.</p>
           </form></aside>
       </div></section>
       <section class="regulatory">

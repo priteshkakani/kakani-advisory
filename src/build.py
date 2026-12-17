@@ -77,7 +77,8 @@ def header():
           <a href="/support/" class="tb-strong">Support</a>
           <a href="/account/#claims">Track claim</a>
           <a href="/expert-call/" class="tb-strong">Talk to an Expert</a>
-          <a href="/partners/loan-partner/" class="tb-partner">🤝 Become a Partner</a>
+          <div class="tb-pt"><a href="/partners/" class="tb-partner" aria-haspopup="true">🤝 Become a Partner</a>
+            <div class="tb-pt-menu"><a href="/partners/loan-partner/">💳 Loan partner</a><a href="/partners/insurance-partner/">🛡️ Insurance partner</a><a href="/partner/">📈 Mutual fund partner</a></div></div>
           <div class="tb-app"><a href="/app/" class="tb-app-btn" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true">📲</span> Get the App</a>
             <div class="tb-app-pop" role="dialog" aria-label="Get the Kakani Wealth app">
               <div class="tb-app-art" aria-hidden="true"><div class="tb-phone"><div class="tb-ph-top">Hi there 👋</div><div class="tb-ph-hero">Your money,<br>one place</div><div class="tb-ph-grid"><span>📈<i>SIP</i></span><span>🏦<i>FDs</i></span><span>🛡️<i>Insure</i></span><span>💳<i>Loans</i></span></div></div></div>
