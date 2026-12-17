@@ -499,6 +499,8 @@
     const btn = form.querySelector('button[type="submit"]');
     const digits = v("phone").replace(/\D/g, "");
     if (digits.length < 10 || digits.length > 13) { out.innerHTML = '<p class="cf-err">Please enter a valid mobile number (10 digits, or with country code).</p>'; return; }
+    const idLike = /\b[A-Z]{5}\d{4}[A-Z]\b/i, aadhaarLike = /\b\d{4}\s?\d{4}\s?\d{4}\b/;
+    if (["name", "note", "request", "city"].some((k) => idLike.test(v(k)) || (k !== "city" && aadhaarLike.test(v(k).replace(/\D/g, "").length === 12 ? v(k) : "")))) { out.innerHTML = '<p class="cf-err">Please don\'t enter PAN, Aadhaar or other ID numbers. We only need your name and mobile.</p>'; return; }
     if (v("email") && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("email"))) { out.innerHTML = '<p class="cf-err">Please check the email address, or leave it empty.</p>'; return; }
     const what = (v("product") || v("interest") || v("topic") || v("purpose") || v("request"));
     if (v("website")) { form.reset(); out.innerHTML = '<p class="cf-ok">Thank you. We have received your enquiry.</p>'; return; } // honeypot: bots fill hidden fields

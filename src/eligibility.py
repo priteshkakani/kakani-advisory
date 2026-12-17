@@ -37,7 +37,7 @@ def build_all():
           <div class="el-step" data-s="start">
             <h1 class="el-h1">Up to <b id="el-upto">₹50 lakh</b> <span id="el-tlabel">personal loan</span><span id="el-from"></span></h1>
             <div class="el-badges"><span>🏦 Compare published rates from banks and NBFCs</span><span>🛡 No impact on your credit score</span></div>
-            <label class="el-in"><input id="el-name" autocomplete="name" placeholder="Enter your name (as per PAN card)"></label>
+            <label class="el-in"><input id="el-name" autocomplete="name" placeholder="Your full name"></label>
             <label class="el-in el-ph"><span>+91</span><input id="el-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter mobile number" autocomplete="tel-national"></label>
             <p class="el-err" id="el-e0" hidden></p>
             <button type="button" class="btn el-go" data-go="type">Proceed</button>
