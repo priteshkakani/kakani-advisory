@@ -149,6 +149,7 @@ def page(rel, title, desc, main, extra_ld="", index=True):
 {footer()}
 <script src="/assets/martsite.js?v=__MJV__" defer></script>
 <script src="/assets/martauth.js?v=__MAV__" defer></script>
+<script src="/assets/martshop.js?v=__MSV__" defer></script>
 <script src="/assets/analytics.js?v=__ANV__" defer></script>
 <script src="/script.js?v={B._v('script.js')}" defer></script>
 <script src="/assets/firebase-config.js?v={B._v('assets/firebase-config.js')}" defer></script>
@@ -400,6 +401,7 @@ def build():
     shutil.copy(os.path.join(B.ROOT, "src/mart_assets/mart.css"), os.path.join(OUT, "mart.css"))
     shutil.copy(os.path.join(B.ROOT, "src/mart_assets/martsite.js"), os.path.join(OUT, "assets/martsite.js"))
     shutil.copy(os.path.join(B.ROOT, "src/mart_assets/martauth.js"), os.path.join(OUT, "assets/martauth.js"))
+    shutil.copy(os.path.join(B.ROOT, "src/mart_assets/martshop.js"), os.path.join(OUT, "assets/martshop.js"))
     open(os.path.join(OUT, "assets/km-icon.svg"), "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#d9232d"/><path d="M20 15v34M20 32l18-17M26 27l14 22" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="47" cy="47" r="5" fill="#ffd21f"/></svg>')
     slim = [{k: p[k] for k in ("id", "slug", "name", "catName", "subName", "icon", "col", "unit", "price", "mrp", "off", "gst", "moq")} | {"s": " ".join(p["specs"].values())} for p in PRODUCTS]
     open(os.path.join(OUT, "assets/products.json"), "w").write(json.dumps(slim, ensure_ascii=False, separators=(",", ":")))
@@ -417,7 +419,7 @@ def build():
     mjv = hashlib.md5(open(os.path.join(OUT, "assets/martsite.js"), "rb").read()).hexdigest()[:8]
     for rel in WRITTEN:
         anv = hashlib.md5(open(os.path.join(OUT, "assets/analytics.js"), "rb").read()).hexdigest()[:8]
-        p = os.path.join(OUT, rel); h = open(p).read().replace("__MCV__", mcv).replace("__MJV__", mjv).replace("__ANV__", anv).replace("__MAV__", hashlib.md5(open(os.path.join(OUT, "assets/martauth.js"), "rb").read()).hexdigest()[:8]); open(p, "w").write(h)
+        p = os.path.join(OUT, rel); h = open(p).read().replace("__MCV__", mcv).replace("__MJV__", mjv).replace("__ANV__", anv).replace("__MAV__", hashlib.md5(open(os.path.join(OUT, "assets/martauth.js"), "rb").read()).hexdigest()[:8]).replace("__MSV__", hashlib.md5(open(os.path.join(OUT, "assets/martshop.js"), "rb").read()).hexdigest()[:8]); open(p, "w").write(h)
     # 404
     shutil.copy(os.path.join(OUT, "about/index.html"), os.path.join(OUT, "404.html"))
     h = open(os.path.join(OUT, "404.html")).read()

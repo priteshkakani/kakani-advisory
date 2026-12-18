@@ -275,7 +275,7 @@ def account_page():
 <section id="profile" class="km-sec"><h2>{ico("user", 22)} My profile</h2><form id="km-profile" class="km-pform"><label>Full name<input name="fullname" maxlength="100" autocomplete="name"></label><label>Mobile<input name="phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national"></label><label>City<input name="city" maxlength="60"></label><label class="km-chk"><input type="checkbox" name="marketing"> Offers on WhatsApp or email</label><button class="km-btn km-btn-red" type="submit">Save</button><p class="km-amsg" data-profile-msg></p></form></section>
 <section id="address" class="km-sec"><h2>{ico("pin", 22)} My address</h2><p>Delivery pincode: <b data-pin-label>Enter pincode</b> <button type="button" class="km-link" data-pin-open>Change</button></p><h3>{ico("shield", 18)} Business details</h3><p id="business">Add your company name and GSTIN in the company field of each quote request so your GST invoice is made out correctly.</p><p id="rfq"><a href="/bulk-order/">Send a bulk RFQ ›</a></p></section>
 </div>
-<section id="orders" class="km-sec"><h2>{ico("card", 22)} My orders and quotes</h2><div data-acc-orders></div></section>
+<section id="orders" class="km-sec"><h2>{ico("card", 22)} My orders and quotes</h2><div data-shop-orders></div><div data-acc-orders></div></section>
 </div>
 <section id="wishlist" class="km-sec"><h2>{ico("heart", 22)} My wishlist</h2><div class="km-grid" data-wish-grid></div><p class="km-empty" data-wish-empty>Your wishlist is empty. Tap ♡ on any product to save it.</p></section>
 <section class="km-sec"><h2>Recently viewed</h2><div class="km-grid" data-recent-grid></div><p class="km-empty" data-recent-empty>Nothing viewed yet.</p></section>
@@ -289,7 +289,7 @@ def track_page():
 <section class="km-gate" data-track-gate><span class="km-gate-i">{ico("track", 60)}</span><h2>Login to track your orders</h2><p>Your quotes and orders are linked to your account. Login or create a free account to see their status.</p>
 <p><button type="button" class="km-btn km-btn-red" data-auth-open="login">LOGIN</button> <button type="button" class="km-btn" data-auth-open="signup">SIGN UP</button></p>
 <p class="km-tiny">Sent a request without an account? <a href="/track-quote/">Check by reference number</a> or WhatsApp <a href="https://wa.me/{WA}">{PHONE}</a>.</p></section>
-<section data-track-list hidden><p>Requests you send while logged in appear here with their status.</p><div data-track-orders></div></section></main>'''
+<section data-track-list hidden><div data-shop-orders></div><div data-track-orders></div></section></main>'''
     M.page("track-order/index.html", f"Track Order | {SITE}", "Login to KakaniMart to track your orders and quote requests: received, quote sent, order confirmed and completed.", body, M.crumbs_ld([("Track order", None)]))
 
 
@@ -356,4 +356,7 @@ M.header, M.footer, M.card, M.home = header, footer, card, home
 M.utility_pages, M.extra_pages, M.page = utility_pages, extra_pages, page
 
 if __name__ == "__main__":
+    import sys as _sys
+    import mart_shop
+    mart_shop.install(M, D, _sys.modules[__name__])
     M.build()
