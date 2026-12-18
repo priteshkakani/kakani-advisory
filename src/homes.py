@@ -22,7 +22,7 @@ PHONE, TEL, EMAIL, WA = "+91 86183 02179", "+918618302179", "priteshkakani@outlo
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(B.ROOT), "kakani-homes")
 # first path segments that live on kakanihomes.com; every other site link goes to kakaniwealth.com
 LOCAL = {"search", "sale", "rent", "listing", "post", "requirement", "rera-check", "affordability-calculator", "rent-vs-buy-calculator",
-         "manage", "finance", "interiors", "about", "privacy", "terms", "assets", "city", "cities", "partner-with-us", "shortlist", "styles.css", "script.js", "homes.css"}
+         "manage", "finance", "interiors", "about", "privacy", "terms", "assets", "city", "cities", "partner-with-us", "shortlist", "compare", "styles.css", "script.js", "homes.css"}
 WRITTEN = []
 CITIES = ["Mumbai", "Thane", "Navi Mumbai", "Pune", "Ahilyanagar", "Nashik", "Bengaluru", "Hyderabad"]
 slug = lambda c: c.lower().replace(" ", "-")
@@ -74,8 +74,8 @@ def header():
           <a class="nav-link kh-mob-only" href="/post/">Post property FREE</a><a class="nav-link kh-mob-only" href="/partner-with-us/">Partner with us</a>
         </nav>
         <div class="kh-cta">
-          <a class="kh-partner" href="/partner-with-us/">Partner with us</a>
-          <a class="btn btn-accent kh-post" href="/post/">Post Property <b>FREE</b></a>
+          <a class="sy-hbtn" href="/partner-with-us/">Partner with Us</a>
+          <a class="sy-hbtn" href="/post/">Sell or Rent Property</a>
           <a class="kh-icon-btn kh-sl" href="/shortlist/" aria-label="Shortlisted properties" title="Shortlisted properties"><span aria-hidden="true">♡</span><i class="kh-sl-count" hidden>0</i><em>Shortlist</em></a>
           <button type="button" class="kh-icon-btn kh-login-btn" data-kh-login><span aria-hidden="true">👤</span><em>Login</em></button>
           <div class="kh-acct" hidden><button type="button" class="kh-acct-btn" aria-expanded="false" aria-haspopup="true"><span class="kh-acct-ini">U</span><em class="kh-acct-name">Account</em> ▾</button>
@@ -99,19 +99,19 @@ LOGIN = """    <div class="kh-modal" id="kh-login" hidden role="dialog" aria-mod
 
 
 def footer():
-    col = lambda h, items: f'<div><h2 class="footer-h">{h}</h2>' + "".join(f'<a href="{u}">{t}</a>' for u, t in items) + "</div>"
+    col = lambda h, items: f'<div><h2 class="sy-fh">{h}</h2>' + "".join(f'<a href="{u}">{t}</a>' for u, t in items) + "</div>"
+    cities = [(f"/{c.lower().replace(' ', '-')}-real-estate/", f"{c} Real Estate") for c in CITIES]
     return f"""
-    <footer class="site-footer"><div class="wrap footer-grid footer-grid-6">
-        <div><a class="brand brand-light" href="/"><span class="brand-mark kh-mark">H</span><span class="brand-text"><span class="brand-name">{SITE}</span><span class="brand-tag">Homes direct from owners</span></span></a>
-          <p class="footer-about">Search owner-posted homes for sale and rent, post your property free, and get home loan help. No brokerage.</p></div>
-        {col("Buy", [(f"/sale/apartments-for-sale-in-{slug(c)}/", f"Flats in {c}") for c in CITIES[:6]])}
-        {col("Rent", [(f"/rent/apartments-for-rent-in-{slug(c)}/", f"Rent in {c}") for c in CITIES[:6]])}
-        {col("Services", [("/post/", "Post property free"), ("/requirement/", "Post requirement"), ("/manage/", "Property management"), ("/interiors/", "Interiors"), ("/finance/", "Home loans"), ("/rera-check/", "RERA check guide")])}
-        {col("Tools", [("/affordability-calculator/", "Affordability"), ("/rent-vs-buy-calculator/", "Rent vs buy"), ("/interiors/", "Interior cost"), (f"{WEALTH}/calculators/emi-calculator/", "EMI calculator"), (f"{WEALTH}/loans/home-loan/", "Compare home loans")])}
-        <div><h2 class="footer-h">Contact</h2><p>108, Bhagirathi, Renavikar Nagar,<br />Savedi, Ahilyanagar – 414003</p><a href="tel:{TEL}">{PHONE}</a><a href="mailto:{EMAIL}">{EMAIL}</a><a href="/about/">About us</a></div>
+    <footer class="sy-footer"><div class="wrap sy-fgrid">
+        {col("Company", [("/about/", "About Us"), ("/partner-with-us/", "Partner with Us"), ("/about/#contact", "Contact Us"), ("/terms/", "Terms and Conditions"), ("/privacy/", "Privacy Policy"), (WEALTH + "/legal/grievance-redressal/", "Grievances")])}
+        {col("Network Sites", [(WEALTH + "/", "Kakani Wealth"), (WEALTH + "/loans/", "Loans"), (WEALTH + "/insurance/", "Insurance"), (WEALTH + "/mutual-funds/", "Mutual Funds")])}
+        {col("For Professionals", [("/partner-with-us/", "Channel Partners"), ("/partner-with-us/", "Home Loan DSAs"), ("/partner-with-us/", "Interior Designers"), ("/post/", "List Property FREE")])}
+        {col("Tools and Resources", [("/interiors/home-interior-cost-calculator/", "Full Home Interior Cost Calculator"), ("/interiors/modular-kitchen-cost-calculator/", "Modular Kitchen Cost Calculator"), ("/affordability-calculator/", "Affordability Calculator"), ("/rent-vs-buy-calculator/", "Rent vs Buy Calculator"), (WEALTH + "/loans/check-eligibility/?type=home", "Home Loan Eligibility"), (WEALTH + "/credit-score/", "Check Credit Score"), ("/rera-check/", "RERA Check Guide"), ("/compare/", "Compare Properties")])}
+        {col("Cities", cities)}
       </div>
-      <div class="wrap footer-bottom"><p>© 2026 {SITE} · a brand of {LEGAL}. {NOTE}</p>
-        <div class="footer-legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="{WEALTH}/legal/grievance-redressal/">Grievances</a><a href="{WEALTH}/">Kakani Wealth</a></div></div>
+      <div class="wrap sy-fbottom"><a class="brand brand-light" href="/"><span class="brand-mark kh-mark">H</span><span class="brand-text"><span class="brand-name">{SITE}</span></span></a>
+        <p>© 2026 {SITE} · a brand of {LEGAL} · 108, Bhagirathi, Renavikar Nagar, Savedi, Ahilyanagar 414003 · <a href="tel:{TEL}">{PHONE}</a> · <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+        <p class="sy-fnote">{NOTE}</p></div>
     </footer>
     <a class="wa-float" href="{WA}" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" width="28" height="28" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg></a>
 """
@@ -204,6 +204,22 @@ def city_landing():
                     f"{c} real estate: search flats, houses and plots for sale and rent in {c}, {state}. Top localities, home loan help and owner listings with no brokerage.", main)
         ld = f'    <script type="application/ld+json">{ld_breadcrumb([("Cities", "/cities/"), (c + " Real Estate", None)])}</script>\n    <script type="application/ld+json">{ld_faq(faq)}</script>'
         write(f"{C.slug(c)}-real-estate/index.html", html.replace("__LD__", ld))
+
+
+def compare_page():
+    main = f'''    <main class="sy-main"><section class="sy-hero2"><div class="wrap"><p class="sy-crumbs"><a href="/">Home</a> › Compare</p><h1>Compare properties</h1><p>Up to 3 properties, side by side.</p></div></section>
+      <section class="section"><div class="wrap"><span id="kh-props" hidden></span><div id="kh-compare"><p class="small-note">Loading…</p></div></div></section>
+{disclaimer()}    </main>
+    <script src="/assets/propsamples.js?v={B._v("assets/propsamples.js")}" defer></script>
+    <script src="/assets/property.js?v=__PJV__" defer></script>'''
+    html = page(f"Compare Properties | {SITE}", "Compare up to three properties side by side: price, price per sq ft, area, status and amenities.", main)
+    html = html.replace('<meta name="robots" content="index, follow, max-image-preview:large" />', '<meta name="robots" content="noindex, follow" />')
+    write("compare/index.html", html.replace("__LD__", ""))
+
+
+def wa_qr(path):
+    import segno
+    segno.make("https://wa.me/918618302179?text=" + "Hi%20Kakani%20Homes%2C%20please%20send%20me%20new%20listings", error="m").save(path, scale=4, border=2, dark="#0b0b0b")
 
 
 def shortlist_page():
@@ -393,6 +409,7 @@ def build():
     assert "G-BQ41RZYMPD" in an and "GTM-PV2V43PJ" in an and "zusd73ve8s" in an
     open(os.path.join(OUT, "assets/analytics.js"), "w").write(an)
     og_image(os.path.join(OUT, "assets/og.png"))
+    wa_qr(os.path.join(OUT, "assets/wa-qr.svg"))
     shutil.copy(os.path.join(B.ROOT, "src/homes.css"), os.path.join(OUT, "homes.css"))
     shutil.copy(os.path.join(B.ROOT, "src/homes_assets/khsite.js"), os.path.join(OUT, "assets/khsite.js"))
     shutil.copy(os.path.join(B.ROOT, "src/homes_assets/khcalc.js"), os.path.join(OUT, "assets/khcalc.js"))
@@ -413,6 +430,7 @@ def build():
     X.city_pages(_s.modules[__name__], None)
     city_landing()
     shortlist_page()
+    compare_page()
     X.interior_pages(_s.modules[__name__])
     import homes_calc as KC
     KC.calc_pages(_s.modules[__name__])
