@@ -142,6 +142,8 @@ def _cols(cols):
 def header_nav():
     out = []
     for label, panes in NAV:
+        if label == "Property":  # property now lives on kakanihomes.com (linked in the footer)
+            continue
         if len(panes) == 1:
             cols = panes[0][2]
             menu = f'<div class="dd-menu mega cols-{len(cols)}">{_cols(cols)}</div>'
