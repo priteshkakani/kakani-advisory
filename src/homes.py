@@ -22,7 +22,7 @@ PHONE, TEL, EMAIL, WA = "+91 86183 02179", "+918618302179", "priteshkakani@outlo
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(B.ROOT), "kakani-homes")
 # first path segments that live on kakanihomes.com; every other site link goes to kakaniwealth.com
 LOCAL = {"search", "sale", "rent", "listing", "post", "requirement", "rera-check", "affordability-calculator", "rent-vs-buy-calculator",
-         "manage", "finance", "interiors", "about", "privacy", "terms", "assets", "city", "cities", "partner-with-us", "styles.css", "script.js", "homes.css"}
+         "manage", "finance", "interiors", "about", "privacy", "terms", "assets", "city", "cities", "partner-with-us", "shortlist", "styles.css", "script.js", "homes.css"}
 WRITTEN = []
 CITIES = ["Mumbai", "Thane", "Navi Mumbai", "Pune", "Ahilyanagar", "Nashik", "Bengaluru", "Hyderabad"]
 slug = lambda c: c.lower().replace(" ", "-")
@@ -49,10 +49,17 @@ def nav():
     import homes_extra as X
     cities, interiors = X.nav_panes()
     base = {p[0]: p for p in [p for p in N.NAV if p[0] == "Property"][0][1]}
-    panes = [cities, base["Buy"], base["Rent"], base["Sell"], base["Finance"], interiors, base["Manage"], base["Tools"]]
+    mg = base["Manage"]; fin = base["Finance"]; sell = base["Sell"]; tools = base["Tools"]
+    manage = ("Manage", mg[1], mg[2] + [("Sell or rent out", sell[2][0][1])])
+    finance = ("Finance", fin[1], fin[2] + [("Calculators", tools[2][0][1])])
+    pros = ("For Professionals", "/partner-with-us/", [
+        ("Partner with us", [("/partner-with-us/", "Channel partners"), ("/partner-with-us/", "Home loan DSAs"), ("/partner-with-us/", "Interior designers"), ("/partner-with-us/", "Service vendors")]),
+        ("Owners and builders", [("/property/post/", "Post property FREE"), ("/property/rera-check/", "RERA check guide"), ("/property/manage/", "Property management")]),
+    ])
+    panes = [cities, base["Buy"], base["Rent"], manage, finance, interiors, pros]
     out = []
     for name, url, cols in panes:
-        label = {"Finance": "Home Loans"}.get(name, name)
+        label = name
         body = "".join(f'<div class="mega-col"><p class="mega-h">{h}</p>' + "".join(f'<a href="{u}">{t}</a>' for u, t in items if u != "/property/" and not (name == "Tools" and "interiors" in u)) + "</div>" for h, items in cols)
         out.append(f'<div class="nav-dd mega-dd"><button class="nav-link dd-toggle" type="button" aria-expanded="false">{label} <span class="caret">▾</span></button>'
                    f'<div class="dd-menu mega cols-{len(cols)}">{body}</div></div>')
@@ -60,18 +67,34 @@ def nav():
 
 
 def header():
-    return f"""    <div class="topbar kh-topbar"><div class="wrap topbar-inner"><div class="topbar-contact">
-        <a href="tel:{TEL}">{PHONE}</a><a href="mailto:{EMAIL}">{EMAIL}</a><a href="/requirement/" class="tb-strong">Post requirement</a>
-        <a href="{WEALTH}/loans/check-eligibility/?type=home">Home loan eligibility</a></div>
-        <p class="topbar-reg">No brokerage · Owner listings · Home loan help</p></div></div>
-    <header class="site-header kh-header" id="top"><div class="wrap header-inner">
+    return f"""    <header class="site-header kh-header" id="top"><div class="wrap header-inner">
         <a class="brand" href="/"><span class="brand-mark kh-mark">H</span><span class="brand-text"><span class="brand-name">{SITE}</span><span class="brand-tag">Homes direct from owners</span></span></a>
         <nav class="nav" id="primary-nav" aria-label="Primary">
           {nav()}
+          <a class="nav-link kh-mob-only" href="/post/">Post property FREE</a><a class="nav-link kh-mob-only" href="/partner-with-us/">Partner with us</a>
         </nav>
-        <div class="kh-cta"><a class="btn btn-accent kh-post" href="/post/">Post property <b>FREE</b></a><a class="kh-partner" href="/partner-with-us/">🤝 Partner with us</a></div>
+        <div class="kh-cta">
+          <a class="kh-partner" href="/partner-with-us/">Partner with us</a>
+          <a class="btn btn-accent kh-post" href="/post/">Post Property <b>FREE</b></a>
+          <a class="kh-icon-btn kh-sl" href="/shortlist/" aria-label="Shortlisted properties" title="Shortlisted properties"><span aria-hidden="true">♡</span><i class="kh-sl-count" hidden>0</i><em>Shortlist</em></a>
+          <button type="button" class="kh-icon-btn kh-login-btn" data-kh-login><span aria-hidden="true">👤</span><em>Login</em></button>
+          <div class="kh-acct" hidden><button type="button" class="kh-acct-btn" aria-expanded="false" aria-haspopup="true"><span class="kh-acct-ini">U</span><em class="kh-acct-name">Account</em> ▾</button>
+            <div class="kh-acct-menu" hidden role="menu"><p class="kh-acct-email"></p><a href="/shortlist/" role="menuitem">♡ My shortlist</a><a href="/post/" role="menuitem">📢 Post property</a><a href="/requirement/" role="menuitem">📝 Post requirement</a><button type="button" id="kh-logout" role="menuitem">Log out</button></div></div>
+        </div>
+        <a class="kh-icon-btn kh-sl kh-mob-sl" href="/shortlist/" aria-label="Shortlisted properties"><span aria-hidden="true">♡</span><i class="kh-sl-count" hidden>0</i></a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu"><span></span><span></span><span></span></button>
       </div></header>
+"""
+
+
+LOGIN = """    <div class="kh-modal" id="kh-login" hidden role="dialog" aria-modal="true" aria-labelledby="kh-login-h"><div class="kh-modal-box">
+      <button type="button" class="kh-modal-x" data-kh-close aria-label="Close">×</button>
+      <div class="kh-modal-side"><b>Kakani Homes</b><ul><li>♡ Save properties on every device</li><li>📢 Track the property you posted</li><li>⚡ Faster enquiries, details filled in</li></ul></div>
+      <div class="kh-modal-main"><h2 id="kh-login-h">Login or sign up</h2><p>Use your Google account. We never post anything for you.</p>
+        <button type="button" class="kh-google" id="kh-google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 38.2 44 33 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+        <p class="kh-login-msg" id="kh-login-msg" role="status"></p>
+        <p class="small-note">Mobile OTP login is coming soon. By continuing you agree to our <a href="/terms/">Terms</a> and <a href="/privacy/">Privacy policy</a>.</p></div>
+    </div></div>
 """
 
 
@@ -136,6 +159,7 @@ def page(title, desc, main, body_attr=""):
     <link rel="stylesheet" href="/homes.css?v=__HV__" />
     <script type="application/ld+json">{{"@context":"https://schema.org","@type":"Organization","name":"{SITE}","legalName":"Kakani Financial Services","url":"{DOMAIN}/","telephone":"+91-8618302179","email":"{EMAIL}","founder":{{"@type":"Person","name":"Pritesh Kakani"}},"address":{{"@type":"PostalAddress","addressLocality":"Ahilyanagar","addressRegion":"Maharashtra","addressCountry":"IN"}},"areaServed":{{"@type":"Country","name":"India"}}}}</script>
     <meta name="theme-color" content="#0b1f3a" />
+    <script>window.KH_SITE = true;</script>
     <link rel="icon" href="/assets/kh-icon.svg" type="image/svg+xml" />
     <script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebSite","name":"{SITE}","url":"{DOMAIN}/","potentialAction":{{"@type":"SearchAction","target":"{DOMAIN}/search/?q={{search_term_string}}","query-input":"required name=search_term_string"}}}}</script>
 __LD__
@@ -144,6 +168,8 @@ __LD__
 {header()}
 {main}
 {footer()}
+{LOGIN}
+    <script src="/assets/khsite.js?v=__KSV__" defer></script>
     <script src="/assets/analytics.js?v={B._v('assets/analytics.js')}" defer></script>
     <script src="/script.js?v={B._v('script.js')}" defer></script>
     <script src="/assets/firebase-config.js?v={B._v('assets/firebase-config.js')}" defer></script>
@@ -160,6 +186,36 @@ def disclaimer(extra=""):
 def hero(eyebrow, h1, lede, crumbs, cta="#apply", cta_text="Enquire Now"):
     trail = " › ".join(f'<a href="{u}">{t}</a>' if u else t for t, u in crumbs if t != "Property" or u)
     return f'''      <section class="sy-hero"><div class="wrap"><p class="sy-crumbs"><a href="/">Home</a>{" › " + trail if trail else ""}</p><h1>{h1}</h1><p>{lede}</p></div></section>'''
+
+
+def redirect(rel, to):
+    path = os.path.join(OUT, rel); os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, "w").write(f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Moved | {SITE}</title><link rel="canonical" href="{DOMAIN}{to}"><meta name="robots" content="noindex, follow"><meta http-equiv="refresh" content="0; url={to}"><script>location.replace("{to}"+location.search)</script></head><body><p>This page moved to <a href="{to}">{DOMAIN}{to}</a>.</p></body></html>')
+
+
+def city_landing():
+    import homes_city as C
+    for c in C.X.CITY:
+        main, faq, state = C.page_html(c)
+        main += f'''
+    <script src="/assets/propsamples.js?v={B._v("assets/propsamples.js")}" defer></script>
+    <script src="/assets/property.js?v=__PJV__" defer></script>'''
+        html = page(f"{c} Real Estate: Buy, Rent and Sell Property in {c} | {SITE}",
+                    f"{c} real estate: search flats, houses and plots for sale and rent in {c}, {state}. Top localities, home loan help and owner listings with no brokerage.", main)
+        ld = f'    <script type="application/ld+json">{ld_breadcrumb([("Cities", "/cities/"), (c + " Real Estate", None)])}</script>\n    <script type="application/ld+json">{ld_faq(faq)}</script>'
+        write(f"{C.slug(c)}-real-estate/index.html", html.replace("__LD__", ld))
+
+
+def shortlist_page():
+    main = f'''    <main class="sy-main"><section class="sy-hero"><div class="wrap"><p class="sy-crumbs"><a href="/">Home</a> › Shortlist</p><h1>Your shortlist</h1><p>Properties you saved with ♡. <span id="kh-sl-n"></span></p></div></section>
+      <section class="section"><div class="wrap"><p class="small-note kh-sl-hint">Saved on this device. <button type="button" class="link-btn" data-kh-login>Log in</button> to keep your shortlist on every device.</p>
+        <span id="kh-props" hidden></span><div id="kh-shortlist" class="sy-list"><p class="small-note">Loading…</p></div></div></section>
+{disclaimer()}    </main>
+    <script src="/assets/propsamples.js?v={B._v("assets/propsamples.js")}" defer></script>
+    <script src="/assets/property.js?v=__PJV__" defer></script>'''
+    html = page(f"Your Shortlist | {SITE}", "Properties you saved on Kakani Homes. Log in to keep your shortlist on every device.", main)
+    html = html.replace('<meta name="robots" content="index, follow, max-image-preview:large" />', '<meta name="robots" content="noindex, follow" />')
+    write("shortlist/index.html", html.replace("__LD__", ""))
 
 
 def ld_breadcrumb(items):
@@ -208,9 +264,9 @@ def write(rel, html):
         seo = (f'<section class="kh-seo"><h2>{what.capitalize()} for {purpose} in {city}</h2><p>Browse {what} for {purpose} in {city} directly from owners, with no brokerage. '
                f'Filter by locality, BHK, budget and furnishing, or switch to the map view to see where each home is. '
                f'{"Before you buy, check the title documents and, for under-construction homes, the project&#39;s RERA registration; get your home loan eligibility in advance." if purpose == "sale" else "Before you rent, read the leave and licence agreement, agree the deposit in writing and complete police verification."}</p>'
-               f'<p>See <a href="/city/{cs}/">{city} localities and guides</a> · <a href="/{"rent" if purpose == "sale" else "sale"}/apartments-for-{"rent" if purpose == "sale" else "sale"}-in-{cs}/">{"Flats for rent" if purpose == "sale" else "Flats for sale"} in {city}</a> · <a href="/post/">Post your property free</a></p></section>')
+               f'<p>See <a href="/{cs}-real-estate/">{city} real estate guide</a> · <a href="/{"rent" if purpose == "sale" else "sale"}/apartments-for-{"rent" if purpose == "sale" else "sale"}-in-{cs}/">{"Flats for rent" if purpose == "sale" else "Flats for sale"} in {city}</a> · <a href="/post/">Post your property free</a></p></section>')
         html = html.replace('      <p class="pt-note pr-note">', "      " + seo + '\n      <p class="pt-note pr-note">', 1)
-        crumb = [("Buy" if purpose == "sale" else "Rent", f"/search/?purpose={'sell' if purpose == 'sale' else 'rent'}"), (city, f"/city/{cs}/"), (f"{what.capitalize()} for {purpose}", None)]
+        crumb = [("Buy" if purpose == "sale" else "Rent", f"/search/?purpose={'sell' if purpose == 'sale' else 'rent'}"), (city, f"/{cs}-real-estate/"), (f"{what.capitalize()} for {purpose}", None)]
         html = html.replace("__LD__", f'    <script type="application/ld+json">{ld_breadcrumb(crumb)}</script>')
     html = html.replace("__LD__", "")
     if 'content="noindex' in html:
@@ -231,7 +287,7 @@ def home():
     tab_html = "".join(f'<button type="button" class="kh-tab{" is-on" if i == 0 else ""}" data-purpose="{p}" data-type="{t}">{n}</button>' for i, (p, n, t) in enumerate(tabs))
     popular = [("2 BHK in Pune", "/search/?purpose=sell&city=Pune&bhk=2"), ("Flats for rent in Mumbai", "/rent/apartments-for-rent-in-mumbai/"), ("Under ₹50 lakh", "/search/?purpose=sell&max=5000000"),
                ("Villas in Bengaluru", "/sale/villas-for-sale-in-bengaluru/"), ("Ready to move", "/search/?purpose=sell&age=ready"), ("Furnished rentals", "/search/?purpose=rent&furnish=Furnished")]
-    cities = "".join(f'<a class="kh-city" href="/sale/property-for-sale-in-{slug(c)}/"><span aria-hidden="true">{CITY_ICON[c]}</span><b>{c}</b><small class="kh-cl"><i>Buy</i> · <i>Rent</i></small></a>' for c in CITIES)
+    cities = "".join(f'<a class="kh-city" href="/{slug(c)}-real-estate/"><span aria-hidden="true">{CITY_ICON[c]}</span><b>{c}</b><small class="kh-cl"><i>Buy</i> · <i>Rent</i></small></a>' for c in CITIES)
     services = [("🏦", "Home loans", "Compare lenders' published rates and check eligibility in a minute.", "/finance/"),
                 ("🛋️", "Interiors", "Estimate your interior budget by home size and finish.", "/interiors/"),
                 ("🔑", "Manage property", "Rent agreements, tenant checks and NRI property care.", "/manage/"),
@@ -336,6 +392,7 @@ def build():
     open(os.path.join(OUT, "assets/analytics.js"), "w").write(an)
     og_image(os.path.join(OUT, "assets/og.png"))
     shutil.copy(os.path.join(B.ROOT, "src/homes.css"), os.path.join(OUT, "homes.css"))
+    shutil.copy(os.path.join(B.ROOT, "src/homes_assets/khsite.js"), os.path.join(OUT, "assets/khsite.js"))
     import hashlib
     hv = hashlib.md5(open(os.path.join(OUT, "homes.css"), "rb").read()).hexdigest()[:8]
     pjv = hashlib.md5(pj.encode()).hexdigest()[:8]
@@ -351,6 +408,8 @@ def build():
     import homes_extra as X
     import sys as _s
     X.city_pages(_s.modules[__name__], None)
+    city_landing()
+    shortlist_page()
     X.interior_pages(_s.modules[__name__])
     X.partner_page(_s.modules[__name__])
     simple("about/index.html", f"About {SITE}", f"About {SITE}.", f"About {SITE}",
@@ -363,7 +422,8 @@ def build():
     open(os.path.join(OUT, "404.html"), "w").write(links(page404.replace("__LD__", "").replace('<meta name="robots" content="index, follow, max-image-preview:large" />', '<meta name="robots" content="noindex" />')).replace("__PAGEURL__", DOMAIN + "/404.html"))
 
     for rel in WRITTEN:
-        p = os.path.join(OUT, rel); h = open(p).read().replace("__HV__", hv).replace("__PJV__", pjv)
+        ksv = hashlib.md5(open(os.path.join(OUT, "assets/khsite.js"), "rb").read()).hexdigest()[:8]
+        p = os.path.join(OUT, rel); h = open(p).read().replace("__HV__", hv).replace("__PJV__", pjv).replace("__KSV__", ksv)
         h = re.sub(r'/assets/property\.js\?v=[0-9a-f]+', f"/assets/property.js?v={pjv}", h)
         open(p, "w").write(h)
     # sitemap: index pages only (noindex pages excluded)
