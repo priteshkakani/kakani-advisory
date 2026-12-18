@@ -182,7 +182,10 @@ def footer():
           {calc}
         </div>
         <div>
-          <h2 class="footer-h">Contact</h2>
+          <h2 class="footer-h">Group websites</h2>
+          <a href="https://kakanihomes.com/" target="_blank" rel="noopener">Kakani Homes: property to buy, rent and manage</a>
+          <a href="https://kakanimart.com/" target="_blank" rel="noopener">KakaniMart: industrial and business supplies</a>
+          <h2 class="footer-h" style="margin-top:1.2rem">Contact</h2>
           <p>108, Bhagirathi, Renavikar Nagar,<br />Savedi, Ahilyanagar – 414003</p>
           <a href="tel:+918618302179">{PHONE}</a>
           <a href="mailto:{EMAIL}">{EMAIL}</a>
