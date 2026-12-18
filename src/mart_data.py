@@ -113,6 +113,37 @@ CATS = [
                                      ("Wall Mounted Fan", "piece", 3300, {"Sweep": ["450 mm", "600 mm"]})]),
         ("coolers", "Air Coolers", [("Industrial Air Cooler", "piece", 14500, {"Tank": ["70 L", "120 L"]})]),
     ]),
+    ("welding", "Welding", "🔥", "#ffe4e6", [
+        ("machines", "Welding Machines", [("Inverter ARC Welding Machine", "piece", 7800, {"Current": ["200 A", "250 A", "300 A"], "Phase": ["Single", "Three"]}),
+                                          ("MIG Welding Machine", "piece", 28500, {"Current": ["200 A", "250 A"]})]),
+        ("consumables", "Welding Consumables", [("Welding Electrode", "pack of 5 kg", 980, {"Size": ["2.5 mm", "3.15 mm", "4 mm"]}),
+                                                ("MIG Wire", "spool of 15 kg", 2400, {"Size": ["0.8 mm", "1.2 mm"]})]),
+        ("welding-ppe", "Welding Safety", [("Auto-Darkening Welding Helmet", "piece", 1850, {"Shade": ["9–13"]}),
+                                           ("Leather Welding Gloves", "pair", 290, {"Length": ["14 inch", "16 inch"]})]),
+    ]),
+    ("agriculture", "Agriculture and Garden", "🌾", "#ecfccb", [
+        ("sprayers", "Sprayers", [("Battery Knapsack Sprayer", "piece", 2600, {"Tank": ["12 L", "16 L", "20 L"]}),
+                                  ("Manual Sprayer", "piece", 1150, {"Tank": ["8 L", "16 L"]})]),
+        ("garden-tools", "Garden Tools", [("Hedge Shear", "piece", 520, {"Blade": ["8 inch", "10 inch"]}),
+                                          ("Garden Hose", "roll", 1350, {"Size": ["1/2 inch", "3/4 inch"], "Length": ["15 m", "30 m"]}),
+                                          ("Brush Cutter", "piece", 9800, {"Engine": ["43 cc", "52 cc"]})]),
+        ("irrigation", "Irrigation", [("Drip Irrigation Kit", "kit", 2900, {"Coverage": ["100 plants", "250 plants"]})]),
+    ]),
+    ("automotive", "Automotive Tools", "🚗", "#e2e8f0", [
+        ("garage", "Garage Equipment", [("Hydraulic Floor Jack", "piece", 4600, {"Capacity": ["2 t", "3 t"]}),
+                                        ("Air Compressor", "piece", 13500, {"Tank": ["24 L", "50 L", "100 L"]}),
+                                        ("Car Pressure Washer", "piece", 7200, {"Pressure": ["120 bar", "150 bar"]})]),
+        ("auto-care", "Car Care", [("Tyre Inflator", "piece", 1900, {"Type": ["Digital", "Analog"]}),
+                                   ("Battery Charger", "piece", 2700, {"Output": ["6 A", "10 A"]})]),
+    ]),
+    ("pantry", "Office Pantry", "☕", "#fef3c7", [
+        ("beverages", "Tea and Coffee", [("Instant Coffee", "jar of 200 g", 520, {"Type": ["Classic", "Strong"]}),
+                                         ("Tea Bags", "box of 100", 380, {"Type": ["Green", "Black"]})]),
+        ("disposables", "Disposables", [("Paper Cups", "pack of 100", 160, {"Size": ["150 ml", "250 ml"]}),
+                                        ("Tissue Napkins", "pack of 100", 120, {"Ply": ["1", "2"]})]),
+        ("appliances", "Pantry Appliances", [("Water Dispenser", "piece", 7800, {"Type": ["Hot and cold", "Normal and cold"]}),
+                                             ("Microwave Oven", "piece", 8900, {"Capacity": ["20 L", "25 L"]})]),
+    ]),
 ]
 
 INDUSTRIES = [("Manufacturing", "🏭"), ("Construction", "🏗️"), ("Hospitals", "🏥"), ("Hotels and Restaurants", "🏨"),
@@ -136,7 +167,7 @@ def products():
                 for k in keys:
                     combos = [dict(c, **{k: v}) for c in combos for v in specs[k]]
                 rnd.shuffle(combos)
-                for c in combos[:5 if len(bases) == 1 else 3]:
+                for c in combos[:8]:
                     n += 1
                     lead = next((c[k] for k in keys if len(specs[k]) > 1), "")
                     name = f"{bname} {lead}".strip()

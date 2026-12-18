@@ -47,35 +47,71 @@ def crumbs(items):
 
 
 # ------------------------------------------------------------------ layout
+LOGO = """<svg class="km-logo-svg" viewBox="0 0 210 44" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="KakaniMart"><defs><linearGradient id="kmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef3b3b"/><stop offset="1" stop-color="#b91c1c"/></linearGradient></defs>
+<rect x="1" y="2" width="40" height="40" rx="11" fill="url(#kmg)"/><path d="M13 12v20M13 22l11-10M16.5 19l9 13" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="31" cy="31" r="3.2" fill="#ffd21f"/>
+<text x="50" y="30" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="800" fill="#1f2937" letter-spacing="-.5">Kakani<tspan fill="#d9232d">Mart</tspan></text></svg>"""
+
+POPULAR = ["cordless drill", "angle grinder", "safety shoes", "safety helmet", "nitrile gloves", "N95 mask", "reflective jacket", "MCB", "RCCB",
+           "house wire", "LED flood light", "LED batten", "submersible pump", "monoblock pump", "induction motor", "ball valve", "CPVC pipe",
+           "copier paper", "office chair", "floor cleaner", "vacuum cleaner", "pallet truck", "chain pulley block", "corrugated box", "packing tape",
+           "stretch film", "bubble wrap", "multimeter", "clamp meter", "vernier caliper", "measuring tape", "pedestal fan", "exhaust fan",
+           "air cooler", "welding machine", "welding electrode", "knapsack sprayer", "brush cutter", "air compressor", "floor jack",
+           "pressure washer", "spanner set", "screwdriver set", "socket set", "tool kit", "plier", "marble cutter", "circular saw", "heat gun", "water dispenser"]
+
+
+def pop_slug(q):
+    return D.slug(q)
+
+
 def header():
-    cats = "".join(f'<li><a href="/{c}/">{ic} {e(n)}</a><div class="km-fly"><b>{e(n)}</b>' +
+    cats = "".join(f'<li><a href="/{c}/"><span class="km-mi">{ic}</span> {e(n)}</a><div class="km-fly"><b>{e(n)}</b>' +
                    "".join(f'<a href="/{c}/{s}/">{e(sn)}</a>' for s, sn, _ in subs) + f'<a class="km-all" href="/{c}/">View all ›</a></div></li>'
                    for c, n, ic, col, subs in D.CATS)
-    bar = "".join(f'<a href="/{c}/">{e(n)}</a>' for c, n, *_ in D.CATS[:8])
-    return f'''<header class="km-head">
-  <div class="km-top"><div class="km-wrap"><span>Business supplies across India · GST invoice on every order</span><span><a href="/bulk-order/">Bulk order</a> · <a href="/sell/">Sell on {SITE}</a> · <a href="tel:{TEL}">{PHONE}</a></span></div></div>
+    bar = "".join(f'<a href="/{c}/">{e(n)}</a>' for c, n, *_ in D.CATS[:9])
+    more = [("/track-quote/", "📦", "Track my quote"), ("/bulk-order/", "📋", "Bulk enquiry"), ("/best-deals/", "🏷️", "Best deals"),
+            ("/industry/", "🏭", "Shop by industry"), ("/popular-searches/", "🔎", "Popular searches"), ("/buying-guide/", "📘", "Buying guide"),
+            ("/help/", "❓", "Help and FAQs"), ("/contact/", "☎️", "Contact us")]
+    morei = "".join(f'<a href="{u}"><span>{i}</span>{t}</a>' for u, i, t in more)
+    return f"""<header class="km-head">
+  <div class="km-top"><div class="km-wrap"><a class="km-become" href="/sell/">🏪 Become a {SITE} Supplier</a>
+    <span class="km-top-r"><a href="/bulk-order/">Bulk Enquiry</a><a href="/help/">Help</a><a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp {PHONE}</a>
+    <span class="km-dots3"><button type="button" class="km-dotsbtn" aria-label="More options" aria-haspopup="true" aria-expanded="false">⋮</button><div class="km-more" hidden>{morei}</div></span></span></div></div>
   <div class="km-main"><div class="km-wrap">
-    <a class="km-logo" href="/" aria-label="{SITE} home"><span class="km-logo-k">K</span><span>Kakani<b>Mart</b></span></a>
-    <form class="km-search" action="/search/" role="search"><input name="q" type="search" placeholder="Search for drills, safety shoes, MCBs, tapes…" aria-label="Search products" autocomplete="off" /><button type="submit" aria-label="Search">🔍</button><div class="km-sugg" hidden></div></form>
-    <nav class="km-acts"><a href="/bulk-order/" class="km-act"><span>📋</span><small>Bulk</small>RFQ</a><a href="/sell/" class="km-act"><span>🏪</span><small>Sell</small>with us</a>
-      <a href="/account/" class="km-act"><span>👤</span><small>Hello</small>Account</a><a href="/cart/" class="km-act km-cart-l"><span>🛒<b class="km-cc" hidden>0</b></span><small>Quote</small>Cart</a></nav>
-    <button class="km-burger" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+    <a class="km-logo" href="/" aria-label="{SITE} home">{LOGO}</a>
+    <button type="button" class="km-pin" data-pin-open><span>📍</span><span><small>Deliver to</small><b data-pin-label>Enter pincode</b></span></button>
+    <form class="km-search" action="/search/" role="search"><input name="q" type="search" placeholder="Search for drills, safety shoes, MCBs, tapes…" aria-label="Search products" autocomplete="off" /><button type="submit" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><div class="km-sugg" hidden></div></form>
+    <nav class="km-acts"><a href="/account/" class="km-act"><span>👤</span><small>Hello, Sign in</small>Account</a><a href="/cart/" class="km-act km-cart-l"><span>🛒<b class="km-cc" hidden>0</b></span><small>Quote</small>Cart</a></nav>
   </div></div>
   <div class="km-catbar"><div class="km-wrap"><div class="km-allcats"><button type="button" class="km-allbtn" aria-haspopup="true">☰ All Categories</button><ul class="km-menu">{cats}</ul></div><nav class="km-bar">{bar}<a href="/categories/">More ›</a></nav></div></div>
-</header>'''
+</header>
+<div class="km-modal" id="km-pinbox" hidden role="dialog" aria-modal="true" aria-labelledby="km-pin-h"><div class="km-mbox">
+  <button type="button" class="km-x" data-pin-close aria-label="Close">✕</button>
+  <div class="km-mtop"><span class="km-mic">📦</span><h2 id="km-pin-h">Pincode unlocks deals and delivery</h2></div>
+  <div class="km-mbody"><label for="km-pin-in">Enter pincode to check delivery information</label>
+  <form class="km-pinrow" data-pin-form><span>📍</span><input id="km-pin-in" inputmode="numeric" maxlength="6" placeholder="Enter your pincode" autocomplete="postal-code" /><button type="submit">UPDATE</button></form>
+  <p class="km-pinmsg" data-pin-msg hidden></p>
+  <button type="button" class="km-geo" data-pin-geo>◎ Use my current location</button></div></div></div>"""
 
 
 def footer():
-    cols = [("Company", [("/about/", "About us"), ("/contact/", "Contact us"), ("/how-it-works/", "How ordering works"), ("/sell/", f"Sell on {SITE}")]),
-            ("Buying", [("/bulk-order/", "Bulk order / RFQ"), ("/cart/", "Quote cart"), ("/categories/", "All categories"), ("/search/", "Search products")]),
-            ("Top categories", [(f"/{c}/", n) for c, n, *_ in D.CATS[:6]]),
-            ("More categories", [(f"/{c}/", n) for c, n, *_ in D.CATS[6:]]),
-            ("Policies", [("/privacy/", "Privacy"), ("/terms/", "Terms of use"), ("/sitemap.xml", "Sitemap")])]
-    c = "".join(f'<div><h3>{h}</h3>' + "".join(f'<a href="{u}">{e(t)}</a>' for u, t in ls) + "</div>" for h, ls in cols)
-    return f'''<footer class="km-foot"><div class="km-wrap"><div class="km-fcols">{c}</div>
-  <div class="km-fbot"><p><b>{SITE}</b> · a brand of {LEGAL} · 108, Bhagirathi, Renavikar Nagar, Savedi, Ahilyanagar 414003, Maharashtra · <a href="tel:{TEL}">{PHONE}</a> · <a href="mailto:{EMAIL}">{EMAIL}</a></p>
-  <p class="km-fnote">{NOTE}</p><p>© 2026 {SITE}</p></div></div></footer>
-<a class="km-wa" href="https://wa.me/{WA}?text=Hi%20KakaniMart%2C%20I%20need%20a%20quote" target="_blank" rel="noopener" aria-label="WhatsApp us">💬</a>'''
+    trust = [("💰", "Great value", "Compare brands and get one quote for all your items."), ("🚚", "Delivery across India", "Delivery time and charges are confirmed in your quote."),
+             ("🧾", "Pay after quote", "No payment on this site. You pay only after you accept a written quote."), ("🛡️", "Buyer protection", "Brand, price, GST and terms in writing before you pay."),
+             ("💬", "Help desk", f'<a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp chat</a>')]
+    tr = "".join(f'<div class="km-tr"><span>{i}</span><b>{t}</b><p>{d}</p></div>' for i, t, d in trust)
+    cols = [(SITE, [("/about/", "About us"), ("/sell/", f"Become a supplier"), ("/how-it-works/", "How ordering works"), ("/contact/", "Contact us")]),
+            ("Help", [("/contact/", "Contact us"), ("/track-quote/", "Track my quote"), ("/buying-guide/", "Buying guide"), ("/help/", "Help centre")]),
+            ("FAQs", [("/help/order-tracking/", "Order tracking"), ("/help/cancellation-and-return/", "Cancellation and return"), ("/help/refund/", "Refund"), ("/help/payment-options/", "Payment options")]),
+            (f"{SITE}'s own", [("/popular-searches/", "Popular searches"), ("/best-deals/", "Best deals"), (f"https://wa.me/{WA}", "Online assist"), ("/industry/", "Industry store"), ("/bulk-order/", "Top buying requirement")]),
+            ("Miscellaneous", [("/bulk-order/", "Bulk enquiry"), ("/sell/", "Supplier central"), ("/categories/", "All categories"), ("/sitemap.xml", "Sitemap")])]
+    c = "".join(f'<div><h3>{e(h)}</h3>' + "".join(f'<a href="{u}">{e(t)}</a>' for u, t in ls) + "</div>" for h, ls in cols)
+    pops = " | ".join(f'<a href="/s/{pop_slug(q)}/">{e(q.title() if q.islower() else q)}</a>' for q in POPULAR[:30])
+    return f"""<section class="km-trust"><div class="km-wrap">{tr}</div></section>
+<footer class="km-foot"><div class="km-wrap"><div class="km-fcols">{c}</div>
+  <div class="km-fpop"><h3>Popular searches</h3><p>{pops} | <a href="/popular-searches/">More ›</a></p></div>
+  <div class="km-fmid"><div><a class="km-flogo" href="/">{LOGO}</a></div><div class="km-mail"><a href="mailto:{EMAIL}">✉ {EMAIL}</a><small>In case of any concern, mail us</small></div><div class="km-fwa"><a href="https://wa.me/{WA}" target="_blank" rel="noopener">💬 WhatsApp {PHONE}</a></div></div>
+  <p class="km-fnote">{NOTE}</p></div>
+  <div class="km-fbot"><div class="km-wrap"><span><a href="/terms/">Terms of use</a> | <a href="/privacy/">Privacy policy</a> | <a href="/help/">Help</a></span><span>{SITE} · a brand of {LEGAL} · Ahilyanagar, Maharashtra · © 2026</span></div></div></footer>
+<a class="km-wa" href="https://wa.me/{WA}?text=Hi%20KakaniMart%2C%20I%20need%20a%20quote" target="_blank" rel="noopener" aria-label="WhatsApp us">💬</a>"""
 
 
 def page(rel, title, desc, main, extra_ld="", index=True):
@@ -95,7 +131,7 @@ def page(rel, title, desc, main, extra_ld="", index=True):
 <meta property="og:type" content="website" /><meta property="og:site_name" content="{SITE}" /><meta property="og:locale" content="en_IN" />
 <meta property="og:url" content="{url}" /><meta property="og:title" content="{e(title)}" /><meta property="og:description" content="{e(desc)}" />
 <meta property="og:image" content="{DOMAIN}/assets/og.png" /><meta name="twitter:card" content="summary_large_image" />
-<meta name="theme-color" content="#0f2a5a" />
+<meta name="theme-color" content="#d9232d" />
 <link rel="icon" href="/assets/km-icon.svg" type="image/svg+xml" />
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/styles.css?v={B._v('styles.css')}" />
@@ -109,6 +145,7 @@ def page(rel, title, desc, main, extra_ld="", index=True):
 {main}
 {footer()}
 <script src="/assets/martsite.js?v=__MJV__" defer></script>
+<script src="/assets/analytics.js?v=__ANV__" defer></script>
 <script src="/script.js?v={B._v('script.js')}" defer></script>
 <script src="/assets/firebase-config.js?v={B._v('assets/firebase-config.js')}" defer></script>
 <script type="module" src="/assets/auth.js?v={B._v('assets/auth.js')}"></script>
@@ -152,7 +189,8 @@ def home():
         ps = by_cat(c)[:10]
         secs += f'<section class="km-sec"><div class="km-sh"><h2>{e(n)}</h2><a href="/{c}/">View all ›</a></div><div class="km-row">{"".join(card(p) for p in ps)}</div></section>'
     deals = sorted(PRODUCTS, key=lambda p: -p["off"])[:10]
-    ind = "".join(f'<div class="km-ind"><span>{ic}</span>{n}</div>' for n, ic in D.INDUSTRIES)
+    ind = "".join(f'<a class="km-ind" href="/industry/{D.slug(n)}/"><span>{ic}</span>{n}</a>' for n, ic in D.INDUSTRIES)
+    pops = "".join(f'<a class="km-chip" href="/s/{pop_slug(q)}/">{e(q)}</a>' for q in POPULAR)
     why = [("🧾", "GST invoice", "Every confirmed order is billed with a proper GST invoice."), ("📋", "One quote for many items", "Add everything to the quote cart and send it once."),
            ("🚚", "Delivery across India", "Delivery time and charges are in your written quote."), ("🤝", "Talk to a person", "Call or WhatsApp us; no bots.")]
     whyh = "".join(f'<div class="km-why"><span>{i}</span><b>{t}</b><p>{d}</p></div>' for i, t, d in why)
@@ -168,8 +206,8 @@ def home():
 <section class="km-sec"><div class="km-sh"><h2>Top deals of the week <small>(sample)</small></h2></div><div class="km-row">{"".join(card(p) for p in deals)}</div></section>
 {secs}
 <section class="km-sec km-band"><div><h2>Need many items?</h2><p>Upload or type your list once and get one quote with GST, delivery and payment terms.</p></div><a class="km-btn km-btn-red" href="/bulk-order/">Request bulk quote</a></section>
-<section class="km-sec"><div class="km-sh"><h2>Shop by industry</h2></div><div class="km-inds">{ind}</div></section>
-<section class="km-sec"><div class="km-whys">{whyh}</div></section>
+<section class="km-sec"><div class="km-sh"><h2>Shop by industry</h2><a href="/industry/">Industry store ›</a></div><div class="km-inds">{ind}</div></section>
+<section class="km-sec"><div class="km-sh"><h2>Popular searches</h2><a href="/popular-searches/">View all ›</a></div><div class="km-chips">{pops}</div></section>
 <section class="km-sec km-faq"><h2>Frequently asked questions</h2>{faqh}</section>
 <section class="km-sec km-seo"><h2>{SITE}: industrial and business supplies online</h2><p>{SITE} brings power tools, hand tools, safety equipment and PPE, electricals, pumps and motors, plumbing, office supplies, housekeeping, material handling, packaging and testing instruments to one place for businesses across India. Add what you need to the quote cart and get one written quote with GST invoice and delivery.</p></section>
 </main>'''
@@ -228,6 +266,7 @@ def product_pages():
 <p class="km-gst">Indicative price per {e(p["unit"])}, +{p["gst"]}% GST. Final price is in your written quote.</p>
 <div class="km-buy"><label>Quantity <input type="number" min="{p["moq"]}" value="{p["moq"]}" data-qty></label><button class="km-btn km-btn-red km-add" type="button" data-add="{p["id"]}">Add to quote cart</button>
 <a class="km-btn km-btn-o" href="https://wa.me/{WA}?text={e('Hi KakaniMart, please quote for ' + p['name'] + ' (' + p['id'] + ')').replace(' ', '%20')}" target="_blank" rel="noopener">Ask on WhatsApp</a></div>
+<div class="km-dcheck"><span>📍 Delivery to <b data-pin-label>your pincode</b></span><button type="button" class="km-link" data-pin-open>Change</button><small data-pin-eta>Delivery time and charges are confirmed in your quote.</small></div>
 <ul class="km-ticks"><li>GST invoice with every confirmed order</li><li>Delivery time and charges in your quote</li><li>Bulk price available on request</li></ul>
 <table class="km-spec"><caption>Specifications</caption>{spec}</table></div></div>
 <p class="km-sample">{NOTE}</p>
@@ -268,6 +307,63 @@ def utility_pages():
          f'<main class="km-wrap km-narrow">{crumbs([("Account", None)])}<h1>Your account</h1><p>Accounts are coming soon. Your quote cart is saved in this browser. For past quotes, call or WhatsApp <a href="tel:{TEL}">{PHONE}</a>.</p><p><a class="km-btn km-btn-red" href="/cart/">Open quote cart</a></p></main>', index=False)
 
 
+IND_MAP = {"Manufacturing": ["power-tools", "hand-tools", "safety", "material-handling", "welding", "lab"],
+           "Construction": ["power-tools", "safety", "electricals", "plumbing", "material-handling", "welding"],
+           "Hospitals": ["cleaning", "safety", "electricals", "hvac", "pantry", "office"],
+           "Hotels and Restaurants": ["cleaning", "pantry", "plumbing", "hvac", "electricals"],
+           "Offices": ["office", "pantry", "cleaning", "electricals", "hvac"],
+           "Warehousing": ["material-handling", "packaging", "safety", "electricals"],
+           "Schools and Colleges": ["office", "cleaning", "electricals", "hvac", "pantry"],
+           "Agriculture": ["agriculture", "pumps", "plumbing", "automotive"]}
+
+
+def matches(q):
+    w = q.lower().split()
+    return [p for p in PRODUCTS if all(x in (p["name"] + " " + p["subName"] + " " + " ".join(p["specs"].values())).lower() for x in w)]
+
+
+def extra_pages():
+    tiles = ""
+    for q in POPULAR:
+        its = matches(q) or [p for p in PRODUCTS if any(x in p["name"].lower() for x in q.lower().split())][:12]
+        t = q.title() if q.islower() else q
+        rel_q = [x for x in POPULAR if x != q and any(w in x for w in q.split())][:6] or POPULAR[:6]
+        relh = " ".join(f'<a class="km-chip" href="/s/{pop_slug(x)}/">{e(x)}</a>' for x in rel_q)
+        listing(f"s/{pop_slug(q)}/index.html", f"{t}: Buy {t} Online for Business | {SITE}", t,
+                f"Buy {q} for business use. Compare types and sizes, add to the quote cart and get one written quote with GST invoice and delivery across India.",
+                its, [("Popular searches", "/popular-searches/"), (t, None)], [],
+                f"<h2>Buying {e(q)} on {SITE}</h2><p>Choose the {e(q)} that fits your work, add it to the quote cart and tell us the quantity and delivery pincode. We confirm brand options, price, GST and delivery in writing before you pay.</p><p><b>Related searches:</b> {relh}</p>")
+        tiles += f'<a class="km-chip" href="/s/{pop_slug(q)}/">{e(t)}</a>'
+    by_cat = "".join(f'<div class="km-call"><h2>{ic} {e(n)}</h2><div class="km-chips">' + "".join(f'<a class="km-chip" href="/{c}/{s_}/">{e(sn)}</a>' for s_, sn, _ in subs) + "</div></div>" for c, n, ic, col, subs in D.CATS)
+    page("popular-searches/index.html", f"Popular Searches | {SITE}", "Popular searches on KakaniMart: drills, grinders, safety shoes, MCBs, pumps, packaging and more industrial supplies for business.",
+         f'<main class="km-wrap">{crumbs([("Popular searches", None)])}<h1>Popular searches</h1><div class="km-sec"><div class="km-chips">{tiles}</div></div><h2 class="km-h2">Browse by category</h2><div class="km-calls">{by_cat}</div></main>', crumbs_ld([("Popular searches", None)]))
+    deals = sorted(PRODUCTS, key=lambda p: -p["off"])[:40]
+    listing("best-deals/index.html", f"Best Deals on Industrial Supplies | {SITE}", "Best deals (sample)", "Top discounts on tools, safety gear, electricals and business supplies. Sample prices; the final price is in your written quote.",
+            deals, [("Best deals", None)], [], "<h2>About these deals</h2><p>Deals shown are sample listings. Your written quote has the final price, GST and delivery.</p>")
+    ind_t = ""
+    for n, ic in D.INDUSTRIES:
+        cs = IND_MAP[n]; its = [p for p in PRODUCTS if p["cat"] in cs][:60]
+        catl = " ".join(f'<a class="km-chip" href="/{c}/">{e(next(x[1] for x in D.CATS if x[0] == c))}</a>' for c in cs)
+        listing(f"industry/{D.slug(n)}/index.html", f"Supplies for {n} | {SITE} Industry Store", f"{ic} Supplies for {n.lower()}",
+                f"Tools, safety, electrical and housekeeping supplies for {n.lower()}. One written quote with GST invoice and delivery across India.",
+                its, [("Industry store", "/industry/"), (n, None)], [], f'<h2>What {e(n.lower())} buy on {SITE}</h2><p>{catl}</p><p>Need a monthly or annual supply contract? Send your list on the <a href="/bulk-order/">bulk order</a> page.</p>')
+        ind_t += f'<a class="km-ind" href="/industry/{D.slug(n)}/"><span>{ic}</span>{e(n)}</a>'
+    page("industry/index.html", f"Industry Store: Supplies by Industry | {SITE}", "Shop industrial and business supplies by industry: manufacturing, construction, hospitals, hotels, offices, warehousing, schools and agriculture.",
+         f'<main class="km-wrap">{crumbs([("Industry store", None)])}<h1>Industry store</h1><div class="km-sec"><div class="km-inds">{ind_t}</div></div></main>', crumbs_ld([("Industry store", None)]))
+    helps = [("order-tracking", "Order tracking", f'<p>After you accept a quote, we share the dispatch details (courier or transporter and tracking number) on WhatsApp and email. To check the status any time, use <a href="/track-quote/">Track my quote</a> with your reference, or WhatsApp <a href="https://wa.me/{WA}">{PHONE}</a>.</p>'),
+             ("cancellation-and-return", "Cancellation and return", "<p>Cancellation and return terms depend on the product and supplier, so they are written into each quote before you pay. Tell us at once if an item arrives damaged, short or different from the quote, with photos, and we will work with the supplier to fix it under those quote terms.</p><p>Custom-made, cut-to-length and opened consumable items usually cannot be returned; your quote will say so.</p>"),
+             ("refund", "Refund", "<p>When a refund applies under your quote terms, it is paid to the account you paid from. The timeline is stated in the quote or confirmed in writing when the refund is approved.</p>"),
+             ("payment-options", "Payment options", "<p>No payment is taken on this website. After you accept a written quote, you pay by the method shown on the quote and GST invoice, usually bank transfer (NEFT, RTGS, IMPS) or UPI to the account named on the invoice. We never ask for card numbers, OTPs or passwords on call or chat.</p>")]
+    for sl, t, body in helps:
+        simple(f"help/{sl}", t, body + '<p><a href="/help/">All help topics</a></p>')
+    hl = "".join(f'<li><a href="/help/{sl}/">{t}</a></li>' for sl, t, _ in helps)
+    simple("help", "Help centre", f'<ul class="km-ol">{hl}<li><a href="/how-it-works/">How ordering works</a></li><li><a href="/buying-guide/">Buying guide</a></li><li><a href="/track-quote/">Track my quote</a></li><li><a href="/contact/">Contact us</a></li></ul>')
+    simple("buying-guide", "Buying guide", "<h2>Power tools</h2><p>Cordless tools suit site work and need batteries; corded tools give steady power for long jobs. Check voltage, chuck size and disc size against your job.</p><h2>Safety and PPE</h2><p>Match the gear to the hazard: helmets for falling objects, steel toe shoes for heavy loads, cut-level gloves for sharp edges, N95 masks for dust. Order enough sizes for the whole team.</p><h2>Electricals</h2><p>Pick the wire size for the load, the MCB rating for the circuit and an RCCB (30 mA) for shock protection. Use a licensed electrician for installation.</p><h2>Pumps</h2><p>Decide by head (height), flow and water source (open well, borewell, tank). Tell us these in your request and we suggest suitable models.</p>")
+    tq = form("mart-track", "Your reference", '<label>Quote or order reference<input name="request" maxlength="60" required></label>', "Check status")
+    page("track-quote/index.html", f"Track My Quote or Order | {SITE}", "Check the status of your KakaniMart quote or order. Send your reference number and mobile; we reply on WhatsApp or call.",
+         f'<main class="km-wrap km-narrow">{crumbs([("Track my quote", None)])}<h1>Track my quote or order</h1><p>Send your reference and we will reply with the status.</p>{tq}</main>', crumbs_ld([("Track my quote", None)]))
+
+
 def simple(slug_, h1, body):
     page(f"{slug_}/index.html", f"{h1} | {SITE}", f"{h1} – {SITE}, industrial and business supplies across India.",
          f'<main class="km-wrap km-narrow">{crumbs([(h1, None)])}<h1>{e(h1)}</h1>{body}</main>', crumbs_ld([(h1, None)]))
@@ -298,15 +394,24 @@ def build():
         shutil.copytree(src, dst) if os.path.isdir(src) else shutil.copy(src, dst)
     shutil.copy(os.path.join(B.ROOT, "src/mart_assets/mart.css"), os.path.join(OUT, "mart.css"))
     shutil.copy(os.path.join(B.ROOT, "src/mart_assets/martsite.js"), os.path.join(OUT, "assets/martsite.js"))
-    open(os.path.join(OUT, "assets/km-icon.svg"), "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#dc2626"/><text x="32" y="45" font-family="Arial,sans-serif" font-weight="700" font-size="40" fill="#fff" text-anchor="middle">K</text></svg>')
+    open(os.path.join(OUT, "assets/km-icon.svg"), "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#d9232d"/><path d="M20 15v34M20 32l18-17M26 27l14 22" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="47" cy="47" r="5" fill="#ffd21f"/></svg>')
     slim = [{k: p[k] for k in ("id", "slug", "name", "catName", "subName", "icon", "col", "unit", "price", "mrp", "off", "gst", "moq")} | {"s": " ".join(p["specs"].values())} for p in PRODUCTS]
     open(os.path.join(OUT, "assets/products.json"), "w").write(json.dumps(slim, ensure_ascii=False, separators=(",", ":")))
     og_image(os.path.join(OUT, "assets/og.png"))
-    home(); category_pages(); product_pages(); utility_pages()
+    import re as _re
+    an = open(os.path.join(B.ROOT, "assets/analytics.js")).read()
+    an = _re.sub(r'ga4: "G-[A-Z0-9]+"', 'ga4: "G-XCSMR78DFD"', an); an = _re.sub(r'gtm: "GTM-[A-Z0-9]+"', 'gtm: "GTM-54W87S3C"', an); an = _re.sub(r'clarity: "[a-z0-9]+"', 'clarity: "zuw443p37s"', an)
+    an = an.replace('href="/legal/', 'href="https://kakaniwealth.com/legal/')
+    assert "G-XCSMR78DFD" in an and "GTM-54W87S3C" in an and "zuw443p37s" in an
+    open(os.path.join(OUT, "assets/analytics.js"), "w").write(an)
+    open(os.path.join(OUT, "assets/km-logo.svg"), "w").write(LOGO.replace('class="km-logo-svg" ', ""))
+    open(os.path.join(OUT, "google2b800e67a8d24e23.html"), "w").write("google-site-verification: google2b800e67a8d24e23.html")
+    home(); category_pages(); product_pages(); utility_pages(); extra_pages()
     mcv = hashlib.md5(open(os.path.join(OUT, "mart.css"), "rb").read()).hexdigest()[:8]
     mjv = hashlib.md5(open(os.path.join(OUT, "assets/martsite.js"), "rb").read()).hexdigest()[:8]
     for rel in WRITTEN:
-        p = os.path.join(OUT, rel); h = open(p).read().replace("__MCV__", mcv).replace("__MJV__", mjv); open(p, "w").write(h)
+        anv = hashlib.md5(open(os.path.join(OUT, "assets/analytics.js"), "rb").read()).hexdigest()[:8]
+        p = os.path.join(OUT, rel); h = open(p).read().replace("__MCV__", mcv).replace("__MJV__", mjv).replace("__ANV__", anv); open(p, "w").write(h)
     # 404
     shutil.copy(os.path.join(OUT, "about/index.html"), os.path.join(OUT, "404.html"))
     h = open(os.path.join(OUT, "404.html")).read()
