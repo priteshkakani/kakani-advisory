@@ -48,6 +48,13 @@ service cloud.firestore {
     }
 
     // Each signed-in user's own portfolio holdings: only that user can read or write them.
+    // Kakani Homes shortlist: saved property ids, owner-only
+    match /users/{u}/shortlist/{pid} {
+      allow read, delete: if signedIn() && uid() == u;
+      allow create, update: if signedIn() && uid() == u && pid.size() <= 40
+        && request.resource.data.keys().hasOnly(['savedAt']) && request.resource.data.savedAt is string && request.resource.data.savedAt.size() <= 30;
+    }
+
     match /users/{u}/holdings/{hid} {
       allow read, delete: if signedIn() && uid() == u;
       allow create, update: if signedIn() && uid() == u

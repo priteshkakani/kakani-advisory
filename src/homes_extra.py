@@ -91,8 +91,8 @@ def nav_panes():
     mh = [c for c in CITY if CITY[c][0] == "Maharashtra"]
     oth = [c for c in CITY if CITY[c][0] != "Maharashtra"]
     cities = ("Cities", "/cities/", [
-        ("Maharashtra", [(f"/city/{slug(c)}/", c) for c in mh]),
-        ("South India", [(f"/city/{slug(c)}/", c) for c in oth] + [("/cities/", "All cities")]),
+        ("Maharashtra", [(f"/{slug(c)}-real-estate/", c) for c in mh]),
+        ("South India", [(f"/{slug(c)}-real-estate/", c) for c in oth] + [("/cities/", "All cities")]),
         ("Popular searches", [("/sale/apartments-for-sale-in-pune/", "Flats for sale in Pune"), ("/rent/apartments-for-rent-in-mumbai/", "Flats for rent in Mumbai"),
                               ("/sale/property-for-sale-in-ahilyanagar/", "Property in Ahilyanagar"), ("/sale/villas-for-sale-in-bengaluru/", "Villas in Bengaluru"),
                               ("/rent/apartments-for-rent-in-hyderabad/", "Rent in Hyderabad")]),
@@ -110,28 +110,9 @@ def nav_panes():
 
 def city_pages(H, listing_page_fn):
     """City hub pages /city/<slug>/ and the /cities/ index."""
-    for c, (state, blurb, locs) in CITY.items():
-        s = slug(c)
-        quick = [("🏢", "Flats for sale", f"/sale/apartments-for-sale-in-{s}/"), ("🏡", "Houses and villas", f"/sale/villas-for-sale-in-{s}/"),
-                 ("🔑", "Flats for rent", f"/rent/apartments-for-rent-in-{s}/"), ("📍", "All property", f"/sale/property-for-sale-in-{s}/"),
-                 ("🟩", "Plots", f"/search/?purpose=sell&city={c.replace(' ', '+')}&type=Plot+%2F+land"), ("🏬", "Commercial for rent", f"/search/?purpose=rent&city={c.replace(' ', '+')}&type=Shop+%2F+showroom")]
-        q = "".join(f'<a class="kh-svc" href="{u}"><span aria-hidden="true">{i}</span><b>{t} in {c}</b><em>View ›</em></a>' for i, t, u in quick)
-        loc = "".join(f'<a href="/search/?city={c.replace(" ", "+")}&q={l.replace(" ", "+")}">{l}</a>' for l in locs)
-        faq = [(f"Is it better to buy or rent in {c}?", f"It depends on how long you will stay, the rent for a similar home and the home loan rate. Use our <a href=\"/rent-vs-buy-calculator/\">rent vs buy calculator</a> with {c} numbers."),
-               (f"What should I check before buying a resale flat in {c}?", "The sale deed chain, society share certificate and no-objection letter, property tax and electricity bills, occupancy certificate, and for under-construction homes the project's RERA registration."),
-               (f"Can I get a home loan for a resale flat in {c}?", "Yes. Banks and housing finance companies lend for resale homes after a legal and technical check of the property. <a href=\"https://kakaniwealth.com/loans/check-eligibility/?type=home\">Check your eligibility</a>.")]
-        body = f'''<div class="kh-svcs">{q}</div>
-          <h2>About {c} real estate</h2><p>{blurb}</p>
-          <h2>Popular localities in {c}</h2><div class="kh-locs">{loc}</div>
-          <h2>Listings in {c}</h2><div id="pr-latest" class="pr-list kh-feat" data-limit="8" data-city="{c}"><p class="small-note">Loading…</p></div>
-          <p class="sy-sample-note"><b>Sample listings:</b> cards marked <span class="pr-sample">SAMPLE</span> are illustrations, not real properties.</p>
-          <div class="kh-two"><a class="pr-big" href="/post/"><b>Own a home in {c}?</b><span>Post it free; no brokerage.</span><i>Post property ›</i></a>
-          <a class="pr-big pr-alt" href="/requirement/"><b>Looking in {c}?</b><span>Tell us your budget and area.</span><i>Post requirement ›</i></a></div>
-          <h2>Questions about {c}</h2><div class="faq">{"".join(f"<details><summary>{a}</summary><p>{b}</p></details>" for a, b in faq)}</div>'''
-        H.svc(f"city/{s}/index.html", f"{c} Real Estate: Flats, Houses and Plots for Sale and Rent | Kakani Homes",
-              f"Buy or rent flats, houses and plots in {c}, {state}. Popular localities, home loan help and owner listings with no brokerage.",
-              f"Real estate in {c}", f"Flats, houses, plots and rentals across {c}, {state}.", body, [("Cities", "/cities/"), (c, None)], faq=faq)
-    cards = "".join(f'<a class="kh-city" href="/city/{slug(c)}/"><span aria-hidden="true">{H.CITY_ICON.get(c, "🏙️")}</span><b>{c}</b><small class="kh-cl">{st}</small></a>' for c, (st, *_ ) in CITY.items())
+    for c in CITY:  # old /city/<slug>/ URLs now redirect to /<slug>-real-estate/
+        H.redirect(f"city/{slug(c)}/index.html", f"/{slug(c)}-real-estate/")
+    cards = "".join(f'<a class="kh-city" href="/{slug(c)}-real-estate/"><span aria-hidden="true">{H.CITY_ICON.get(c, "🏙️")}</span><b>{c}</b><small class="kh-cl">{st}</small></a>' for c, (st, *_ ) in CITY.items())
     H.svc("cities/index.html", "Cities: Property for Sale and Rent Across India | Kakani Homes", "Explore flats, houses and plots for sale and rent city by city.",
           "Explore cities", "Pick a city to see localities, listings and home loan help.", f'<div class="kh-cities">{cards}</div>', [("Cities", None)])
 
