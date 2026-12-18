@@ -133,6 +133,9 @@ def page(rel, title, desc, main, extra_ld="", index=True):
 <meta property="og:image" content="{DOMAIN}/assets/og.png" /><meta name="twitter:card" content="summary_large_image" />
 <meta name="theme-color" content="#d9232d" />
 <link rel="icon" href="/assets/km-icon.svg" type="image/svg+xml" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="apple-touch-icon" href="/assets/app/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" /><meta name="mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-title" content="KakaniMart" />
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/styles.css?v={B._v('styles.css')}" />
 <link rel="stylesheet" href="/mart.css?v=__MCV__" />

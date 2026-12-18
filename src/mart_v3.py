@@ -148,10 +148,16 @@ def footer():
     tr = "".join(f'<div class="km-tr">{ico(i, 46)}<b>{t}</b><p>{d}</p></div>' for i, t, d in trust)
     base = _F0()
     rest = base.split("</section>", 1)[1]
+    apps = '<div class="km-apps"><a class="km-store" href="/app/#android"><span>▶</span><span><small>Install the app on</small>Android</span></a><a class="km-store" href="/app/#iphone"><span>📱</span><span><small>Install the app on</small>iPhone</span></a></div>'
+    soc = "".join(f'<a class="km-soc" href="{u}" target="_blank" rel="noopener" aria-label="{n}">{n[0]}</a>' for n, u in SOCIAL)
+    rest = rest.replace('<div class="km-mail">', apps + '<div class="km-mail">', 1)
+    if soc:
+        rest = rest.replace('<div class="km-fwa">', f'<div class="km-socs">{soc}</div><div class="km-fwa">', 1)
     return f'<section class="km-trust km3t"><div class="km-wrap">{tr}</div></section>{rest}'
 
 
 # ------------------------------------------------------------------ home
+SOCIAL = []  # (name, url) pairs, e.g. ('Instagram', 'https://instagram.com/...'); added only for real accounts
 CITIES = ["Delhi-NCR", "Mumbai", "Bengaluru", "Pune", "Hyderabad", "Chennai", "Kolkata", "Ahmedabad", "Jaipur", "Lucknow", "Indore", "Chandigarh", "Surat", "Vadodara", "Coimbatore", "Ahilyanagar"]
 
 
@@ -217,13 +223,36 @@ def home():
 <section class="km-c3s">{c3}</section>
 {csecs}
 <section class="km-band"><div><h2>Need many items?</h2><p>Type your list once and get one quote with GST, delivery and payment terms.</p></div><a class="km-btn km-btn-red" href="/bulk-order/">Request bulk quote</a></section>
-<section class="km-seo3"><h2>{SITE}: online store for industrial and business supplies</h2>
-<p>{SITE} is an online store for businesses and individuals who buy tools, safety gear, electricals, pumps, plumbing, office supplies, housekeeping, material handling, packaging, welding, agriculture and automotive products. Add what you need to the quote cart, share your delivery pincode and get one written quote with brand options, price, GST invoice and delivery time.</p>
-<h3>Categories on {SITE}</h3><ul>{seo_li}</ul>
-<h3>How buying works</h3><p>No payment is taken on this website. You send a quote request; we reply with a written quote; you order only after you accept it. Bulk buyers can send a full list on the <a href="/bulk-order/">bulk order page</a> and get one consolidated quote.</p>
-<h3>For suppliers</h3><p>Manufacturers, distributors and dealers can list their products on {SITE}. Fill in the <a href="/sell/">supplier form</a> and we will call you.</p>
-<p class="km-tiny">{M.NOTE}</p></section>
-<section class="km-popsec"><h2>Popular searches on {SITE}</h2>{pop_html(7)}<p><a href="/popular-searches/">See all popular searches ›</a></p></section>
+<section class="km-seo3">
+<h2>{SITE} – Online Shopping Site for Industrial and Business Products</h2>
+<p>{SITE} is an online store for businesses and individuals who buy industrial and everyday business supplies. Our catalogue covers power and hand tools, safety equipment, electricals and lighting, pumps and motors, plumbing, office supplies and pantry, housekeeping, material handling, packaging, welding, agriculture and automotive tools. Buyers add items to a quote cart, share their delivery pincode and receive one written quote with brand options, price, GST invoice and delivery time.</p>
+<p>Ordering supplies one vendor at a time takes calls, follow-ups and paperwork. {SITE} brings this into one request: one list, one quote and one point of contact on WhatsApp or email. We are in our launch phase and are adding suppliers category by category; products shown today are sample listings.</p>
+
+<h3>Some of our Top B2B Categories</h3>
+<p>These are the categories businesses ask us about most:</p>
+<ul>{seo_li}</ul>
+<p>We also handle <a href="/plumbing/">plumbing and bath fittings</a>, <a href="/cleaning/">cleaning and housekeeping</a>, <a href="/material-handling/">material handling</a>, <a href="/packaging/">packaging</a>, <a href="/lab/">testing and measuring tools</a>, <a href="/hvac/">fans and cooling</a> and <a href="/welding/">welding</a>.</p>
+
+<h3>Wide range of Products across Brands and Specifications</h3>
+<p>For each product you can choose the size, rating or pack you need. Brand options depend on the suppliers we work with for your item and city; we list them in your quote so you can compare before you decide. As suppliers join, each brand will get its own page with its full range.</p>
+
+<h3>Offers and Bulk Pricing</h3>
+<ul>
+<li><b>GST invoice:</b> every confirmed order comes with a proper GST invoice, so registered businesses can claim input tax credit as per GST rules.</li>
+<li><b>Bulk pricing:</b> larger quantities often get a better rate. Send your full list on the <a href="/bulk-order/">bulk order page</a> and we quote item by item.</li>
+<li><b>Request for quotation (RFQ):</b> can't find an item? Describe it in an RFQ and we try to source it for you.</li>
+<li><b>Pay after quote:</b> no payment is taken on this website. You pay only after you accept a written quote, by the method shown on it (usually bank transfer or UPI).</li>
+</ul>
+
+<h3>Why Shop Industrial Supplies Online from {SITE}?</h3>
+<p>One quote for everything on your list, a GST invoice, delivery across India and a real person on <a href="https://wa.me/{WA}">WhatsApp</a> when you need help. You see the brand, price, GST and delivery terms in writing before you pay, and you can track every request from your account.</p>
+
+<h3>Take Advantage of Features at KakaniMart.com</h3>
+<p>Create a free account to <a href="/track-order/">track orders</a> and see the status of every quote. Save products to your wishlist, keep your delivery pincode and company details handy, and send <a href="/bulk-order/">bulk enquiries</a> for your business. Suppliers can apply through <a href="/sell/">Supplier Central</a>.</p>
+<p><b>{SITE} app:</b> install {SITE} on your Android phone or iPhone straight from this website. It opens full screen from your home screen and keeps your cart and wishlist. <a href="/app/">Get the app</a>.</p>
+<p class="km-tiny">{M.NOTE}</p>
+</section>
+<section class="km-popsec"><h2>Popular searches on {SITE}</h2>{pop_html()}</section>
 </div></main>'''
     faq_ld = M.ld({"@context": "https://schema.org", "@type": "ItemList", "name": "Categories", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{M.DOMAIN}/{c}/", "name": n} for i, (c, n, *_) in enumerate(D.CATS)]})
     M.page("index.html", f"{SITE}: Online Store for Industrial and Business Supplies",
@@ -264,6 +293,44 @@ def track_page():
     M.page("track-order/index.html", f"Track Order | {SITE}", "Login to KakaniMart to track your orders and quote requests: received, quote sent, order confirmed and completed.", body, M.crumbs_ld([("Track order", None)]))
 
 
+
+
+# ------------------------------------------------------------------ installable app (PWA)
+def app_files():
+    import os, shutil
+    from PIL import Image, ImageDraw
+    d = os.path.join(M.OUT, "assets/app"); os.makedirs(d, exist_ok=True)
+    def icon(size, pad=0.0):
+        im = Image.new("RGB", (size, size), (217, 35, 45)); dr = ImageDraw.Draw(im)
+        k = lambda v: v * size / 64 * (1 - 2 * pad) + size * pad
+        w = max(2, int(size * 7 / 64 * (1 - 2 * pad)))
+        dr.line([(k(20), k(15)), (k(20), k(49))], fill="white", width=w); dr.line([(k(20), k(32)), (k(38), k(15))], fill="white", width=w)
+        dr.line([(k(26), k(27)), (k(40), k(49))], fill="white", width=w)
+        r = 5 * size / 64 * (1 - 2 * pad); dr.ellipse([k(47) - r, k(47) - r, k(47) + r, k(47) + r], fill=(255, 210, 31))
+        return im
+    for n, sz, pad in [("icon-192.png", 192, 0.06), ("icon-512.png", 512, 0.06), ("maskable-512.png", 512, 0.16), ("apple-touch-icon.png", 180, 0.06)]:
+        icon(sz, pad).save(os.path.join(d, n))
+    man = {"name": SITE, "short_name": SITE, "description": "Industrial and business supplies: one quote, GST invoice, delivery across India",
+           "id": "/", "start_url": "/?source=app", "scope": "/", "display": "standalone", "background_color": "#ffffff", "theme_color": "#d9232d", "lang": "en-IN",
+           "categories": ["business", "shopping"],
+           "icons": [{"src": "/assets/app/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/assets/app/icon-512.png", "sizes": "512x512", "type": "image/png"},
+                     {"src": "/assets/app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
+           "shortcuts": [{"name": "Track order", "url": "/track-order/"}, {"name": "Quote cart", "url": "/cart/"}, {"name": "Bulk order", "url": "/bulk-order/"}]}
+    open(os.path.join(M.OUT, "manifest.webmanifest"), "w").write(json.dumps(man, indent=1))
+    shutil.copy(os.path.join(M.B.ROOT, "src/mart_assets/sw.js"), os.path.join(M.OUT, "sw.js"))
+
+
+def app_page():
+    main = f"""<main class="km-wrap km-narrow2">{M.crumbs([("App", None)])}<h1>{SITE} app</h1>
+<section class="km-sec km-appbox"><div><h2>Industrial supplies in your pocket</h2><p>Install {SITE} on your phone in two taps. It opens full screen from your home screen, keeps your cart, wishlist and account, and shows pages you opened even when you are offline.</p>
+<div class="km-apps"><button type="button" class="km-store" data-km-install="android"><span>▶</span><span><small>Install the app on</small>Android</span></button><button type="button" class="km-store" data-km-install="ios"><span>📱</span><span><small>Install the app on</small>iPhone / iPad</span></button></div>
+<p class="km-amsg ok" data-km-installed hidden>✓ {SITE} is installed on this device.</p><div class="km-sample" data-km-help hidden></div>
+<p class="km-tiny">Free. Installs straight from this website; no app store download needed. Store apps on Google Play and the App Store are planned.</p></div><span class="km-appart">📲</span></section>
+<section class="km-sec"><h2 id="android">Android (Chrome)</h2><ol><li>Tap <b>Install on Android</b> above, then <b>Install</b>.</li><li>No box? Tap <b>⋮</b> at the top right of Chrome, then <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>
+<h2 id="iphone">iPhone or iPad (Safari)</h2><ol><li>Open this page in <b>Safari</b>.</li><li>Tap <b>Share</b> (square with an arrow), then <b>Add to Home Screen</b> and <b>Add</b>.</li></ol></section></main>"""
+    M.page("app/index.html", f"{SITE} App: Install on Android and iPhone", f"Install the free {SITE} app on Android or iPhone: track orders, quote cart and wishlist for industrial and business supplies.", main, M.crumbs_ld([("App", None)]))
+
+
 # ------------------------------------------------------------------ wire it into mart.py
 _orig_utility, _orig_extra = M.utility_pages, M.extra_pages
 _orig_product_page = M.page
@@ -274,7 +341,7 @@ def utility_pages():
 
 
 def extra_pages():
-    _orig_extra(); base_pages(); popular_page()
+    _orig_extra(); base_pages(); popular_page(); app_page(); app_files()
 
 
 def page(rel, title, desc, main, extra_ld="", index=True):
