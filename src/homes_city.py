@@ -116,7 +116,7 @@ def page_html(c):
 
       <section class="sy-box"><h2>Explore Real Estate in Popular Indian Cities</h2><p class="sy-sub">Looking beyond {c}? See homes and localities in other cities.</p><div class="sy-cities">{cities}</div></section>
 
-      <section class="sy-box sy-pocket"><div><h2>New homes in {c}, on WhatsApp</h2><p>Spend less time searching. Get new owner listings in {c} on WhatsApp. <b>Free.</b></p>{alert_form}
+      <!--KH_APP--><section class="sy-box sy-pocket"><div><h2>New homes in {c}, on WhatsApp</h2><p>Spend less time searching. Get new owner listings in {c} on WhatsApp. <b>Free.</b></p>{alert_form}
         <p class="small-note">Or scan to chat with us on WhatsApp.</p></div><div class="sy-qr"><img src="/assets/wa-qr.svg" alt="QR code to chat with Kakani Homes on WhatsApp" width="150" height="150" loading="lazy"><span>Scan with your phone camera</span></div></section>
 
       <section class="sy-box"><div class="khc-about"><div><h2>About {c} Real Estate</h2><p>{blurb}</p>
