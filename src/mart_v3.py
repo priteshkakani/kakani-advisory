@@ -28,6 +28,30 @@ def ico(name, size=40):
     return f'<svg class="ico ico-{name}" width="{size}" height="{size}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{paths[name]}</svg>'
 
 
+AUTH_MODAL = """<div class="km-modal km-authm" id="km-auth" hidden role="dialog" aria-modal="true" aria-labelledby="km-auth-h"><div class="km-abox">
+<button type="button" class="km-x" data-auth-close aria-label="Close">✕</button>
+<aside class="km-aside"><b>KakaniMart</b><p>Login to track orders, see your quotes, save a wishlist and check out faster.</p><ul><li>📦 Track every order</li><li>🧾 Quotes and GST invoices in one place</li><li>♡ Wishlist on all your devices</li></ul><span class="km-aside-art">🛒</span></aside>
+<div class="km-amain"><h2 id="km-auth-h" data-auth-h>Login to KakaniMart</h2>
+<div class="km-atabs"><button type="button" data-atab="login" class="on">Login</button><button type="button" data-atab="signup">Sign Up</button></div>
+<button type="button" class="km-gbtn" data-google><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+<div class="km-or"><span>or</span></div>
+<form class="km-af" data-form="login" novalidate><label>Email<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
+<label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+<button type="button" class="km-link km-forgot" data-atab="reset">Forgot password?</button>
+<button type="submit" class="km-btn km-btn-red km-wide">LOGIN</button><p class="km-aswitch">New to KakaniMart? <button type="button" class="km-link" data-atab="signup">Create an account</button></p></form>
+<form class="km-af" data-form="signup" hidden novalidate><label>Full name<input name="fullname" autocomplete="name" required maxlength="100"></label>
+<div class="km-2"><label>Mobile<input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" required placeholder="10-digit mobile"></label><label>City<input name="city" autocomplete="address-level2" maxlength="60"></label></div>
+<label>Email<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
+<label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label>
+<label class="km-chk"><input type="checkbox" name="terms"> I agree to the <a href="/terms/" target="_blank">terms</a> and <a href="/privacy/" target="_blank">privacy policy</a></label>
+<label class="km-chk"><input type="checkbox" name="marketing"> Send me offers on WhatsApp or email (optional)</label>
+<button type="submit" class="km-btn km-btn-red km-wide">SIGN UP</button><p class="km-aswitch">Already have an account? <button type="button" class="km-link" data-atab="login">Login</button></p></form>
+<form class="km-af" data-form="reset" hidden novalidate><p>Enter your account email and we will send a link to set a new password.</p><label>Email<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
+<button type="submit" class="km-btn km-btn-red km-wide">SEND RESET LINK</button><p class="km-aswitch"><button type="button" class="km-link" data-atab="login">Back to login</button></p></form>
+<p class="km-amsg" data-auth-msg hidden role="status"></p>
+<p class="km-anote">We never ask for OTPs, card numbers or bank passwords. Your password is handled by Google Firebase and is never stored by KakaniMart.</p></div></div></div>"""
+
+
 # ------------------------------------------------------------------ header
 def header():
     strip = "".join(f'<a class="km-cs" href="/{c}/"><span class="km-cs-i" style="background:{col}">{ic}</span><span>{e(n)}</span></a>' for c, n, ic, col, _ in D.CATS)
@@ -38,7 +62,7 @@ def header():
             ("/industry/", "🏭", "Industry store"), ("/popular-searches/", "🔎", "Popular searches"), ("/buying-guide/", "📘", "Buying guide"),
             ("/help/", "❓", "Help and FAQs"), ("/contact/", "☎️", "Contact us")]
     morei = "".join(f'<a href="{u}"><span>{i}</span>{t}</a>' for u, i, t in more)
-    acct = [("/account/#profile", "user", "My Profile"), ("/account/#quotes", "card", "My Quotes"), ("/account/#rfq", "wallet", "My RFQs"),
+    acct = [("/account/#profile", "user", "My Profile"), ("/track-order/", "card", "My Orders"), ("/account/#rfq", "wallet", "My RFQs"),
             ("/account/#business", "shield", "My Business Details"), ("/account/#wishlist", "heart", "My Wishlist"), ("/account/#address", "pin", "My Address"),
             ("/sell/", "headset", "Supplier Support")]
     acct_h = "".join(f'<a href="{u}">{ico(i, 22)}<span>{t}</span></a>' for u, i, t in acct)
@@ -50,15 +74,16 @@ def header():
     <a class="km-logo" href="/" aria-label="{SITE} home">{M.LOGO}</a>
     <button type="button" class="km-loc" data-pin-open>{ico("pin", 22)}<span><b data-pin-status>Location not set</b><em>Select delivery location ›</em></span></button>
     <form class="km-search" action="/search/" role="search"><input name="q" type="search" placeholder="Search product, category or type…" aria-label="Search products" autocomplete="off" /><button type="submit" aria-label="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><div class="km-sugg" hidden></div></form>
-    <div class="km-login"><a class="km-loginbtn" href="/account/">{ico("user", 28)}<span>Login Now</span></a>
-      <div class="km-ldd"><div class="km-ldd-h"><span>New customer?</span><a href="/account/#signup">Sign-Up</a></div>{acct_h}</div></div>
-    <a class="km-hl" href="/track-quote/">{ico("track", 30)}<span>Track Order</span></a>
+    <div class="km-login"><a class="km-loginbtn" href="/account/" data-auth-open="login">{ico("user", 28)}<span>Login Now</span></a>
+      <div class="km-ldd"><div class="km-ldd-h"><span>New customer?</span><a href="/account/" data-auth-open="signup">Sign-Up</a></div>{acct_h}</div></div>
+    <a class="km-hl" href="/track-order/">{ico("track", 30)}<span>Track Order</span></a>
     <a class="km-hl km-cart-l" href="/cart/"><span class="km-ci-w">{ico("cart", 30)}<b class="km-cc" hidden>0</b></span><span>Cart</span></a>
     <span class="km-dots3"><button type="button" class="km-dotsbtn" aria-label="More options" aria-haspopup="true" aria-expanded="false">⋮</button><div class="km-more" hidden>{morei}</div></span>
   </div></div>
   <nav class="km-strip" aria-label="Categories"><div class="km-wrap">{strip}</div></nav>
 </header>
-{_H0().split("</header>", 1)[1]}'''
+{_H0().split("</header>", 1)[1]}
+{AUTH_MODAL}'''
 
 
 # ------------------------------------------------------------------ cards
@@ -161,7 +186,7 @@ def home():
     best = sorted(P, key=lambda p: (-p["off"], p["id"]))[::3][:14]
     cards3 = [("/sell/", "linear-gradient(120deg,#eff6ff,#dbeafe)", "🤝", "Supplier Central", "Manufacturers and dealers: list your catalogue and receive business enquiries.", "Become a supplier"),
               ("/industry/", "linear-gradient(120deg,#eef2ff,#e0e7ff)", "🏭", f"{SITE} Industry Store", "Supplies picked for factories, sites, hospitals, hotels, offices and farms.", "Explore store"),
-              ("/track-quote/", "linear-gradient(120deg,#fff1f2,#ffe4e6)", "🚚", "Track Order", "Check the status of your quote or order with your reference number.", "TRACK NOW")]
+              ("/track-order/", "linear-gradient(120deg,#fff1f2,#ffe4e6)", "🚚", "Track Order", "Check the status of your quote or order with your reference number.", "TRACK NOW")]
     c3 = "".join(f'<a class="km-c3" href="{u}" style="background:{bg}"><span class="km-c3t"><b>{t}</b><small>{d}</small><em>{b}</em></span><span class="km-c3i">{i}</span></a>' for u, bg, i, t, d, b in cards3)
     csecs = ""
     for c, n, ic, col, subs in [x for x in D.CATS if x[0] in ("electricals", "power-tools", "safety", "pumps", "office", "material-handling")]:
@@ -211,19 +236,32 @@ def popular_page():
 
 
 def account_page():
-    body = f'''<main class="km-wrap km-acc">{M.crumbs([("My account", None)])}<h1>My account</h1>
-<p class="km-sample">Sign-in is coming soon. Until then, your wishlist, quote cart, address and recently viewed items are saved on this device only.</p>
+    gate = f'''<section class="km-gate" data-acc-gate><span class="km-gate-i">{ico("user", 54)}</span><h2>Login or sign up</h2><p>See your orders and quotes, keep a wishlist and save your delivery details.</p>
+<p><button type="button" class="km-btn km-btn-red" data-auth-open="login">LOGIN</button> <button type="button" class="km-btn" data-auth-open="signup">SIGN UP</button></p></section>'''
+    body = f'''<main class="km-wrap km-acc">{M.crumbs([("My account", None)])}<h1>My account</h1>{gate}
+<div data-acc-in hidden>
+<section class="km-sec km-hello"><div><h2>Hi, <span data-acc-name></span></h2><small data-acc-email></small></div><button type="button" class="km-btn" data-logout>Logout</button></section>
+<p class="km-sample" data-acc-verify hidden>Please verify your email: open the link we sent you. <button type="button" class="km-link" data-resend-verify>Resend email</button></p>
 <div class="km-accg">
-<section id="profile" class="km-sec"><h2>{ico("user", 22)} My profile</h2><p>To get quotes on WhatsApp, send any quote request with your name and mobile. <a id="signup" href="/bulk-order/">Send a request</a>.</p></section>
-<section id="quotes" class="km-sec"><h2>{ico("card", 22)} My quotes</h2><p>Your current quote cart: <b data-acc-cart>0</b> items. <a href="/cart/">Open cart</a> · <a href="/track-quote/">Track a quote</a></p></section>
-<section id="rfq" class="km-sec"><h2>{ico("wallet", 22)} My RFQs</h2><p>Send a list of many items at once on the <a href="/bulk-order/">bulk order page</a>.</p></section>
-<section id="business" class="km-sec"><h2>{ico("shield", 22)} My business details</h2><p>Add your company name and GSTIN in your next quote request (company field) so the GST invoice is made out correctly.</p></section>
-<section id="address" class="km-sec"><h2>{ico("pin", 22)} My address</h2><p>Delivery pincode: <b data-pin-label>Enter pincode</b> <button type="button" class="km-link" data-pin-open>Change</button></p></section>
+<section id="profile" class="km-sec"><h2>{ico("user", 22)} My profile</h2><form id="km-profile" class="km-pform"><label>Full name<input name="fullname" maxlength="100" autocomplete="name"></label><label>Mobile<input name="phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national"></label><label>City<input name="city" maxlength="60"></label><label class="km-chk"><input type="checkbox" name="marketing"> Offers on WhatsApp or email</label><button class="km-btn km-btn-red" type="submit">Save</button><p class="km-amsg" data-profile-msg></p></form></section>
+<section id="address" class="km-sec"><h2>{ico("pin", 22)} My address</h2><p>Delivery pincode: <b data-pin-label>Enter pincode</b> <button type="button" class="km-link" data-pin-open>Change</button></p><h3>{ico("shield", 18)} Business details</h3><p id="business">Add your company name and GSTIN in the company field of each quote request so your GST invoice is made out correctly.</p><p id="rfq"><a href="/bulk-order/">Send a bulk RFQ ›</a></p></section>
+</div>
+<section id="orders" class="km-sec"><h2>{ico("card", 22)} My orders and quotes</h2><div data-acc-orders></div></section>
 </div>
 <section id="wishlist" class="km-sec"><h2>{ico("heart", 22)} My wishlist</h2><div class="km-grid" data-wish-grid></div><p class="km-empty" data-wish-empty>Your wishlist is empty. Tap ♡ on any product to save it.</p></section>
 <section class="km-sec"><h2>Recently viewed</h2><div class="km-grid" data-recent-grid></div><p class="km-empty" data-recent-empty>Nothing viewed yet.</p></section>
+<p class="km-tiny">Cart: <b data-acc-cart>0</b> items · Wishlist and recently viewed are saved on this device.</p>
 </main>'''
-    M.page("account/index.html", f"My Account | {SITE}", "Your KakaniMart account: wishlist, quote cart, delivery address and recently viewed products, saved on this device.", body, index=False)
+    M.page("account/index.html", f"My Account | {SITE}", "Your KakaniMart account: orders and quotes, profile, delivery address, wishlist and recently viewed products.", body, index=False)
+
+
+def track_page():
+    body = f'''<main class="km-wrap km-narrow2">{M.crumbs([("Track order", None)])}<h1>Track your order</h1>
+<section class="km-gate" data-track-gate><span class="km-gate-i">{ico("track", 60)}</span><h2>Login to track your orders</h2><p>Your quotes and orders are linked to your account. Login or create a free account to see their status.</p>
+<p><button type="button" class="km-btn km-btn-red" data-auth-open="login">LOGIN</button> <button type="button" class="km-btn" data-auth-open="signup">SIGN UP</button></p>
+<p class="km-tiny">Sent a request without an account? <a href="/track-quote/">Check by reference number</a> or WhatsApp <a href="https://wa.me/{WA}">{PHONE}</a>.</p></section>
+<section data-track-list hidden><p>Requests you send while logged in appear here with their status.</p><div data-track-orders></div></section></main>'''
+    M.page("track-order/index.html", f"Track Order | {SITE}", "Login to KakaniMart to track your orders and quote requests: received, quote sent, order confirmed and completed.", body, M.crumbs_ld([("Track order", None)]))
 
 
 # ------------------------------------------------------------------ wire it into mart.py
@@ -232,7 +270,7 @@ _orig_product_page = M.page
 
 
 def utility_pages():
-    _orig_utility(); account_page()
+    _orig_utility(); account_page(); track_page()
 
 
 def extra_pages():

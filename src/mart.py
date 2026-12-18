@@ -99,7 +99,7 @@ def footer():
              ("💬", "Help desk", f'<a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp chat</a>')]
     tr = "".join(f'<div class="km-tr"><span>{i}</span><b>{t}</b><p>{d}</p></div>' for i, t, d in trust)
     cols = [(SITE, [("/about/", "About us"), ("/sell/", f"Become a supplier"), ("/how-it-works/", "How ordering works"), ("/contact/", "Contact us")]),
-            ("Help", [("/contact/", "Contact us"), ("/track-quote/", "Track my quote"), ("/buying-guide/", "Buying guide"), ("/help/", "Help centre")]),
+            ("Help", [("/contact/", "Contact us"), ("/track-order/", "Track order"), ("/buying-guide/", "Buying guide"), ("/help/", "Help centre")]),
             ("FAQs", [("/help/order-tracking/", "Order tracking"), ("/help/cancellation-and-return/", "Cancellation and return"), ("/help/refund/", "Refund"), ("/help/payment-options/", "Payment options")]),
             (f"{SITE}'s own", [("/popular-searches/", "Popular searches"), ("/best-deals/", "Best deals"), (f"https://wa.me/{WA}", "Online assist"), ("/industry/", "Industry store"), ("/bulk-order/", "Top buying requirement")]),
             ("Miscellaneous", [("/bulk-order/", "Bulk enquiry"), ("/sell/", "Supplier central"), ("/categories/", "All categories"), ("/sitemap.xml", "Sitemap")])]
@@ -145,6 +145,7 @@ def page(rel, title, desc, main, extra_ld="", index=True):
 {main}
 {footer()}
 <script src="/assets/martsite.js?v=__MJV__" defer></script>
+<script src="/assets/martauth.js?v=__MAV__" defer></script>
 <script src="/assets/analytics.js?v=__ANV__" defer></script>
 <script src="/script.js?v={B._v('script.js')}" defer></script>
 <script src="/assets/firebase-config.js?v={B._v('assets/firebase-config.js')}" defer></script>
@@ -284,6 +285,7 @@ def utility_pages():
          f'''<main class="km-wrap km-cartp">{crumbs([("Quote cart", None)])}<h1>Quote cart</h1>
 <div class="km-cartlay"><section><div data-cart><p class="km-empty">Your quote cart is empty. <a href="/categories/">Browse categories</a>.</p></div></section>
 <aside class="km-cartside"><div class="km-sum"><h2>Indicative total</h2><p><span>Items</span><b data-ct-n>0</b></p><p><span>Subtotal</span><b data-ct-sub>₹0</b></p><p><span>GST (indicative)</span><b data-ct-gst>₹0</b></p><p class="km-tot"><span>Total</span><b data-ct-tot>₹0</b></p><small>Sample prices. Your written quote has the final price, delivery and terms. No payment is taken on this site.</small></div>
+<p class="km-cartlogin" data-cart-login>📦 <button type="button" class="km-link" data-auth-open="login">Login</button> or <button type="button" class="km-link" data-auth-open="signup">sign up</button> before sending, so you can track this order.</p>
 {form("mart-rfq", "Send for quote", '<input type="hidden" name="note" data-cart-note><div class="form-row"><label>Company (optional)<input name="interest" maxlength="80"></label><label>Delivery city<input name="city" maxlength="60" required></label></div><label>Email (optional)<input name="email" type="email" maxlength="120"></label>', "Request quote")}</aside></div></main>''', index=False)
     page("bulk-order/index.html", f"Bulk Order and RFQ: Get One Quote for Many Items | {SITE}",
          "Send your list of tools, safety gear, electricals or supplies once and get a single quote with GST invoice, delivery and payment terms.",
@@ -350,7 +352,7 @@ def extra_pages():
         ind_t += f'<a class="km-ind" href="/industry/{D.slug(n)}/"><span>{ic}</span>{e(n)}</a>'
     page("industry/index.html", f"Industry Store: Supplies by Industry | {SITE}", "Shop industrial and business supplies by industry: manufacturing, construction, hospitals, hotels, offices, warehousing, schools and agriculture.",
          f'<main class="km-wrap">{crumbs([("Industry store", None)])}<h1>Industry store</h1><div class="km-sec"><div class="km-inds">{ind_t}</div></div></main>', crumbs_ld([("Industry store", None)]))
-    helps = [("order-tracking", "Order tracking", f'<p>After you accept a quote, we share the dispatch details (courier or transporter and tracking number) on WhatsApp and email. To check the status any time, use <a href="/track-quote/">Track my quote</a> with your reference, or WhatsApp <a href="https://wa.me/{WA}">{PHONE}</a>.</p>'),
+    helps = [("order-tracking", "Order tracking", f'<p>After you accept a quote, we share the dispatch details (courier or transporter and tracking number) on WhatsApp and email. To check the status any time, use <a href="/track-order/">Track order</a> after logging in, or <a href="/track-quote/">check by reference</a>, or WhatsApp <a href="https://wa.me/{WA}">{PHONE}</a>.</p>'),
              ("cancellation-and-return", "Cancellation and return", "<p>Cancellation and return terms depend on the product and supplier, so they are written into each quote before you pay. Tell us at once if an item arrives damaged, short or different from the quote, with photos, and we will work with the supplier to fix it under those quote terms.</p><p>Custom-made, cut-to-length and opened consumable items usually cannot be returned; your quote will say so.</p>"),
              ("refund", "Refund", "<p>When a refund applies under your quote terms, it is paid to the account you paid from. The timeline is stated in the quote or confirmed in writing when the refund is approved.</p>"),
              ("payment-options", "Payment options", "<p>No payment is taken on this website. After you accept a written quote, you pay by the method shown on the quote and GST invoice, usually bank transfer (NEFT, RTGS, IMPS) or UPI to the account named on the invoice. We never ask for card numbers, OTPs or passwords on call or chat.</p>")]
@@ -394,6 +396,7 @@ def build():
         shutil.copytree(src, dst) if os.path.isdir(src) else shutil.copy(src, dst)
     shutil.copy(os.path.join(B.ROOT, "src/mart_assets/mart.css"), os.path.join(OUT, "mart.css"))
     shutil.copy(os.path.join(B.ROOT, "src/mart_assets/martsite.js"), os.path.join(OUT, "assets/martsite.js"))
+    shutil.copy(os.path.join(B.ROOT, "src/mart_assets/martauth.js"), os.path.join(OUT, "assets/martauth.js"))
     open(os.path.join(OUT, "assets/km-icon.svg"), "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#d9232d"/><path d="M20 15v34M20 32l18-17M26 27l14 22" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="47" cy="47" r="5" fill="#ffd21f"/></svg>')
     slim = [{k: p[k] for k in ("id", "slug", "name", "catName", "subName", "icon", "col", "unit", "price", "mrp", "off", "gst", "moq")} | {"s": " ".join(p["specs"].values())} for p in PRODUCTS]
     open(os.path.join(OUT, "assets/products.json"), "w").write(json.dumps(slim, ensure_ascii=False, separators=(",", ":")))
@@ -411,7 +414,7 @@ def build():
     mjv = hashlib.md5(open(os.path.join(OUT, "assets/martsite.js"), "rb").read()).hexdigest()[:8]
     for rel in WRITTEN:
         anv = hashlib.md5(open(os.path.join(OUT, "assets/analytics.js"), "rb").read()).hexdigest()[:8]
-        p = os.path.join(OUT, rel); h = open(p).read().replace("__MCV__", mcv).replace("__MJV__", mjv).replace("__ANV__", anv); open(p, "w").write(h)
+        p = os.path.join(OUT, rel); h = open(p).read().replace("__MCV__", mcv).replace("__MJV__", mjv).replace("__ANV__", anv).replace("__MAV__", hashlib.md5(open(os.path.join(OUT, "assets/martauth.js"), "rb").read()).hexdigest()[:8]); open(p, "w").write(h)
     # 404
     shutil.copy(os.path.join(OUT, "about/index.html"), os.path.join(OUT, "404.html"))
     h = open(os.path.join(OUT, "404.html")).read()
