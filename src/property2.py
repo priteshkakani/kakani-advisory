@@ -77,7 +77,21 @@ def cards(items):
     return '<div class="pr-cards">' + "".join(f'<a class="pr-card" href="{u}"><span aria-hidden="true">{i}</span><h3>{t}</h3><p>{d}</p></a>' for i, t, d, u in items) + "</div>"
 
 
+def city_redirects():
+    """kakaniwealth.com/<city>-real-estate/ forwards to the Kakani Homes city page (people type either domain)."""
+    import os
+    for c in ["Mumbai", "Thane", "Navi Mumbai", "Pune", "Ahilyanagar", "Nashik", "Bengaluru", "Hyderabad"]:
+        s = slug(c); to = f"https://kakanihomes.com/{s}-real-estate/"
+        d = os.path.join(B.ROOT, f"{s}-real-estate"); os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, "index.html"), "w").write(
+            f'<!DOCTYPE html>\n<html lang="en"><head><meta charset="UTF-8"><title>{c} Real Estate | Kakani Homes</title>'
+            f'<meta name="robots" content="noindex, follow"><link rel="canonical" href="{to}"><meta http-equiv="refresh" content="0; url={to}">'
+            f'<script>location.replace("{to}" + location.search + location.hash)</script></head>'
+            f'<body><p>{c} real estate has moved to <a href="{to}">Kakani Homes</a>.</p></body></html>\n')
+
+
 def build_all():
+    city_redirects()
     # main search page (overwrites the simple one)
     listing_page("property/search/index.html", {}, "Properties", "Property Search: Flats, Houses and Plots for Sale and Rent | Kakani Wealth",
                  "Search flats, houses and plots for sale and rent with list and map views.", [("Search", None)])
