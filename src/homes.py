@@ -60,7 +60,7 @@ def nav():
     out = []
     for name, url, cols in panes:
         label = name
-        body = "".join(f'<div class="mega-col"><p class="mega-h">{h}</p>' + "".join(f'<a href="{u}">{t}</a>' for u, t in items if u != "/property/" and not (name == "Tools" and "interiors" in u)) + "</div>" for h, items in cols)
+        body = "".join(f'<div class="mega-col"><p class="mega-h">{h}</p>' + "".join(f'<a href="{u}">{t}</a>' for u, t in items if u != "/property/" and not (name in ("Tools", "Finance") and "interiors" in u)) + "</div>" for h, items in cols)
         out.append(f'<div class="nav-dd mega-dd"><button class="nav-link dd-toggle" type="button" aria-expanded="false">{label} <span class="caret">▾</span></button>'
                    f'<div class="dd-menu mega cols-{len(cols)}">{body}</div></div>')
     return "\n          ".join(out)
@@ -234,10 +234,12 @@ def ld_faq(faq):
     return json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub("<[^>]+>", "", a)}} for q, a in faq]}, ensure_ascii=False)
 
 
-def svc(rel, title, desc, h1, lede, body, crumb, faq=None):
+def svc(rel, title, desc, h1, lede, body, crumb, faq=None, js=None):
     main = f'''    <main class="sy-main"><section class="sy-hero"><div class="wrap"><p class="sy-crumbs"><a href="/">Home</a>{"".join(f" › <a href={chr(34)}{u}{chr(34)}>{t}</a>" if u else f" › {t}" for t, u in crumb)}</p><h1>{h1}</h1><p>{lede}</p></div></section>
       <section class="section"><div class="wrap">{body}</div></section>
 {disclaimer()}    </main>'''
+    if js:
+        main += f'\n    <script src="/assets/{js}.js?v=__KCV__" defer></script>'
     if "pr-latest" in body:
         main += f'''
     <script src="/assets/propsamples.js?v={B._v("assets/propsamples.js")}" defer></script>
@@ -393,6 +395,7 @@ def build():
     og_image(os.path.join(OUT, "assets/og.png"))
     shutil.copy(os.path.join(B.ROOT, "src/homes.css"), os.path.join(OUT, "homes.css"))
     shutil.copy(os.path.join(B.ROOT, "src/homes_assets/khsite.js"), os.path.join(OUT, "assets/khsite.js"))
+    shutil.copy(os.path.join(B.ROOT, "src/homes_assets/khcalc.js"), os.path.join(OUT, "assets/khcalc.js"))
     import hashlib
     hv = hashlib.md5(open(os.path.join(OUT, "homes.css"), "rb").read()).hexdigest()[:8]
     pjv = hashlib.md5(pj.encode()).hexdigest()[:8]
@@ -411,6 +414,8 @@ def build():
     city_landing()
     shortlist_page()
     X.interior_pages(_s.modules[__name__])
+    import homes_calc as KC
+    KC.calc_pages(_s.modules[__name__])
     X.partner_page(_s.modules[__name__])
     simple("about/index.html", f"About {SITE}", f"About {SITE}.", f"About {SITE}",
            f"<p>{SITE} helps people find homes directly from owners and get help with home loans, without brokerage. It is a brand of {LEGAL}, Ahilyanagar, Maharashtra, which also runs <a href=\"{WEALTH}/\">Kakani Wealth</a>.</p><p>{NOTE}</p><p>Contact: <a href=\"tel:{TEL}\">{PHONE}</a> · <a href=\"mailto:{EMAIL}\">{EMAIL}</a></p>")
@@ -423,7 +428,7 @@ def build():
 
     for rel in WRITTEN:
         ksv = hashlib.md5(open(os.path.join(OUT, "assets/khsite.js"), "rb").read()).hexdigest()[:8]
-        p = os.path.join(OUT, rel); h = open(p).read().replace("__HV__", hv).replace("__PJV__", pjv).replace("__KSV__", ksv)
+        p = os.path.join(OUT, rel); h = open(p).read().replace("__HV__", hv).replace("__PJV__", pjv).replace("__KSV__", ksv).replace("__KCV__", hashlib.md5(open(os.path.join(OUT, "assets/khcalc.js"), "rb").read()).hexdigest()[:8])
         h = re.sub(r'/assets/property\.js\?v=[0-9a-f]+', f"/assets/property.js?v={pjv}", h)
         open(p, "w").write(h)
     # sitemap: index pages only (noindex pages excluded)

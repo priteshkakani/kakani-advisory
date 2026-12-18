@@ -102,8 +102,9 @@ def nav_panes():
         ("By room", by_room[:6]),
         ("More rooms", by_room[6:]),
         ("By home", [(f"/interiors/{s}/", t) for s, t, *_ in ROOMS[11:15]]),
-        ("Services & tools", [("/interiors/home-renovation/", "Home renovation"), ("/interiors/", "Interior cost estimator"), ("/interiors/#in-form", "Book a free consultation"),
-                              ("https://kakaniwealth.com/loans/home-renovation-loan/", "Home renovation loan")]),
+        ("Cost calculators", [("/interiors/modular-kitchen-cost-calculator/", "Modular kitchen cost"), ("/interiors/wardrobe-cost-calculator/", "Wardrobe cost"),
+                              ("/interiors/home-interior-cost-calculator/", "Full home interior cost"), ("/interiors/false-ceiling-cost-calculator/", "False ceiling cost"),
+                              ("/interiors/#in-form", "Book a free consultation"), ("https://kakaniwealth.com/loans/home-renovation-loan/", "Home renovation loan")]),
     ])
     return cities, interiors
 
@@ -123,7 +124,7 @@ def interior_pages(H):
         body = f'''<div class="kh-int"><div><div class="kh-int-hero" aria-hidden="true">{icon}</div>
             <h2>What's included</h2><ul class="sy-am">{"".join(f"<li>✓ {i}</li>" for i in inc)}</ul>
             <h2>What decides the cost</h2><ul>{"".join(f"<li>{c}</li>" for c in cost)}</ul>
-            <p>For a rough budget by home size and finish, use the <a href="/interiors/">interior cost estimator</a>. A real quote needs site measurement.</p>
+            <p>For a rough budget, use the <a href="/interiors/{ {"modular-kitchen": "modular-kitchen-cost-calculator", "wardrobe": "wardrobe-cost-calculator", "false-ceiling": "false-ceiling-cost-calculator"}.get(s, "home-interior-cost-calculator") }/">{ {"modular-kitchen": "modular kitchen cost calculator", "wardrobe": "wardrobe cost calculator", "false-ceiling": "false ceiling cost calculator"}.get(s, "home interior cost calculator") }</a>. A real quote needs site measurement.</p>
             <h2>How it works</h2><ol class="pt-steps"><li><b>1. Tell us</b><span>Your home, rooms and budget.</span></li><li><b>2. Consult</b><span>A call to understand your needs.</span></li>
               <li><b>3. Design</b><span>Layout and material choices.</span></li><li><b>4. Execute</b><span>Factory-made units and on-site work.</span></li></ol>
             <h2>Questions</h2><div class="faq">{"".join(f"<details><summary>{a}</summary><p>{b}</p></details>" for a, b in FAQ_INT)}</div>
