@@ -21,8 +21,8 @@ LEGAL = "Pritesh Kakani (trading as Kakani Financial Services)"
 PHONE, TEL, EMAIL, WA = "+91 86183 02179", "+918618302179", "priteshkakani@outlook.com", "https://wa.me/918618302179"
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(B.ROOT), "kakani-homes")
 # first path segments that live on kakanihomes.com; every other site link goes to kakaniwealth.com
-LOCAL = {"search", "sale", "rent", "listing", "post", "requirement", "rera-check", "affordability-calculator", "rent-vs-buy-calculator",
-         "manage", "finance", "interiors", "about", "privacy", "terms", "assets", "city", "cities", "partner-with-us", "shortlist", "compare", "styles.css", "script.js", "homes.css"}
+LOCAL = {"app", "search", "sale", "rent", "listing", "post", "requirement", "rera-check", "affordability-calculator", "rent-vs-buy-calculator",
+         "manage", "finance", "interiors", "about", "privacy", "terms", "assets", "city", "cities", "partner-with-us", "shortlist", "compare", "styles.css", "script.js", "homes.css", "manifest.webmanifest", "sw.js"}
 WRITTEN = []
 CITIES = ["Mumbai", "Thane", "Navi Mumbai", "Pune", "Ahilyanagar", "Nashik", "Bengaluru", "Hyderabad"]
 slug = lambda c: c.lower().replace(" ", "-")
@@ -106,7 +106,7 @@ def footer():
         {col("Company", [("/about/", "About Us"), ("/partner-with-us/", "Partner with Us"), ("/about/#contact", "Contact Us"), ("/terms/", "Terms and Conditions"), ("/privacy/", "Privacy Policy"), (WEALTH + "/legal/grievance-redressal/", "Grievances")])}
         {col("Network Sites", [(WEALTH + "/", "Kakani Wealth"), (WEALTH + "/loans/", "Loans"), (WEALTH + "/insurance/", "Insurance"), (WEALTH + "/mutual-funds/", "Mutual Funds")])}
         {col("For Professionals", [("/partner-with-us/", "Channel Partners"), ("/partner-with-us/", "Home Loan DSAs"), ("/partner-with-us/", "Interior Designers"), ("/post/", "List Property FREE")])}
-        {col("Tools and Resources", [("/interiors/home-interior-cost-calculator/", "Full Home Interior Cost Calculator"), ("/interiors/modular-kitchen-cost-calculator/", "Modular Kitchen Cost Calculator"), ("/affordability-calculator/", "Affordability Calculator"), ("/rent-vs-buy-calculator/", "Rent vs Buy Calculator"), (WEALTH + "/loans/check-eligibility/?type=home", "Home Loan Eligibility"), (WEALTH + "/credit-score/", "Check Credit Score"), ("/rera-check/", "RERA Check Guide"), ("/compare/", "Compare Properties")])}
+        {col("Tools and Resources", [("/interiors/home-interior-cost-calculator/", "Full Home Interior Cost Calculator"), ("/interiors/modular-kitchen-cost-calculator/", "Modular Kitchen Cost Calculator"), ("/affordability-calculator/", "Affordability Calculator"), ("/rent-vs-buy-calculator/", "Rent vs Buy Calculator"), (WEALTH + "/loans/check-eligibility/?type=home", "Home Loan Eligibility"), (WEALTH + "/credit-score/", "Check Credit Score"), ("/rera-check/", "RERA Check Guide"), ("/compare/", "Compare Properties"), ("/app/", "Get the App")])}
         {col("Cities", cities)}
       </div>
       <div class="wrap sy-fbottom"><a class="brand brand-light" href="/"><span class="brand-mark kh-mark">H</span><span class="brand-text"><span class="brand-name">{SITE}</span></span></a>
@@ -158,9 +158,13 @@ def page(title, desc, main, body_attr=""):
     <link rel="stylesheet" href="/styles.css?v={B._v('styles.css')}" />
     <link rel="stylesheet" href="/homes.css?v=__HV__" />
     <script type="application/ld+json">{{"@context":"https://schema.org","@type":"Organization","name":"{SITE}","legalName":"Kakani Financial Services","url":"{DOMAIN}/","telephone":"+91-8618302179","email":"{EMAIL}","founder":{{"@type":"Person","name":"Pritesh Kakani"}},"address":{{"@type":"PostalAddress","addressLocality":"Ahilyanagar","addressRegion":"Maharashtra","addressCountry":"IN"}},"areaServed":{{"@type":"Country","name":"India"}}}}</script>
-    <meta name="theme-color" content="#0b1f3a" />
+    <meta name="theme-color" content="#0b0b0b" />
     <script>window.KH_SITE = true;</script>
     <link rel="icon" href="/assets/kh-icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/assets/app/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" /><meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Kakani Homes" /><meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebSite","name":"{SITE}","url":"{DOMAIN}/","potentialAction":{{"@type":"SearchAction","target":"{DOMAIN}/search/?q={{search_term_string}}","query-input":"required name=search_term_string"}}}}</script>
 __LD__
   </head>
@@ -269,6 +273,7 @@ SEO_CITY = re.compile(r"^(sale|rent)/(apartments|property|villas)-for-(sale|rent
 
 
 def write(rel, html):
+    html = html.replace("<!--KH_APP-->", POCKET)
     if rel.startswith("property/"):
         rel = rel[len("property/"):]
     if rel == "index.html" and WRITTEN.count("index.html") == 0 and "kh-home" not in html:
@@ -345,6 +350,7 @@ def home():
       <section class="kh-band"><div class="wrap kh-band-in"><div><h2>Buying a home? Know your loan first.</h2><p>See how much banks may lend you, based on your income and EMIs. Takes a minute; no impact on your credit score.</p></div>
         <a class="btn btn-accent" href="{WEALTH}/loans/check-eligibility/?type=home">Check home loan eligibility</a></div></section>
 
+      <section class="section kh-sec"><div class="wrap"><!--KH_APP--></div></section>
       <section class="section kh-sec"><div class="wrap"><div class="kh-h"><h2>Why Kakani Homes</h2></div><div class="kh-whys">{why_h}</div></div></section>
 
       <section class="section kh-sec kh-alt"><div class="wrap kh-two">
@@ -360,6 +366,55 @@ def home():
     <script>document.addEventListener("DOMContentLoaded",function(){{var f=document.getElementById("kh-form");document.querySelectorAll(".kh-tab[data-purpose]").forEach(function(t){{t.addEventListener("click",function(){{document.querySelectorAll(".kh-tab").forEach(function(x){{x.classList.toggle("is-on",x===t)}});f.purpose.value=t.dataset.purpose;f.type.value=t.dataset.type}})}});f.addEventListener("submit",function(){{[].slice.call(f.elements).forEach(function(e){{if(e.name&&!e.value)e.disabled=true}})}})}});</script>'''
     write("index.html", page(f"{SITE}: Buy, Rent and Sell Homes Direct from Owners",
                               "Search owner-posted flats, houses and plots for sale and rent across India with list and map views. Post property free. No brokerage.", main).replace("__LD__", f'    <script type="application/ld+json">{ld_faq(faq)}</script>'))
+
+
+def app_icon(size, pad=0.0):
+    from PIL import Image, ImageDraw, ImageFont
+    im = Image.new("RGB", (size, size), (11, 11, 11)); d = ImageDraw.Draw(im)
+    m = int(size * (0.14 + pad)); r = int(size * 0.16)
+    d.rounded_rectangle([m, m, size - m, size - m], r, fill=(255, 210, 31))
+    fn = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
+    f = ImageFont.truetype(fn, int((size - 2 * m) * 0.7)) if os.path.exists(fn) else ImageFont.load_default()
+    d.text((size / 2, size / 2), "H", font=f, fill=(11, 11, 11), anchor="mm")
+    return im
+
+
+def app_files():
+    import json, segno
+    d = os.path.join(OUT, "assets/app"); os.makedirs(d, exist_ok=True)
+    for n, sz, pad in [("icon-192.png", 192, 0), ("icon-512.png", 512, 0), ("maskable-512.png", 512, 0.08), ("apple-touch-icon.png", 180, 0)]:
+        app_icon(sz, pad).save(os.path.join(d, n))
+    man = {"name": "Kakani Homes", "short_name": "Kakani Homes", "description": "Homes for sale and rent, direct from owners",
+           "id": "/", "start_url": "/?source=app", "scope": "/", "display": "standalone", "orientation": "portrait",
+           "background_color": "#0b0b0b", "theme_color": "#0b0b0b", "lang": "en-IN", "categories": ["lifestyle", "business"],
+           "icons": [{"src": "/assets/app/icon-192.png", "sizes": "192x192", "type": "image/png"},
+                     {"src": "/assets/app/icon-512.png", "sizes": "512x512", "type": "image/png"},
+                     {"src": "/assets/app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
+           "shortcuts": [{"name": "Buy", "url": "/search/?mode=sale"}, {"name": "Rent", "url": "/search/?mode=rent"},
+                         {"name": "Shortlist", "url": "/shortlist/"}, {"name": "List property", "url": "/post/"}]}
+    open(os.path.join(OUT, "manifest.webmanifest"), "w").write(json.dumps(man, indent=1))
+    shutil.copy(os.path.join(B.ROOT, "src/homes_assets/sw.js"), os.path.join(OUT, "sw.js"))
+    segno.make("https://kakanihomes.com/app/", error="m").save(os.path.join(OUT, "assets/app-qr.svg"), scale=6, border=2)
+
+
+POCKET = """<section class="sy-box sy-app" id="kh-app"><div class="sy-app-txt"><h2>Real Estate in your pocket</h2>
+<p>With our app, spend less time searching and more time at your dream home. Shortlist, compare and contact owners in one tap.</p>
+<div class="sy-app-btns"><button type="button" class="sy-store" data-kh-install="android"><span class="sy-store-ic">&#9654;</span><span><small>Install on</small>Android</span></button>
+<button type="button" class="sy-store" data-kh-install="ios"><span class="sy-store-ic">&#128241;</span><span><small>Install on</small>iPhone / iPad</span></button></div>
+<p class="sy-app-note" data-kh-installed hidden>&#10003; Kakani Homes is installed on this device.</p>
+<div class="sy-app-help" data-kh-help hidden></div>
+<p class="sy-app-small">Free. Installs straight from this site, no app store download needed, and takes under 1 MB.</p></div>
+<div class="sy-app-qr"><img src="/assets/app-qr.svg" alt="QR code to open the Kakani Homes app page" width="150" height="150" loading="lazy" /><small>Scan with your phone camera</small></div></section>"""
+
+
+def app_page():
+    main = f"""<main class="sy"><section class="sy-hero2"><div class="wrap"><h1>Kakani Homes app</h1><p>Real Estate in your pocket. Install it on Android or iPhone in two taps.</p></div></section>
+<div class="wrap sy-stack" style="margin-top:22px">{POCKET}
+<section class="sy-box"><h2>How to install</h2><div class="sy-steps2">
+<div><h3>Android (Chrome)</h3><ol><li>Tap <b>Install on Android</b> above.</li><li>Tap <b>Install</b> in the box that opens.</li><li>If no box opens: tap <b>&#8942;</b> at the top right, then <b>Install app</b> or <b>Add to Home screen</b>.</li></ol></div>
+<div><h3>iPhone or iPad (Safari)</h3><ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol></div>
+</div><p>The app opens full screen from your home screen, keeps your shortlist and recent searches, and shows pages you have already opened when you are offline.</p></section></div></main>"""
+    write("app/index.html", page("Kakani Homes App: Install on Android and iPhone", "Install the free Kakani Homes app on Android or iPhone. Search, shortlist and compare homes direct from owners.", main))
 
 
 def og_image(path):
@@ -410,6 +465,7 @@ def build():
     open(os.path.join(OUT, "assets/analytics.js"), "w").write(an)
     og_image(os.path.join(OUT, "assets/og.png"))
     wa_qr(os.path.join(OUT, "assets/wa-qr.svg"))
+    app_files()
     shutil.copy(os.path.join(B.ROOT, "src/homes.css"), os.path.join(OUT, "homes.css"))
     shutil.copy(os.path.join(B.ROOT, "src/homes_assets/khsite.js"), os.path.join(OUT, "assets/khsite.js"))
     shutil.copy(os.path.join(B.ROOT, "src/homes_assets/khcalc.js"), os.path.join(OUT, "assets/khcalc.js"))
@@ -431,6 +487,7 @@ def build():
     city_landing()
     shortlist_page()
     compare_page()
+    app_page()
     X.interior_pages(_s.modules[__name__])
     import homes_calc as KC
     KC.calc_pages(_s.modules[__name__])
