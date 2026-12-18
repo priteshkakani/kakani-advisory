@@ -175,7 +175,7 @@ def products():
                     p = int(round(price * bump * rnd.uniform(0.95, 1.08), -1))
                     mrp = int(round(p * rnd.uniform(1.12, 1.45), -1))
                     pid = f"KM{n:04d}"
-                    out.append({"id": pid, "slug": f"{slug(name)}-{pid.lower()}", "name": name, "cat": cs, "catName": cn, "sub": ss, "subName": sn,
+                    out.append({"base": bname, "id": pid, "slug": f"{slug(name)}-{pid.lower()}", "name": name, "cat": cs, "catName": cn, "sub": ss, "subName": sn,
                                 "icon": ic, "col": col, "unit": unit, "price": p, "mrp": mrp, "off": round(100 * (mrp - p) / mrp),
                                 "moq": 1 if p > 1500 else rnd.choice([1, 5, 10]), "specs": c, "gst": 18})
     return out
