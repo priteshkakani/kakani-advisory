@@ -38,7 +38,7 @@ def links(html):
     def fix(m):
         attr, path = m.group(1), m.group(2)
         seg = path.lstrip("/").split("/")[0].split("?")[0].split("#")[0]
-        if path in ("/", "") or path.startswith("//") or seg in LOCAL or seg.startswith("?") or seg.startswith("#"):
+        if path in ("/", "") or path.startswith("//") or seg in LOCAL or seg.endswith("-real-estate") or seg.startswith("?") or seg.startswith("#"):
             return m.group(0)
         return f'{attr}="{WEALTH}{path}"'
     return re.sub(r'(href|action)="(/[^"]*)"', fix, html)
