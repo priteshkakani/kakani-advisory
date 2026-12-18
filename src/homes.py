@@ -373,6 +373,7 @@ def build():
     open(os.path.join(OUT, "sitemap.xml"), "w").write(sm)
     open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n")
     open(os.path.join(OUT, "CNAME"), "w").write("kakanihomes.com\n")
+    open(os.path.join(OUT, "google2b800e67a8d24e23.html"), "w").write("google-site-verification: google2b800e67a8d24e23.html")  # Search Console
     open(os.path.join(OUT, ".nojekyll"), "w").write("")
     print(f"wrote {len(WRITTEN)} pages to {OUT}; sitemap {len(set(urls))} urls")
 
