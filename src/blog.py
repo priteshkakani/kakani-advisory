@@ -10,7 +10,7 @@ import market as M
 
 DATE = "2026-12-25"
 AUTHOR = "Pritesh Kakani"
-CATS = [("loans", "Loans and EMIs"), ("investing", "Investing"), ("deposits", "Deposits and safety"), ("tax", "Tax"), ("kyc", "KYC and documents")]
+CATS = [("personal", "Personal loans"), ("loans", "Loans and EMIs"), ("business", "Business loans"), ("credit", "Credit score and cards"), ("money", "Money tips"), ("investing", "Investing"), ("deposits", "Deposits and safety"), ("gold", "Gold"), ("tax", "Tax"), ("kyc", "KYC and documents")]
 
 A = [
  dict(slug="flat-vs-reducing-interest-rate", popular=True, cat="loans", calcs=["flat", "apr", "emi"], pick=("loan", "Personal loan"),
@@ -338,6 +338,9 @@ A = [
   faqs=[("Does a nominee become the owner?", "The nominee receives the units; legal heirs' claims are governed by succession law and any will."), ("Can I nominate someone who is not a relative?", "Yes, nomination does not need to be a relative.")]),
 ]
 
+import blog_p1, blog_p2, blog_p3, blog_p4, blog_p5
+A = A + blog_p1.ARTS + blog_p2.ARTS + blog_p3.ARTS + blog_p4.ARTS + blog_p5.ARTS
+
 CALCN = None
 
 def _calcs():
@@ -368,7 +371,7 @@ def sidebar(pkey="blog", current=None):
     import products as P
     e = H.escape
     cats = "".join(f'<li><a href="/blog/category/{k}/"{" aria-current=\"page\"" if k == current else ""}>{n}</a><span>{sum(1 for a in A if a["cat"] == k)}</span></li>' for k, n in CATS)
-    pop = "".join(f'<li><a href="/blog/{a["slug"]}/">{e(a["h1"])}</a></li>' for a in A if a.get("popular"))[:6000]
+    pop = "".join(f'<li><a href="/blog/{a["slug"]}/">{e(a["h1"])}</a></li>' for a in [x for x in A if x.get("popular")][:8])
     return f'''<aside class="blog-side">
           <div class="bs-card bs-lead">
             <form class="qb-form qb-side" data-kind="quick-callback" data-pkey="{pkey}" novalidate>
@@ -450,8 +453,10 @@ def hub():
     e = H.escape
     chips = '<nav class="blog-chips" aria-label="Categories">' + "".join(f'<a href="/blog/category/{k}/">{n}</a>' for k, n in CATS) + '</nav>'
     latest = A[::-1]
-    secs = chips + '<h2 class="calc-group">Popular guides</h2><div class="blog-grid">' + "".join(card(a) for a in A if a.get("popular")) + '</div>'
-    secs += '<h2 class="calc-group">Latest articles</h2><div class="blog-grid">' + "".join(card(a) for a in latest if not a.get("popular")) + '</div>'
+    secs = chips + '<h2 class="calc-group">Popular guides</h2><div class="blog-grid">' + "".join(card(a) for a in [x for x in A if x.get("popular")][:12]) + '</div>'
+    for k, n in CATS:
+        its = [a for a in latest if a["cat"] == k][:6]
+        secs += f'<h2 class="calc-group"><a href="/blog/category/{k}/">{n}</a></h2><div class="blog-grid">' + "".join(card(a) for a in its) + f'</div><p class="blog-more"><a href="/blog/category/{k}/">All {sum(1 for a in A if a["cat"] == k)} {n.lower()} articles →</a></p>'
     main = f'''    <main>
 {M.hero("Blog", "Plain answers to money questions", "Loans, EMIs, investing, deposits, tax and KYC, explained by Pritesh Kakani with worked examples and calculators. General information, not personalised advice.", [("Blog", None)], "#articles", "Read the articles")}
       <section class="section" id="articles"><div class="wrap blog-layout"><div>{secs}</div>{sidebar("blog")}</div></section>
