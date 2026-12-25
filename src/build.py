@@ -775,6 +775,7 @@ def market_hero():
             <p class="hero-sub">Tell us your goal. Pritesh Kakani, an AMFI-registered mutual fund distributor, calls you back within one working day to explain your options and handle the paperwork. There is no charge for the call and no obligation to invest.</p>
             <div class="hero-actions"><a class="btn btn-accent" href="#get-started" data-cta="hero-callback">Get a free call back</a><a class="btn btn-wa" href="https://wa.me/918618302179?text=Hi%20Pritesh%2C%20I%20found%20Kakani%20Wealth%20online%20and%20would%20like%20to%20know%20more." target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a></div>
             <p class="kwh-links"><a href="/product-availability/">See exactly what we offer →</a> · <a href="/expert-call/">Book a time for a call →</a></p>
+            <nav class="kwh-intents" aria-label="What would you like to do?"><span>I want to:</span><a class="ki-1" href="/start-a-sip/" data-cta="intent-sip">Start a SIP</a><a class="ki-1" href="/invest-lump-sum/" data-cta="intent-lump">Invest a lump sum</a><a class="ki-1" href="/explore-fixed-deposits/" data-cta="intent-fd">Explore FDs</a><a class="ki-2" href="/invest-in-bonds/" data-cta="intent-bonds">Invest in bonds</a><a class="ki-2" href="/understand-pms/" data-cta="intent-pms">Understand PMS</a></nav>
             <p class="kwh-promise"><b>Our promise:</b> transparent financial products, clear disclosures and personal assistance.</p>
             <p class="amfi-tagline">AMFI-Registered Mutual Fund Distributor · ARN-373766 · EUIN E717134 · APMI-Registered PMS Distributor · APRN10835</p>
           </div>
@@ -983,5 +984,7 @@ if __name__ == "__main__":
     PR.build_all()
     import property2 as PR2
     PR2.build_all()
+    import intents
+    intents.build_all()
     old_url_redirects()
     sitemap()

@@ -125,11 +125,14 @@ def _interest(chosen):
     return "General Enquiry" if chosen else None
 
 
+import essentials as _ESS
+
+
 def lead_form(kind, chosen=None, title="Send an enquiry"):
     base = ('<label>Full name<input name="name" required autocomplete="name" /></label>'
             '<div class="form-row"><label>Mobile<input name="phone" type="tel" required autocomplete="tel" pattern="[+0-9 ]{10,}" /></label>'
             '<label><span>Email <span class="opt">(optional)</span></span><input name="email" type="email" autocomplete="email" /></label></div>'
-            '<label>City<input name="city" required placeholder="e.g. Pune" /></label>')
+            '<label><span>City <span class="opt">(optional)</span></span><input name="city" placeholder="e.g. Pune" autocomplete="address-level2" /></label>')
     if kind in ("invest", "plan"):
         pick = _interest(chosen)
         spec = (_sel("product", "Investment interest", INTERESTS, pick) +
@@ -471,7 +474,7 @@ def guide_page(g):
           <div class="mini-grid">{pts}</div>
         </div>
       </section>
-{table}
+{_ESS.block(g["folder"], g["slug"], g["name"])}{table}
       <section class="section process" id="apply">
         <div class="wrap split split-top">
           <div>
