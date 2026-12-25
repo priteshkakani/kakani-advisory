@@ -21,7 +21,7 @@ LEGAL = "Pritesh Kakani (trading as Kakani Financial Services)"
 PHONE, TEL, EMAIL, WA = "+91 86183 02179", "+918618302179", "priteshkakani@outlook.com", "https://wa.me/918618302179"
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(B.ROOT), "kakani-homes")
 # first path segments that live on kakanihomes.com; every other site link goes to kakaniwealth.com
-LOCAL = {"app", "search", "sale", "rent", "listing", "post", "requirement", "rera-check", "affordability-calculator", "rent-vs-buy-calculator",
+LOCAL = {"calculators", "blog", "tools", "app", "search", "sale", "rent", "listing", "post", "requirement", "rera-check", "affordability-calculator", "rent-vs-buy-calculator",
          "manage", "finance", "interiors", "about", "privacy", "terms", "assets", "city", "cities", "partner-with-us", "shortlist", "compare", "styles.css", "script.js", "homes.css", "manifest.webmanifest", "sw.js"}
 WRITTEN = []
 CITIES = ["Mumbai", "Thane", "Navi Mumbai", "Pune", "Ahilyanagar", "Nashik", "Bengaluru", "Hyderabad"]
@@ -38,6 +38,11 @@ def links(html):
     def fix(m):
         attr, path = m.group(1), m.group(2)
         seg = path.lstrip("/").split("/")[0].split("?")[0].split("#")[0]
+        if seg == "calculators":
+            import homes_tools as _HT
+            parts = path.strip("/").split("/")
+            if len(parts) < 2 or parts[1].split("?")[0] not in {s for _k, _n, s, _g, _d in _HT.HCALCS}:
+                return f'{attr}="{WEALTH}{path}"'
         if path in ("/", "") or path.startswith("//") or seg in LOCAL or seg.endswith("-real-estate") or seg.startswith("?") or seg.startswith("#"):
             return m.group(0)
         return f'{attr}="{WEALTH}{path}"'
@@ -52,11 +57,15 @@ def nav():
     mg = base["Manage"]; fin = base["Finance"]; sell = base["Sell"]; tools = base["Tools"]
     manage = ("Manage", mg[1], mg[2] + [("Sell or rent out", sell[2][0][1])])
     finance = ("Finance", fin[1], fin[2] + [("Calculators", tools[2][0][1])])
-    pros = ("For Professionals", "/partner-with-us/", [
+    pros = ("Partners", "/partner-with-us/", [
         ("Partner with us", [("/partner-with-us/", "Channel partners"), ("/partner-with-us/", "Home loan DSAs"), ("/partner-with-us/", "Interior designers"), ("/partner-with-us/", "Service vendors")]),
         ("Owners and builders", [("/property/post/", "Post property FREE"), ("/property/rera-check/", "RERA check guide"), ("/property/manage/", "Property management")]),
     ])
-    panes = [cities, base["Buy"], base["Rent"], manage, finance, interiors, pros]
+    res = ("Resources", "/tools/", [
+        ("Calculators", [("/calculators/stamp-duty-calculator/", "Stamp duty"), ("/calculators/home-loan-emi-calculator/", "Home loan EMI"), ("/calculators/home-loan-eligibility-calculator/", "Home loan eligibility"), ("/calculators/area-converter/", "Area converter"), ("/calculators/carpet-area-calculator/", "Carpet area"), ("/calculators/capital-gains-calculator/", "Capital gains"), ("/calculators/rental-yield-calculator/", "Rental yield"), ("/tools/", "All tools")]),
+        ("Guides", [("/blog/home-buying-process-india/", "Home buying process"), ("/blog/property-documents-checklist/", "Documents checklist"), ("/blog/stamp-duty-and-registration-charges/", "Stamp duty explained"), ("/blog/rent-agreement-guide/", "Rent agreement guide"), ("/blog/nri-buying-property-india/", "NRI guide"), ("/blog/", "Property blog")]),
+    ])
+    panes = [cities, base["Buy"], base["Rent"], manage, finance, interiors, res, pros]
     out = []
     for name, url, cols in panes:
         label = name
@@ -106,7 +115,7 @@ def footer():
         {col("Company", [("/about/", "About Us"), ("/partner-with-us/", "Partner with Us"), ("/about/#contact", "Contact Us"), ("/terms/", "Terms and Conditions"), ("/privacy/", "Privacy Policy"), (WEALTH + "/legal/grievance-redressal/", "Grievances")])}
         {col("Network Sites", [(WEALTH + "/", "Kakani Wealth"), (WEALTH + "/loans/", "Loans"), (WEALTH + "/insurance/", "Insurance"), (WEALTH + "/mutual-funds/", "Mutual Funds")])}
         {col("For Professionals", [("/partner-with-us/", "Channel Partners"), ("/partner-with-us/", "Home Loan DSAs"), ("/partner-with-us/", "Interior Designers"), ("/post/", "List Property FREE")])}
-        {col("Tools and Resources", [("/interiors/home-interior-cost-calculator/", "Full Home Interior Cost Calculator"), ("/interiors/modular-kitchen-cost-calculator/", "Modular Kitchen Cost Calculator"), ("/affordability-calculator/", "Affordability Calculator"), ("/rent-vs-buy-calculator/", "Rent vs Buy Calculator"), (WEALTH + "/loans/check-eligibility/?type=home", "Home Loan Eligibility"), (WEALTH + "/credit-score/", "Check Credit Score"), ("/rera-check/", "RERA Check Guide"), ("/compare/", "Compare Properties"), ("/app/", "Get the App")])}
+        {col("Tools and Resources", [("/tools/", "All Tools and Resources"), ("/calculators/stamp-duty-calculator/", "Stamp Duty Calculator"), ("/calculators/home-loan-emi-calculator/", "Home Loan EMI Calculator"), ("/calculators/home-loan-eligibility-calculator/", "Home Loan Eligibility"), ("/calculators/area-converter/", "Area Converter"), ("/calculators/capital-gains-calculator/", "Capital Gains Calculator"), ("/affordability-calculator/", "Affordability Calculator"), ("/rent-vs-buy-calculator/", "Rent vs Buy Calculator"), ("/interiors/home-interior-cost-calculator/", "Interior Cost Calculator"), ("/rera-check/", "RERA Check Guide"), ("/blog/", "Property Blog"), ("/app/", "Get the App")])}
         {col("Cities", cities)}
       </div>
       <div class="wrap sy-fbottom"><a class="brand brand-light" href="/"><span class="brand-mark kh-mark">H</span><span class="brand-text"><span class="brand-name">{SITE}</span></span></a>
@@ -491,6 +500,8 @@ def build():
     X.interior_pages(_s.modules[__name__])
     import homes_calc as KC
     KC.calc_pages(_s.modules[__name__])
+    import homes_tools as HT
+    HT.build_all(_s.modules[__name__])
     X.partner_page(_s.modules[__name__])
     simple("about/index.html", f"About {SITE}", f"About {SITE}.", f"About {SITE}",
            f"<p>{SITE} helps people find homes directly from owners and get help with home loans, without brokerage. It is a brand of {LEGAL}, Ahilyanagar, Maharashtra, which also runs <a href=\"{WEALTH}/\">Kakani Wealth</a>.</p><p>{NOTE}</p><p>Contact: <a href=\"tel:{TEL}\">{PHONE}</a> · <a href=\"mailto:{EMAIL}\">{EMAIL}</a></p>")
@@ -507,7 +518,7 @@ def build():
         h = re.sub(r'/assets/property\.js\?v=[0-9a-f]+', f"/assets/property.js?v={pjv}", h)
         open(p, "w").write(h)
     # sitemap: index pages only (noindex pages excluded)
-    urls = [r for r in WRITTEN if 'content="noindex' not in open(os.path.join(OUT, r)).read()]
+    urls = [r for r in WRITTEN if 'content="noindex' not in (_t := open(os.path.join(OUT, r)).read()) and 'rel="canonical" href="https://kakaniwealth.com' not in _t]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
         f"  <url><loc>{DOMAIN}/{'' if r == 'index.html' else r.replace('index.html', '')}</loc></url>\n" for r in sorted(set(urls))) + "</urlset>\n"
     open(os.path.join(OUT, "sitemap.xml"), "w").write(sm)
