@@ -124,6 +124,27 @@ def enhance(rel, html):
         html = html.replace("<title>", '<meta name="robots" content="noindex, follow" />\n    <title>', 1)
     html = fix_headings(html)
     _top = rel.split("/")[0]
+    if (_top == "loans" or rel.startswith("compare-home-loans/")) and 'class="quick-bar' not in html and "</main>" in html:
+        import products as _P
+        _pk = (rel.split("/")[1] if rel.count("/") >= 2 else "loans")[:40]
+        _qb = f'''
+    <section class="quick-bar" aria-label="Request a call back">
+      <form class="wrap qb-form" data-kind="quick-callback" data-pkey="{_pk}" novalidate>
+        <p class="qb-h">Comparing loans? Get a free call back</p>
+        <div class="qb-row">
+          <input name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="Enter mobile number" aria-label="Mobile number" required />
+          <button class="qb-btn" type="submit">Get a call back</button>
+        </div>
+        <div class="qb-step2" hidden>
+          <input name="name" autocomplete="name" maxlength="80" placeholder="Your name" aria-label="Your name" />
+          {_P.CONSENT_HTML}
+          {_P.HONEYPOT}
+          <input type="hidden" name="product" value="Loan guidance" />
+        </div>
+        <p class="qb-note">Information and guidance only. Kakani Financial Services does not lend and has no lender tie-ups. We never ask for OTPs, PAN or bank details.</p>
+      </form>
+    </section>'''
+        html = html.replace("</main>", "</main>" + _qb, 1)
     if rel == "loans/index.html" and 'id="loan-tools"' not in html:
         import build as _B, blog as _BL, html as _H
         _c = "".join(f'<a class="other-link" href="/calculators/{s_}/">{n} →</a>' for k, n, s_, g, d in _B.CALCS2 if g in ("Loans", "Loan costs"))
