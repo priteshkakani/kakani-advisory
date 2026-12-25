@@ -56,6 +56,6 @@ X = {
    faqs=[("Why does my passbook not show this month's credit?", "Employers deposit after payroll; it can take a few weeks to reflect."), ("Can I check EPF of a previous employer?", "Yes, each member ID under your UAN has its own passbook.")]),
 }
 
-import blog_x1, blog_x2, blog_x3, blog_x4, blog_x5, blog_x6, blog_x7
-for _m in (blog_x1, blog_x2, blog_x3, blog_x4, blog_x5, blog_x6, blog_x7):
+import blog_x1, blog_x2, blog_x3, blog_x4, blog_x5, blog_x6, blog_x7, blog_x8
+for _m in (blog_x1, blog_x2, blog_x3, blog_x4, blog_x5, blog_x6, blog_x7, blog_x8):
     X.update(_m.X)
