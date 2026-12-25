@@ -67,7 +67,7 @@ async def fill(form, phone="9876543210", consent=True):
         elif t == "tel" or name == "phone": await inp.fill(phone)
         elif t == "email": await inp.fill("a@b.com")
         elif t == "number": await inp.fill("30")
-        elif t == "date": await inp.fill("2026-12-20")
+        elif t == "date": await inp.fill((__import__("datetime").date.today() + __import__("datetime").timedelta(days=7)).isoformat())
         else: await inp.fill("Test Person")
 
 
@@ -116,7 +116,7 @@ async def main():
         ok(await pg.locator(".kw-consent").count() == 1, "consent banner shown when analytics is configured")
         await pg.click(".kw-consent [data-c=yes]"); f = pg.locator("form.lead-form").first; await fill(f, "9811100000"); await f.locator("button[type=submit]").click(); await pg.wait_for_timeout(600)
         dl = await pg.evaluate("JSON.stringify(window.dataLayer)")
-        ok("generate_lead" in dl and "9811100000" not in dl and "Test Person" not in dl, "analytics events carry no personal data")
+        ok("enquiry_form_success" in dl and "9811100000" not in dl and "Test Person" not in dl, "analytics events carry no personal data")
         await ctx.close()
 
         # ---- become a loan partner
@@ -149,6 +149,44 @@ async def main():
         dl = await pg.evaluate("JSON.stringify(window.dataLayer)")
         ok('"phone_click"' in dl and '"eligibility_cta"' in dl and '"eligibility_step"' in dl, "phone, eligibility CTA and wizard-step events reach the dataLayer")
         ok("8618302179" not in dl and "918618302179" not in dl, "phone click event does not carry the phone number")
+        await ctx.close()
+
+        # ---- full conversion-event set (Phase 3): starts, submits, successes, consultations, product and calculator views
+        ctx = await ctx_for(b, analytics="G-TEST"); pg = await ctx.new_page()
+        evs = lambda: pg.evaluate("window.dataLayer.filter(e=>e && e.event).map(e=>e.event)")
+        await pg.goto(base + "/mutual-funds/"); await pg.wait_for_timeout(500)
+        ok("product_view" not in await evs(), "no product_view before consent")
+        await pg.click(".kw-consent [data-c=yes]"); await pg.wait_for_timeout(300)
+        e1 = await evs()
+        ok(e1.count("product_view") == 1, f"product_view fires once on a product page after consent {e1}")
+        pv = await pg.evaluate("window.dataLayer.find(e=>e.event==='product_view')")
+        ok(pv.get("product") == "mf" and pv.get("landing_page") == "/mutual-funds/", f"product_view carries product key and landing page {pv}")
+        await pg.evaluate("""()=>{const d=document.createElement('div');d.innerHTML='<a id=w1 href="https://wa.me/918618302179?text=hi">WhatsApp</a><a id=m1 href="mailto:priteshkakani@outlook.com">Email</a>';document.body.appendChild(d);document.querySelectorAll('#w1,#m1').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));}""")
+        await pg.click("#w1"); await pg.click("#m1"); e2 = await evs()
+        ok("whatsapp_click" in e2 and "email_click" in e2, "whatsapp_click and email_click fire")
+        f = pg.locator("form.lead-form").first
+        await f.locator("[name=name]").fill("Test Person"); await pg.wait_for_timeout(100)
+        ok((await evs()).count("enquiry_form_start") == 1, "enquiry_form_start fires on first interaction")
+        await f.locator("[name=phone]").fill("98111"); await f.locator("button[type=submit]").click(); await pg.wait_for_timeout(300)
+        e3 = await evs()
+        ok("enquiry_form_submit" not in e3 and "enquiry_form_success" not in e3, "invalid form submission is not counted")
+        await fill(f, "9811100001"); await f.locator("button[type=submit]").click(); await pg.wait_for_timeout(900)
+        e4 = await evs()
+        ok(e4.count("enquiry_form_submit") == 1 and e4.count("enquiry_form_success") == 1, f"valid submit fires enquiry_form_submit and one enquiry_form_success {e4}")
+        ok("consultation_booked" not in e4, "a product enquiry is not a consultation booking")
+        ok(await pg.evaluate("window.kwEventOnce('enquiry_form_success','KW-X',{}),window.kwEventOnce('enquiry_form_success','KW-X',{}),window.dataLayer.filter(e=>e.event==='enquiry_form_success').length") == 2, "kwEventOnce prevents duplicate success events")
+        dl = await pg.evaluate("JSON.stringify(window.dataLayer)")
+        ok("9811100001" not in dl and "Test Person" not in dl and "outlook.com" not in dl, "conversion events carry no personal data")
+        await pg.evaluate("localStorage.removeItem('kw_last_submit')")
+        await pg.goto(base + "/expert-call/"); await pg.wait_for_timeout(500)
+        ef = pg.locator("form[data-kind=expert]").first
+        await fill(ef, "9811100002"); await ef.locator("[name=date]").fill("2027-01-15"); await ef.locator("button[type=submit]").click(); await pg.wait_for_timeout(900)
+        e5 = await evs()
+        ok(e5.count("consultation_booked") == 1 and e5.count("enquiry_form_success") == 1, f"expert-call booking fires consultation_booked {e5}")
+        await pg.goto(base + "/calculators/sip-calculator/"); await pg.wait_for_timeout(400)
+        inp = pg.locator("form.calc-form input").first
+        await inp.fill("6000"); await inp.fill("7000"); await pg.wait_for_timeout(150)
+        ok((await evs()).count("calculator_used") == 1, "calculator_used fires once per page")
         await ctx.close()
 
         # ---- CRM as founder
