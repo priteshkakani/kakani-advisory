@@ -115,7 +115,7 @@ def hub():
         <p class="crumbs"><a href="/">Home</a> / Investment plans</p><p class="eyebrow eyebrow-light">Goal-based investing</p>
         <h1>If you have a goal, there is a plan for it</h1>
         <p class="hero-lede">Pick a goal, see an illustrative fund mix and calculate the monthly amount. Pritesh then builds your actual plan with schemes that fit your risk profile, free of charge.</p>
-        <div class="hero-actions"><a class="btn btn-accent" href="#plans">Explore plans</a> <a class="btn btn-wa" href="/portfolio-review/">Already investing? Get a free review</a></div>
+        <div class="hero-actions"><a class="btn btn-accent" href="/financial-plan/" data-cta="plans-fplan">Personalise your financial plan</a> <a class="btn btn-light" href="#plans">Explore plans</a> <a class="btn btn-wa" href="/portfolio-review/">Already investing? Get a free review</a></div>
       </div></section>
       <section class="section" id="plans"><div class="wrap">
         <div class="section-head center"><p class="eyebrow">Portfolio plans</p><h2>For how long you want to invest</h2></div><div class="mini-grid">{cards("portfolio")}</div>
@@ -146,7 +146,7 @@ def portfolio_review():
         <p class="crumbs"><a href="/">Home</a> / Portfolio review</p><p class="eyebrow eyebrow-light">Free · No obligation</p>
         <h1>Free mutual fund portfolio review</h1>
         <p class="hero-lede">Find out which of your funds are doing their job and which need a closer look. Pritesh reviews your whole portfolio on a call and gives you a clear, written action plan.</p>
-        <div class="hero-actions"><a class="btn btn-accent" href="#apply" data-cta="review-hero">Book my free review</a> <a class="btn btn-wa" target="_blank" rel="noopener" href="{WA}Hi%20Pritesh%2C%20I%20would%20like%20a%20free%20portfolio%20review.">Chat on WhatsApp</a></div>
+        <div class="hero-actions"><a class="btn btn-accent" href="/portfolio-health/" data-cta="review-health">Check my portfolio health</a> <a class="btn btn-light" href="#apply" data-cta="review-hero">Book my free review</a> <a class="btn btn-wa" target="_blank" rel="noopener" href="{WA}Hi%20Pritesh%2C%20I%20would%20like%20a%20free%20portfolio%20review.">Chat on WhatsApp</a></div>
       </div></section>
       <section class="section"><div class="wrap">
         <div class="section-head center"><p class="eyebrow">What we check</p><h2>Eight checks on your portfolio</h2></div><div class="ess-grid">{grid}</div>

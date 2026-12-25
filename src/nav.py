@@ -77,7 +77,7 @@ NAV = [
   ("Goal-based plans", "/investment-plans/", [
     ("Portfolio plans", L(("/investment-plans/long-term-wealth/", "Long-term wealth"), ("/investment-plans/short-term-goals/", "Short-term goals"), ("/investment-plans/cash-management/", "Cash management"), ("/investment-plans/tax-saver/", "Tax saver (ELSS)"), ("/investment-plans/emergency-fund/", "Emergency fund"))),
     ("Life goal plans", L(("/investment-plans/child-education/", "Child education"), ("/investment-plans/retirement/", "Retirement"), ("/investment-plans/first-crore/", "My first crore"), ("/investment-plans/dream-planner/", "Dream planner"), ("/investment-plans/", "All plans"))),
-    ("Review", L(("/portfolio-review/", "Free portfolio review"), ("/calculators/goal-planner/", "Goal planner"), ("/blog/category/mf/", "Mutual fund guides"))),
+    ("Review", L(("/financial-plan/", "Personalise your financial plan"), ("/portfolio-health/", "Check my portfolio health"), ("/portfolio-review/", "Free portfolio review"), ("/calculators/goal-planner/", "Goal planner"), ("/blog/category/mf/", "Mutual fund guides"))),
   ]),
   ("Mutual funds", "/mutual-funds/", [
     ("Explore", L(("/mutual-funds/explore/", "Fund explorer (live NAV)"), ("/mutual-funds/", "Mutual funds guide"), ("/services/mutual-funds/", "Start investing"), ("/services/sip-investment/", "SIP investment"), ("/mutual-funds/daily-sip/", "Daily SIP"), ("/mutual-funds/how-to-choose-sip-funds/", "Choosing SIP funds"))),

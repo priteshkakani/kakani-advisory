@@ -13,7 +13,7 @@ EMI_HREF = "/calculators/emi-calculator/"
 CALC_TEXT = "58 free calculators: EMI, eligibility, SIP, FD, tax →"
 HUB = dict(title="Blog: Loans, EMIs, Investing, Tax and KYC Guides | Kakani Wealth", desc="Plain-language guides on EMIs, loan costs, credit scores, mutual fund KYC, PAN-Aadhaar, EPF, AIS, SIPs and FD safety, with worked examples and calculators.", lede="Loans, EMIs, investing, deposits, tax and KYC, explained by Pritesh Kakani with worked examples and calculators. General information, not personalised advice.", site="Kakani Wealth")
 AUTHOR = "Pritesh Kakani"
-CATS = [("mf", "Mutual funds"), ("insurance", "Insurance"), ("personal", "Personal loans"), ("loans", "Loans and EMIs"), ("business", "Business loans"), ("credit", "Credit score and cards"), ("money", "Money tips"), ("investing", "Investing"), ("deposits", "Deposits and safety"), ("gold", "Gold"), ("schemes", "Saving schemes"), ("tax", "Tax"), ("kyc", "KYC and documents")]
+CATS = [("mf", "Mutual funds"), ("ins-life", "Term and life insurance"), ("ins-health", "Health insurance"), ("ins-motor", "Car and bike insurance"), ("ins-other", "Travel, home and other insurance"), ("personal", "Personal loans"), ("loans", "Loans and EMIs"), ("business", "Business loans"), ("credit", "Credit score and cards"), ("money", "Money tips"), ("investing", "Investing"), ("deposits", "Deposits and safety"), ("gold", "Gold"), ("schemes", "Saving schemes"), ("tax", "Tax"), ("kyc", "KYC and documents")]
 
 A = [
  dict(slug="flat-vs-reducing-interest-rate", popular=True, cat="loans", calcs=["flat", "apr", "emi"], pick=("loan", "Personal loan"),
