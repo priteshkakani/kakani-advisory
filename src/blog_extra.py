@@ -55,3 +55,7 @@ X = {
    ("Withdrawals and advances", ["EPF allows partial withdrawals for specific needs such as medical treatment, home purchase, marriage and education, subject to service conditions. Use them sparingly; EPF is one of the safest long-term retirement savings you have."])],
    faqs=[("Why does my passbook not show this month's credit?", "Employers deposit after payroll; it can take a few weeks to reflect."), ("Can I check EPF of a previous employer?", "Yes, each member ID under your UAN has its own passbook.")]),
 }
+
+import blog_x1, blog_x2, blog_x3, blog_x4, blog_x5
+for _m in (blog_x1, blog_x2, blog_x3, blog_x4, blog_x5):
+    X.update(_m.X)

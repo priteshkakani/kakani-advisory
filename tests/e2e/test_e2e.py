@@ -169,7 +169,7 @@ async def main():
 
         # ---- blog and new calculators
         ctx = await ctx_for(b, width=1280); pg = await ctx.new_page()
-        await pg.goto(base + "/blog/"); ok(await pg.locator(".blog-card").count() >= 32, "blog hub lists all 32 articles")
+        await pg.goto(base + "/blog/"); ok(await pg.locator(".blog-card").count() >= 40, "blog hub shows popular and per-category articles")
         await pg.goto(base + "/blog/flat-vs-reducing-interest-rate/")
         ld = await pg.evaluate("[...document.querySelectorAll('script[type=\"application/ld+json\"]')].map(s=>JSON.parse(s.textContent)['@type'])")
         ok("Article" in ld and "FAQPage" in ld and await pg.locator("form.lead-form").count() == 1, f"article has Article + FAQ schema and an enquiry form {ld}")
@@ -209,11 +209,11 @@ async def main():
 
         # ---- blog sidebar, category pages, thumbnails
         ctx = await ctx_for(b, width=1280); pg = await ctx.new_page()
-        for k in ("loans", "investing", "deposits", "tax", "kyc"):
+        for k in ("personal", "loans", "business", "credit", "money", "investing", "deposits", "gold", "tax", "kyc"):
             r = await pg.goto(base + f"/blog/category/{k}/")
             ok(r.status == 200 and await pg.locator(".blog-card").count() >= 2, f"blog category page {k} lists its guides")
         await pg.goto(base + "/blog/link-pan-with-aadhaar/")
-        ok(await pg.locator(".blog-side .qb-form").count() == 1 and await pg.locator(".bs-cats li").count() == 5 and await pg.locator(".blog-body > .blog-thumb").count() == 1, "article has sidebar call-back form, categories and a thumbnail")
+        ok(await pg.locator(".blog-side .qb-form").count() == 1 and await pg.locator(".bs-cats li").count() == 10 and await pg.locator(".blog-body > .blog-thumb").count() == 1, "article has sidebar call-back form, categories and a thumbnail")
         side = pg.locator(".blog-side .qb-form")
         await side.locator("[name=phone]").fill("9876512345"); await side.locator(".qb-btn").click(); await pg.wait_for_timeout(150)
         await side.locator("[name=name]").fill("Side Test"); await side.locator("[name=consent]").check(); await side.locator(".qb-btn").click(); await pg.wait_for_timeout(900)
