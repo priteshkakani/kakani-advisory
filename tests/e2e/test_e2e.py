@@ -177,7 +177,7 @@ async def main():
         ok("14.55%" in await pg.inner_text("#calc-result"), "8% flat for 3 years converts to about 14.55% reducing")
         await pg.goto(base + "/calculators/gratuity-calculator/"); await pg.wait_for_timeout(200)
         ok("3,46,154" in await pg.inner_text("#calc-result"), "gratuity = 15/26 x salary x years")
-        await pg.goto(base + "/calculators/"); ok(await pg.locator(".calc-card").count() == 45, "calculator hub lists all 45 calculators")
+        await pg.goto(base + "/calculators/"); ok(await pg.locator(".calc-card").count() == 58, "calculator hub lists all 58 calculators")
         await pg.goto(base + "/loans/"); ok(await pg.locator("#loan-tools .other-link").count() >= 15 and await pg.locator("#loan-guides .blog-card").count() >= 8, "loans page links loan calculators and guides")
         await ctx.close()
 
@@ -219,6 +219,17 @@ async def main():
         await side.locator("[name=name]").fill("Side Test"); await side.locator("[name=consent]").check(); await side.locator(".qb-btn").click(); await pg.wait_for_timeout(900)
         lead = await pg.evaluate("Object.values(Object.fromEntries(Object.entries(window.__store).filter(([k])=>k.startsWith('leads/'))))[0] || null")
         ok(bool(lead) and lead.get("pkey") == "blog-kyc", f"sidebar lead saved and tagged with the blog category {lead and lead.get('pkey')}")
+        await ctx.close()
+
+        # ---- Groww-style calculators: content, schema, lead bar
+        ctx = await ctx_for(b, width=1280); pg = await ctx.new_page()
+        await pg.goto(base + "/calculators/salary-calculator/"); await pg.wait_for_timeout(200)
+        ok("87,867" in await pg.inner_text("#calc-result"), "salary calculator: ₹12L CTC gives about ₹87,867 a month before tax")
+        ld = await pg.evaluate("[...document.querySelectorAll('script[type=\"application/ld+json\"]')].map(s=>JSON.parse(s.textContent)['@type'])")
+        ok(await pg.locator(".calc-doc h2").count() >= 4 and "FAQPage" in ld, f"calculator page has what/how/formula/example content and FAQ schema {ld}")
+        ok(await pg.locator(".quick-bar .qb-form").count() == 1 and "acting on your result" in await pg.inner_text(".quick-bar"), "calculator page has the call-back bar")
+        await pg.goto(base + "/calculators/tds-calculator/"); await pg.wait_for_timeout(200)
+        ok("8,000" in await pg.inner_text("#calc-result"), "TDS: ₹80,000 interest, under 60, with PAN gives ₹8,000")
         await ctx.close()
 
         # ---- become a loan partner
