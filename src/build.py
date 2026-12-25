@@ -203,6 +203,10 @@ def footer():
           <a href="/#risk-profiler">Risk Profiler</a>
           <a href="/#faq">FAQs</a>
           <a href="/legal/">Legal &amp; Disclosures</a>
+          <a href="/legal/grievance-redressal/">Grievance Redressal</a>
+          <a href="/legal/fair-practices/">Fair Practices</a>
+          <a href="/legal/corporate-information/">Corporate Information</a>
+          <a href="/sitemap/">Sitemap</a>
           <a href="/#contact">Contact</a>
         </div>
         <div>
@@ -1078,4 +1082,7 @@ if __name__ == "__main__":
     import tools2
     tools2.build_all()
     old_url_redirects()
+    import seo_footer
+    seo_footer.sitemap_page()
     sitemap()
+    print('footer band on', seo_footer.inject_all(), 'pages')
