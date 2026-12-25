@@ -99,7 +99,7 @@ NAV = [
     ("Investment", L(("/calculators/sip-calculator/", "SIP calculator"), ("/calculators/step-up-sip-calculator/", "Step-up SIP"), ("/calculators/lumpsum-calculator/", "Lump sum"), ("/calculators/swp-calculator/", "SWP"), ("/calculators/fd-calculator/", "FD calculator"), ("/calculators/rd-calculator/", "RD calculator"))),
     ("Loans", L(("/calculators/emi-calculator/", "EMI calculator"), ("/calculators/home-loan-emi-calculator/", "Home loan EMI"), ("/calculators/personal-loan-emi-calculator/", "Personal loan EMI"), ("/calculators/gold-loan-calculator/", "Gold loan"), ("/calculators/flat-vs-reducing-rate-calculator/", "Flat vs reducing rate"), ("/calculators/apr-calculator/", "APR"), ("/calculators/loan-eligibility-calculator/", "Loan eligibility"), ("/loans/#prepay-calc", "Prepayment savings"), ("/loans/#bt-calc", "Balance transfer savings"), ("/bonds/#bond-calc", "Bond yield"))),
     ("Insurance", L(("/calculators/term-insurance-calculator/", "Term insurance cover"), ("/calculators/health-insurance-calculator/", "Health cover"), ("/calculators/car-insurance-calculator/", "Car insurance"), ("/calculators/bike-insurance-calculator/", "Bike insurance"), ("/calculators/idv-calculator/", "IDV calculator"))),
-    ("Planning and tax", L(("/calculators/goal-planner/", "Goal planner"), ("/calculators/retirement-calculator/", "Retirement"), ("/calculators/children-education-planner/", "Child education"), ("/calculators/income-tax-calculator/", "Income tax"), ("/calculators/ppf-calculator/", "PPF"), ("/calculators/hra-calculator/", "HRA"), ("/calculators/gst-calculator/", "GST"), ("/calculators/", "All 44 calculators"), ("/blog/", "Blog and guides"))),
+    ("Planning and tax", L(("/calculators/goal-planner/", "Goal planner"), ("/calculators/retirement-calculator/", "Retirement"), ("/calculators/children-education-planner/", "Child education"), ("/calculators/income-tax-calculator/", "Income tax"), ("/calculators/ppf-calculator/", "PPF"), ("/calculators/hra-calculator/", "HRA"), ("/calculators/gst-calculator/", "GST"), ("/calculators/", "All 45 calculators"), ("/blog/", "Blog and guides"))),
   ]),
  ]),
  ("Property", [
@@ -173,4 +173,4 @@ def calculators_hub():
         <p class="info-note" style="margin-top:1.5rem">Calculator outputs are illustrations. Assumed returns are not guaranteed, and tax results depend on your full situation.</p></div></section>
 {B.disclaimer()}
     </main>'''
-    B.write("calculators/index.html", B.page(f"44 Financial Calculators: EMI, Loans, SIP, FD, Tax | {B.SITE}", "Free EMI, home loan, personal loan, gold loan, APR, SIP, FD, PPF, EPF, HRA, GST and income tax calculators with clear assumptions.", main))
+    B.write("calculators/index.html", B.page(f"45 Financial Calculators: EMI, Loans, SIP, FD, Tax | {B.SITE}", "Free EMI, home loan, personal loan, gold loan, APR, SIP, FD, PPF, EPF, HRA, GST and income tax calculators with clear assumptions.", main))

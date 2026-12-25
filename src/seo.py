@@ -201,3 +201,10 @@ def enhance(rel, html):
                    "dateModified": TODAY, "mainEntityOfPage": url, "inLanguage": "en-IN"})
     tags = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False).replace("</", "<\\/")}</script>' for x in ld)
     return html.replace("</head>", f"    {tags}\n  </head>", 1)
+
+
+for _s, _k in ((15000, "15k"), (20000, "20k"), (25000, "25k"), (30000, "30k"), (40000, "40k"), (50000, "50k"), (75000, "75k"), (100000, "1-lakh")):
+    _l = f"₹{_s:,}".replace("₹100,000", "₹1,00,000")
+    TITLE_OVERRIDES[f"loans/personal-loan-on-{_k}-salary/index.html"] = (
+        f"Personal Loan on {_l} Salary: How Much Can You Get?",
+        f"How much personal loan you may get on a {_l} monthly salary: indicative amounts by rate and tenure, eligibility tips and documents. Information only, not an offer.")

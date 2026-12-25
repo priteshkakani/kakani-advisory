@@ -65,6 +65,7 @@ CALCS2 = [
     ("goldloan", "Gold Loan Calculator", "gold-loan-calculator", "Loans", "Estimate how much you can borrow against gold jewellery from its weight, purity, today's gold price and the lender's loan-to-value."),
     ("lamf", "Loan Against Mutual Funds Calculator", "loan-against-mutual-funds-calculator", "Loans", "Estimate the credit limit you could get by pledging equity and debt mutual fund units, and its monthly interest."),
     ("hlelig", "Home Loan Eligibility Calculator", "home-loan-eligibility-calculator", "Loans", "Estimate the home loan you may qualify for from your income, existing EMIs, rate and tenure."),
+    ("prepay", "Loan Prepayment Calculator", "loan-prepayment-calculator", "Loan costs", "See how much interest a one-time or yearly prepayment saves on a home, car or personal loan, and how much sooner the loan ends."),
     ("flat", "Flat vs Reducing Rate Calculator", "flat-vs-reducing-rate-calculator", "Loan costs", "Convert a flat interest rate into its true reducing-balance equivalent, so you can compare loan offers fairly."),
     ("apr", "APR Calculator", "apr-calculator", "Loan costs", "Find the annual percentage rate of a loan once processing and other upfront fees are included."),
     ("intrate", "Loan Interest Rate Calculator", "interest-rate-calculator", "Loan costs", "Work out the real interest rate from a loan amount, EMI and tenure."),
