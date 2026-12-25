@@ -9,7 +9,7 @@ import products as P
 
 EFFECTIVE = "10 December 2026"
 VERSION = "v1.0"
-PAGE_VERSIONS = {"privacy-policy": "v1.2", "cookie-policy": "v1.1", "data-retention": "v1.1"}
+PAGE_VERSIONS = {"privacy-policy": "v1.2", "cookie-policy": "v1.2", "data-retention": "v1.1"}
 TBC = lambda t: f'<span class="tbc">[{t}]</span>'
 
 ENTITY = f'''<div class="table-wrap"><table class="mk-table legal-ids"><tbody>
@@ -92,7 +92,8 @@ PAGES = [
           '<tr><td>Service worker cache</td><td>Cache storage</td><td>Lets pages load faster and offline</td><td>Until updated</td></tr>'
           '</tbody></table></div>'),
         S("Third parties", "The booking calendar on the Talk to Pritesh page is provided by Google and may set Google cookies when it loads. WhatsApp links open WhatsApp, which has its own privacy policy."),
-        S("Analytics and advertising", "We do not currently use analytics or advertising cookies. If we add them, they will load only after you accept them in a consent banner, and no names, phone numbers or emails will be sent to those services."),
+        S("Analytics", "We use Google Analytics 4, Google Tag Manager and Microsoft Clarity with Google Consent Mode. Before you choose, and if you choose Only essential, these tools run without cookies: Google receives anonymous, cookie-free signals (page viewed, event name, approximate region from the network, browser type), and Clarity records anonymous page interactions without setting cookies, with text you type masked. If you choose Accept analytics, they may also set analytics cookies (such as _ga, _ga_*, _clck and _clsk, kept up to 13 months) to recognise repeat visits. Events never include your name, phone number, email, amounts or other personal or financial details. You can change your choice by clearing site data, which brings the banner back."),
+        S("Advertising", "Advertising storage and ad personalisation are always off. Advertising tags (Meta Pixel, Google Ads), if we add them, load only after you choose Accept analytics."),
         S("Control", "You can clear site data in your browser settings at any time."),
     ]),
     ("risk-disclosure", "Risk Disclosure", "The main risks of the products discussed on this site.", [

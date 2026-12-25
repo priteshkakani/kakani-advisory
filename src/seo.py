@@ -12,6 +12,22 @@ SECTION_NAMES = {"loans": "Loans", "insurance": "Insurance", "mutual-funds": "Mu
 TODAY = "2026-12-10"  # date of the last content review; update when content is reviewed (keeps builds reproducible)
 
 
+TITLE_OVERRIDES = {
+    "insurance/term-insurance-self-employed/index.html": (
+        "Term Insurance for Self-Employed: Income Proof, Cover, Tips",
+        "Term insurance for self-employed people and business owners: which income proof insurers accept (ITRs, bank statements), how much cover to take, and how to protect business loans."),
+    "insurance/mediclaim-policy/index.html": (
+        "Mediclaim vs Health Insurance: Key Differences Explained",
+        "Mediclaim vs health insurance: the difference in coverage, room-rent limits, day care, pre- and post-hospitalisation, restore benefit and tax, and which one to choose."),
+    "fixed-deposits/compare-fd-rates/index.html": (
+        "FD Rates Comparison 2026: Banks, SFBs and Post Office",
+        "FD rates comparison for 2026: regular and senior citizen rates at banks, small finance banks and Post Office, each with its source and check date, plus an FD calculator."),
+    "fixed-deposits/rates/index.html": (
+        "FD Rates Comparison by Bank and NBFC, Every Tenure (2026)",
+        "Compare FD rates for every tenure across small finance banks and NBFCs, with regular and senior citizen rates from each issuer's own rate page, and a maturity calculator."),
+}
+
+
 def _text(s):
     return H.unescape(re.sub(r"<[^>]+>", "", s or "")).strip()
 
@@ -63,9 +79,17 @@ def enhance(rel, html):
     parts = rel.replace("index.html", "").strip("/").split("/")
     m = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S)
     h1 = _text(m.group(1)) if m else ""
+    # Query-matched titles for pages that already get Search impressions (GSC, Dec 2026)
+    if rel in TITLE_OVERRIDES:
+        nt, nd = TITLE_OVERRIDES[rel]
+        html = re.sub(r"<title>.*?</title>", "<title>" + H.escape(nt, quote=False) + "</title>", html, count=1, flags=re.S)
+        for pat in (r'(<meta name="description" content=")[^"]*', r'(<meta property="og:description" content=")[^"]*', r'(<meta name="twitter:description" content=")[^"]*'):
+            html = re.sub(pat, lambda m: m.group(1) + H.escape(nd), html, count=1)
+        for pat in (r'(<meta property="og:title" content=")[^"]*', r'(<meta name="twitter:title" content=")[^"]*'):
+            html = re.sub(pat, lambda m: m.group(1) + H.escape(nt), html, count=1)
     # Sharper titles where the existing one is just "X | Kakani Wealth"
     tm = re.search(r"<title>(.*?)</title>", html, re.S)
-    if tm and h1:
+    if tm and h1 and rel not in TITLE_OVERRIDES:
         t = tm.group(1)
         base = t.split(" | ")[0]
         if len(t) < 38 and len(h1) > len(base) + 6:
