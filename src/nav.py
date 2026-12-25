@@ -74,6 +74,11 @@ NAV = [
   ]),
  ]),
  ("Investment", [
+  ("Goal-based plans", "/investment-plans/", [
+    ("Portfolio plans", L(("/investment-plans/long-term-wealth/", "Long-term wealth"), ("/investment-plans/short-term-goals/", "Short-term goals"), ("/investment-plans/cash-management/", "Cash management"), ("/investment-plans/tax-saver/", "Tax saver (ELSS)"), ("/investment-plans/emergency-fund/", "Emergency fund"))),
+    ("Life goal plans", L(("/investment-plans/child-education/", "Child education"), ("/investment-plans/retirement/", "Retirement"), ("/investment-plans/first-crore/", "My first crore"), ("/investment-plans/dream-planner/", "Dream planner"), ("/investment-plans/", "All plans"))),
+    ("Review", L(("/portfolio-review/", "Free portfolio review"), ("/calculators/goal-planner/", "Goal planner"), ("/blog/category/mf/", "Mutual fund guides"))),
+  ]),
   ("Mutual funds", "/mutual-funds/", [
     ("Explore", L(("/mutual-funds/explore/", "Fund explorer (live NAV)"), ("/mutual-funds/", "Mutual funds guide"), ("/services/mutual-funds/", "Start investing"), ("/services/sip-investment/", "SIP investment"), ("/mutual-funds/daily-sip/", "Daily SIP"), ("/mutual-funds/how-to-choose-sip-funds/", "Choosing SIP funds"))),
     ("By type", L(("/mutual-funds/equity-mutual-funds/", "Equity funds"), ("/mutual-funds/debt-mutual-funds/", "Debt funds"), ("/mutual-funds/hybrid-mutual-funds/", "Hybrid funds"), ("/services/elss-tax-saving/", "ELSS tax saver"), ("/mutual-funds/index-funds-etfs/", "Index funds and ETFs"))),
@@ -152,6 +157,7 @@ def header_nav():
             body = "".join(f'<div class="m2-pane{" is-on" if i == 0 else ""}" data-p="{i}"><p class="m2-mh">{n}</p><div class="m2-cols">{_cols(c)}</div></div>' for i, (n, _, c) in enumerate(panes))
             menu = f'<div class="dd-menu mega2"><div class="m2-side">{side}</div><div class="m2-body">{body}</div></div>'
         out.append(f'<div class="nav-dd mega-dd"><button class="nav-link dd-toggle" type="button" aria-expanded="false">{label} <span class="caret">▾</span></button>{menu}</div>')
+    out.append('<a class="nav-link nav-plain nav-hot" href="/portfolio-review/">Portfolio Review</a>')
     import support
     out.append(f'<div class="nav-dd sp-dd"><button class="nav-link dd-toggle" type="button" aria-expanded="false">Support <span class="caret">▾</span></button>{support.menu()}</div>')
     return "\n          ".join(out)

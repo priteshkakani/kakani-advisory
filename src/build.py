@@ -228,6 +228,8 @@ def footer():
         </div>
         <div>
           <h2 class="footer-h">Start here</h2>
+          <a href="/investment-plans/">Goal-based investment plans</a>
+          <a href="/portfolio-review/">Free portfolio review</a>
           <a href="/start-a-sip/">Start a SIP online</a>
           <a href="/invest-lump-sum/">Invest a lump sum</a>
           <a href="/explore-fixed-deposits/">Fixed deposit options</a>
@@ -1068,5 +1070,7 @@ if __name__ == "__main__":
     campaigns.build_all()
     import blog
     blog.build_all()
+    import plans
+    plans.build_all()
     old_url_redirects()
     sitemap()

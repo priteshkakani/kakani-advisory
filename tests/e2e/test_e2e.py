@@ -213,7 +213,7 @@ async def main():
             r = await pg.goto(base + f"/blog/category/{k}/")
             ok(r.status == 200 and await pg.locator(".blog-card").count() >= 2, f"blog category page {k} lists its guides")
         await pg.goto(base + "/blog/link-pan-with-aadhaar/")
-        ok(await pg.locator(".blog-side .qb-form").count() == 1 and await pg.locator(".bs-cats li").count() == 12 and await pg.locator(".blog-body > .blog-thumb").count() == 1, "article has sidebar call-back form, categories and a thumbnail")
+        ok(await pg.locator(".blog-side .qb-form").count() == 1 and await pg.locator(".bs-cats li").count() == 13 and await pg.locator(".blog-body > .blog-thumb").count() == 1, "article has sidebar call-back form, categories and a thumbnail")
         side = pg.locator(".blog-side .qb-form")
         await side.locator("[name=phone]").fill("9876512345"); await side.locator(".qb-btn").click(); await pg.wait_for_timeout(150)
         await side.locator("[name=name]").fill("Side Test"); await side.locator("[name=consent]").check(); await side.locator(".qb-btn").click(); await pg.wait_for_timeout(900)
@@ -230,6 +230,22 @@ async def main():
         ok(await pg.locator(".quick-bar .qb-form").count() == 1 and "acting on your result" in await pg.inner_text(".quick-bar"), "calculator page has the call-back bar")
         await pg.goto(base + "/calculators/tds-calculator/"); await pg.wait_for_timeout(200)
         ok("8,000" in await pg.inner_text("#calc-result"), "TDS: ₹80,000 interest, under 60, with PAN gives ₹8,000")
+        await ctx.close()
+
+        # ---- goal-based plans and portfolio review
+        ctx = await ctx_for(b, width=1440); pg = await ctx.new_page()
+        await pg.goto(base + "/"); ok(await pg.locator('#primary-nav > a[href="/portfolio-review/"]').is_visible() and await pg.locator('#primary-nav a[href="/investment-plans/"]').count() >= 1, "Portfolio Review tab visible; plans in the Investment menu")
+        over = await pg.evaluate("(()=>{const h=document.querySelector('.header-inner');const r=h.getBoundingClientRect();return [...h.querySelectorAll('a,button')].filter(e=>e.offsetParent&&!e.closest('.dd-menu')).some(e=>e.getBoundingClientRect().right>r.right+1)})()")
+        ok(not over, "header still fits at 1440px")
+        await pg.goto(base + "/investment-plans/"); ok(await pg.locator(".plan-card").count() == 9, "nine goal-based plans listed")
+        await pg.goto(base + "/investment-plans/first-crore/"); await pg.wait_for_timeout(250)
+        ok(await pg.locator(".pm-bar span").count() >= 3 and len((await pg.inner_text("#calc-result")).strip()) > 0 and await pg.locator("form.lead-form").count() == 1, "plan page shows mix, a working calculator and a form")
+        await pg.goto(base + "/portfolio-review/"); await pg.wait_for_timeout(250)
+        await pg.locator(".pr-q input").nth(0).check(); await pg.locator(".pr-q input").nth(1).check(); await pg.locator(".pr-q input").nth(2).check()
+        ok("likely benefit" in await pg.inner_text("#pr-score"), "portfolio self-check scores the answers")
+        await fill(pg.locator("form.lead-form")); await pg.locator("form.lead-form button[type=submit]").click(); await pg.wait_for_timeout(900)
+        lead = await pg.evaluate("Object.values(Object.fromEntries(Object.entries(window.__store).filter(([k])=>k.startsWith('leads/'))))[0] || null")
+        ok(bool(lead) and lead.get("pkey") == "portfolio-review", f"portfolio review request saves a lead {lead and lead.get('pkey')}")
         await ctx.close()
 
         # ---- become a loan partner
