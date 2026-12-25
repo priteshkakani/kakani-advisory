@@ -9,6 +9,9 @@ import build as B
 import market as M
 
 DATE = "2026-12-25"
+EMI_HREF = "/calculators/emi-calculator/"
+CALC_TEXT = "58 free calculators: EMI, eligibility, SIP, FD, tax →"
+HUB = dict(title="Blog: Loans, EMIs, Investing, Tax and KYC Guides | Kakani Wealth", desc="Plain-language guides on EMIs, loan costs, credit scores, mutual fund KYC, PAN-Aadhaar, EPF, AIS, SIPs and FD safety, with worked examples and calculators.", lede="Loans, EMIs, investing, deposits, tax and KYC, explained by Pritesh Kakani with worked examples and calculators. General information, not personalised advice.", site="Kakani Wealth")
 AUTHOR = "Pritesh Kakani"
 CATS = [("mf", "Mutual funds"), ("insurance", "Insurance"), ("personal", "Personal loans"), ("loans", "Loans and EMIs"), ("business", "Business loans"), ("credit", "Credit score and cards"), ("money", "Money tips"), ("investing", "Investing"), ("deposits", "Deposits and safety"), ("gold", "Gold"), ("tax", "Tax"), ("kyc", "KYC and documents")]
 
@@ -382,7 +385,7 @@ def sidebar(pkey="blog", current=None):
               <p class="qb-note">No fee. We never ask for OTPs, PAN or bank details.</p>
             </form>
           </div>
-          <a class="bs-card bs-emi" href="/calculators/emi-calculator/" data-cta="blog-emi"><b>Check your EMI now</b><span>45 free calculators: EMI, eligibility, SIP, FD, tax →</span></a>
+          <a class="bs-card bs-emi" href="{EMI_HREF}" data-cta="blog-emi"><b>Check your EMI now</b><span>{CALC_TEXT}</span></a>
           <div class="bs-card"><p class="bs-t">Categories</p><ul class="bs-cats">{cats}</ul></div>
           <div class="bs-card"><p class="bs-t">Popular guides</p><ul class="bs-pop">{pop}</ul></div>
         </aside>'''
@@ -445,7 +448,7 @@ def article(a):
       {('<section class="section alt"><div class="wrap"><div class="section-head center"><h2>Read next</h2></div><div class="blog-grid">' + more + '</div></div></section>') if more else ''}
 {B.disclaimer()}
     </main>'''
-    html = B.page(a["title"] + " | Kakani Wealth" if len(a["title"]) < 50 else a["title"], a["desc"], main)
+    html = B.page(a["title"] + " | " + HUB["site"] if len(a["title"]) < 50 else a["title"], a["desc"], main)
     html = html.replace("</head>", '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + "</script>\n</head>", 1)
     B.write(f"blog/{a['slug']}/index.html", html)
 
@@ -458,11 +461,11 @@ def hub():
         its = [a for a in latest if a["cat"] == k][:6]
         secs += f'<h2 class="calc-group"><a href="/blog/category/{k}/">{n}</a></h2><div class="blog-grid">' + "".join(card(a) for a in its) + f'</div><p class="blog-more"><a href="/blog/category/{k}/">All {sum(1 for a in A if a["cat"] == k)} {n.lower()} articles →</a></p>'
     main = f'''    <main>
-{M.hero("Blog", "Plain answers to money questions", "Loans, EMIs, investing, deposits, tax and KYC, explained by Pritesh Kakani with worked examples and calculators. General information, not personalised advice.", [("Blog", None)], "#articles", "Read the articles")}
+{M.hero("Blog", "Plain answers to money questions" if HUB["site"] == "Kakani Wealth" else "Property guides in plain language", HUB["lede"], [("Blog", None)], "#articles", "Read the articles")}
       <section class="section" id="articles"><div class="wrap blog-layout"><div>{secs}</div>{sidebar("blog")}</div></section>
 {B.disclaimer()}
     </main>'''
-    B.write("blog/index.html", B.page("Blog: Loans, EMIs, Investing, Tax and KYC Guides | Kakani Wealth", "Plain-language guides on EMIs, loan costs, credit scores, mutual fund KYC, PAN-Aadhaar, EPF, AIS, SIPs and FD safety, with worked examples and calculators.", main))
+    B.write("blog/index.html", B.page(HUB["title"], HUB["desc"], main))
     for k, n in CATS:
         items = [a for a in A if a["cat"] == k]
         main = f'''    <main>
@@ -470,7 +473,7 @@ def hub():
       <section class="section" id="articles"><div class="wrap blog-layout"><div>{chips}<div class="blog-grid">{"".join(card(a) for a in items)}</div></div>{sidebar("blog-" + k, k)}</div></section>
 {B.disclaimer()}
     </main>'''
-        B.write(f"blog/category/{k}/index.html", B.page(f"{n}: Guides and Explainers | Kakani Wealth Blog", f"{len(items)} plain-language guides on {n.lower()} from Kakani Wealth, with worked examples, calculators and a free call back.", main))
+        B.write(f"blog/category/{k}/index.html", B.page(f"{n}: Guides and Explainers | {HUB['site']} Blog", f"{len(items)} plain-language guides on {n.lower()} from {HUB['site']}, with worked examples, calculators and a free call back.", main))
 
 
 def build_all():

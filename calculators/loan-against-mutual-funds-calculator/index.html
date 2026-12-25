@@ -36,7 +36,8 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Kakani Wealth" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-      <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://kakaniwealth.com/"}, {"@type": "ListItem", "position": 2, "name": "Calculators", "item": "https://kakaniwealth.com/calculators/"}, {"@type": "ListItem", "position": 3, "name": "Loan Against Mutual Funds Calculator", "item": "https://kakaniwealth.com/calculators/loan-against-mutual-funds-calculator/"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do my units keep earning?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, they stay invested but pledged."}}, {"@type": "Question", "name": "What is a margin call?", "acceptedAnswer": {"@type": "Answer", "text": "If values fall, you must add security or repay part."}}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://kakaniwealth.com/"}, {"@type": "ListItem", "position": 2, "name": "Calculators", "item": "https://kakaniwealth.com/calculators/"}, {"@type": "ListItem", "position": 3, "name": "Loan Against Mutual Funds Calculator", "item": "https://kakaniwealth.com/calculators/loan-against-mutual-funds-calculator/"}]}</script>
   </head>
   <body data-calc="lamf">
     <div class="topbar">
@@ -116,6 +117,18 @@
             <div class="calc-result" id="calc-result" aria-live="polite"></div>
           </div>
           <p class="disclaimer">Calculators are for illustration only. Assumed rates of return are not guaranteed and do not reflect any scheme's past or future performance.</p>
+        </div>
+      </section>
+      <section class="section"><div class="wrap narrow blog-body calc-doc">
+        <h2>What is the Loan Against Mutual Funds Calculator?</h2><p>Estimate the credit limit available by pledging mutual fund units and the monthly interest if you use it fully.</p>
+        <h2>How to use it</h2><ol><li>Move the sliders to enter your numbers.</li><li>Read the result and breakdown; it updates instantly.</li><li>Tap "Discuss this on WhatsApp" to ask Pritesh about your result, or request a call back below.</li></ol>
+        <h2>Formula</h2><ul><li><code>Limit = equity fund value × equity LTV + debt fund value × debt LTV</code></li></ul>
+        <h2>Example</h2><p>₹10 lakh in equity funds at 50% LTV gives a ₹5 lakh limit; at 10.5%, full use costs about ₹4,375 a month in interest.</p>
+      </div></section>
+      <section class="section faq">
+        <div class="wrap narrow">
+          <div class="section-head center"><p class="eyebrow">FAQs</p><h2>Frequently asked questions</h2></div>
+          <details><summary>Do my units keep earning?</summary><p>Yes, they stay invested but pledged.</p></details><details><summary>What is a margin call?</summary><p>If values fall, you must add security or repay part.</p></details>
         </div>
       </section>
 
@@ -263,7 +276,7 @@
 
     <script>window.KW_PRODUCT_DEFAULTS={"products": {"mf": {"status": "ACTIVE", "partner": ""}, "pms": {"status": "ACTIVE", "partner": ""}, "bonds": {"status": "ENQUIRY_ONLY", "partner": ""}, "cfd": {"status": "ENQUIRY_ONLY", "partner": ""}, "sif": {"status": "COMING_SOON", "partner": ""}, "aif": {"status": "COMING_SOON", "partner": ""}, "nps": {"status": "COMING_SOON", "partner": ""}, "bankfd": {"status": "INFORMATION_ONLY", "partner": ""}, "loans": {"status": "ENQUIRY_ONLY", "partner": ""}, "ins": {"status": "ENQUIRY_ONLY", "partner": ""}, "cards": {"status": "INFORMATION_ONLY", "partner": ""}, "score": {"status": "INFORMATION_ONLY", "partner": ""}}, "label": {"ACTIVE": "Available through Kakani Wealth", "PARTNER_ENABLED": "Available via an authorised partner", "ENQUIRY_ONLY": "Enquiry only", "INFORMATION_ONLY": "Information only", "COMING_SOON": "Coming soon", "DISABLED": "Not available"}, "short": {"ACTIVE": "Available now", "PARTNER_ENABLED": "Via partner", "ENQUIRY_ONLY": "Enquiry only", "INFORMATION_ONLY": "Information only", "COMING_SOON": "Coming soon", "DISABLED": "Not available"}, "css": {"ACTIVE": "active", "PARTNER_ENABLED": "partner", "ENQUIRY_ONLY": "enquiry", "INFORMATION_ONLY": "info", "COMING_SOON": "soon", "DISABLED": "disabled"}};</script>
     <script src="/assets/analytics.js?v=7a6cfb6e" defer></script>
-    <script src="/script.js?v=b2dc9c07" defer></script>
+    <script src="/script.js?v=73492f40" defer></script>
     <script src="/assets/firebase-config.js?v=a0f88e2c" defer></script>
     <script type="module" src="/assets/auth.js?v=4bd54e22"></script>
     <script src="/assets/bot.js?v=9493d281" defer></script>

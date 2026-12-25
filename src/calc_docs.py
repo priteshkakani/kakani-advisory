@@ -88,3 +88,7 @@ D = {
    formula=["Taxable income = gross income − exemptions and deductions allowed in the regime", "Tax = slab tax − rebate + cess (and surcharge if applicable)"], example="Enter your salary and deductions to see both regimes side by side.",
    faqs=[("Can I switch regimes every year?", "Salaried individuals can usually choose each year when filing."), ("Is the standard deduction available in both?", "Yes, at different amounts.")]),
 }
+
+import calc_docs2 as _d2
+for _k, _v in _d2.D.items():
+    D.setdefault(_k, _v)
