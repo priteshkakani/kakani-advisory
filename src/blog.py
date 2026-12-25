@@ -10,7 +10,7 @@ import market as M
 
 DATE = "2026-12-25"
 AUTHOR = "Pritesh Kakani"
-CATS = [("personal", "Personal loans"), ("loans", "Loans and EMIs"), ("business", "Business loans"), ("credit", "Credit score and cards"), ("money", "Money tips"), ("investing", "Investing"), ("deposits", "Deposits and safety"), ("gold", "Gold"), ("tax", "Tax"), ("kyc", "KYC and documents")]
+CATS = [("mf", "Mutual funds"), ("insurance", "Insurance"), ("personal", "Personal loans"), ("loans", "Loans and EMIs"), ("business", "Business loans"), ("credit", "Credit score and cards"), ("money", "Money tips"), ("investing", "Investing"), ("deposits", "Deposits and safety"), ("gold", "Gold"), ("tax", "Tax"), ("kyc", "KYC and documents")]
 
 A = [
  dict(slug="flat-vs-reducing-interest-rate", popular=True, cat="loans", calcs=["flat", "apr", "emi"], pick=("loan", "Personal loan"),
@@ -338,8 +338,8 @@ A = [
   faqs=[("Does a nominee become the owner?", "The nominee receives the units; legal heirs' claims are governed by succession law and any will."), ("Can I nominate someone who is not a relative?", "Yes, nomination does not need to be a relative.")]),
 ]
 
-import blog_p1, blog_p2, blog_p3, blog_p4, blog_p5
-A = A + blog_p1.ARTS + blog_p2.ARTS + blog_p3.ARTS + blog_p4.ARTS + blog_p5.ARTS
+import blog_p1, blog_p2, blog_p3, blog_p4, blog_p5, blog_mf, blog_ins
+A = A + blog_mf.ARTS + blog_ins.ARTS + blog_p1.ARTS + blog_p2.ARTS + blog_p3.ARTS + blog_p4.ARTS + blog_p5.ARTS
 
 CALCN = None
 
