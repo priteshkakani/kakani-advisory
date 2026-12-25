@@ -61,7 +61,7 @@ def nav():
         ("Partner with us", [("/partner-with-us/", "Channel partners"), ("/partner-with-us/", "Home loan DSAs"), ("/partner-with-us/", "Interior designers"), ("/partner-with-us/", "Service vendors")]),
         ("Owners and builders", [("/property/post/", "Post property FREE"), ("/property/rera-check/", "RERA check guide"), ("/property/manage/", "Property management")]),
     ])
-    res = ("Resources", "/tools/", [
+    res = ("Tools", "/tools/", [
         ("Calculators", [("/calculators/stamp-duty-calculator/", "Stamp duty"), ("/calculators/home-loan-emi-calculator/", "Home loan EMI"), ("/calculators/home-loan-eligibility-calculator/", "Home loan eligibility"), ("/calculators/area-converter/", "Area converter"), ("/calculators/carpet-area-calculator/", "Carpet area"), ("/calculators/capital-gains-calculator/", "Capital gains"), ("/calculators/rental-yield-calculator/", "Rental yield"), ("/tools/", "All tools")]),
         ("Guides", [("/blog/home-buying-process-india/", "Home buying process"), ("/blog/property-documents-checklist/", "Documents checklist"), ("/blog/stamp-duty-and-registration-charges/", "Stamp duty explained"), ("/blog/rent-agreement-guide/", "Rent agreement guide"), ("/blog/nri-buying-property-india/", "NRI guide"), ("/blog/", "Property blog")]),
     ])
@@ -72,6 +72,7 @@ def nav():
         body = "".join(f'<div class="mega-col"><p class="mega-h">{h}</p>' + "".join(f'<a href="{u}">{t}</a>' for u, t in items if u != "/property/" and not (name in ("Tools", "Finance") and "interiors" in u)) + "</div>" for h, items in cols)
         out.append(f'<div class="nav-dd mega-dd"><button class="nav-link dd-toggle" type="button" aria-expanded="false">{label} <span class="caret">▾</span></button>'
                    f'<div class="dd-menu mega cols-{len(cols)}">{body}</div></div>')
+    out.insert(len(out) - 1, '<a class="nav-link kh-blog-link" href="/blog/">Blog</a>')
     return "\n          ".join(out)
 
 
