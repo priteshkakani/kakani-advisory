@@ -65,6 +65,19 @@ CALCS2 = [
     ("goldloan", "Gold Loan Calculator", "gold-loan-calculator", "Loans", "Estimate how much you can borrow against gold jewellery from its weight, purity, today's gold price and the lender's loan-to-value."),
     ("lamf", "Loan Against Mutual Funds Calculator", "loan-against-mutual-funds-calculator", "Loans", "Estimate the credit limit you could get by pledging equity and debt mutual fund units, and its monthly interest."),
     ("hlelig", "Home Loan Eligibility Calculator", "home-loan-eligibility-calculator", "Loans", "Estimate the home loan you may qualify for from your income, existing EMIs, rate and tenure."),
+    ("mfret", "Mutual Fund Returns Calculator", "mutual-fund-returns-calculator", "Investing and goals", "Estimate the returns on a mutual fund SIP or lump sum at an assumed rate, with invested amount and gains."),
+    ("sipret", "SIP Return (XIRR) Calculator", "xirr-calculator", "Investing and goals", "Find the annualised return (XIRR) on your SIP from the monthly amount, months invested and current value."),
+    ("stockavg", "Stock Average Calculator", "stock-average-calculator", "Investing and goals", "Work out your average buy price and break-even after buying the same share at different prices."),
+    ("brokerage", "Brokerage Calculator", "brokerage-calculator", "Investing and goals", "Estimate brokerage, STT, exchange charges, stamp duty, GST and DP charges on an equity delivery trade, and your net profit."),
+    ("roi", "ROI Calculator", "roi-calculator", "Interest", "Calculate return on investment and the annualised return (CAGR) from the amount invested, amount returned and period."),
+    ("inflation", "Inflation Calculator", "inflation-calculator", "Interest", "See what today's costs will be in future years, and how much today's money will be worth, at any inflation rate."),
+    ("salary", "Salary Calculator (CTC to In-Hand)", "salary-calculator", "Tax and savings", "Convert CTC to monthly take-home salary after bonus, employer and employee PF, professional tax and other deductions."),
+    ("tds", "TDS on FD Interest Calculator", "tds-calculator", "Tax and savings", "Estimate TDS a bank may deduct on FD and RD interest, with the threshold for regular and senior citizen depositors."),
+    ("nps", "NPS Calculator", "nps-calculator", "Tax and savings", "Estimate your National Pension System corpus at 60, the lump sum you can withdraw and the monthly pension from the annuity."),
+    ("apy", "Atal Pension Yojana Calculator", "apy-calculator", "Tax and savings", "Find the monthly APY contribution for a guaranteed pension of ₹1,000 to ₹5,000 from age 60, based on your joining age."),
+    ("nsc", "NSC Calculator", "nsc-calculator", "Tax and savings", "Calculate the 5-year maturity value of National Savings Certificates at the current rate."),
+    ("scss", "Senior Citizens Savings Scheme Calculator", "scss-calculator", "Tax and savings", "Calculate quarterly and total interest from the Senior Citizens Savings Scheme (SCSS) over 5 years."),
+    ("pomis", "Post Office Monthly Income Scheme Calculator", "post-office-mis-calculator", "Tax and savings", "Calculate monthly income from the Post Office Monthly Income Scheme (POMIS) for single or joint accounts."),
     ("prepay", "Loan Prepayment Calculator", "loan-prepayment-calculator", "Loan costs", "See how much interest a one-time or yearly prepayment saves on a home, car or personal loan, and how much sooner the loan ends."),
     ("flat", "Flat vs Reducing Rate Calculator", "flat-vs-reducing-rate-calculator", "Loan costs", "Convert a flat interest rate into its true reducing-balance equivalent, so you can compare loan offers fairly."),
     ("apr", "APR Calculator", "apr-calculator", "Loan costs", "Find the annual percentage rate of a loan once processing and other upfront fees are included."),
@@ -699,6 +712,21 @@ CALC_INFO = {
 }
 
 
+def _calc_doc(key, name):
+    import calc_docs, market as M, html as H
+    d = calc_docs.D.get(key)
+    if not d: return ""
+    e = H.escape
+    f = "".join(f"<li><code>{e(x)}</code></li>" for x in d["formula"])
+    return (f'''      <section class="section"><div class="wrap narrow blog-body calc-doc">
+        <h2>What is the {e(name)}?</h2><p>{e(d["what"])}</p>
+        <h2>How to use it</h2><ol><li>Move the sliders to enter your numbers.</li><li>Read the result and breakdown; it updates instantly.</li><li>Tap "Discuss this on WhatsApp" to ask Pritesh about your result, or request a call back below.</li></ol>
+        <h2>Formula</h2><ul>{f}</ul>
+        <h2>Example</h2><p>{e(d["example"])}</p>
+      </div></section>
+''' + M.faq_block(d["faqs"]))
+
+
 def calc_page(key):
     ALL = CALCS + [(k, n) for k, n, *_ in CALCS2]
     name = dict(ALL)[key]
@@ -722,6 +750,7 @@ def calc_page(key):
           <p class="disclaimer">Calculators are for illustration only. Assumed rates of return are not guaranteed and do not reflect any scheme's past or future performance.</p>
         </div>
       </section>
+{_calc_doc(key, name)}
       <section class="section alt">
         <div class="wrap">
           <div class="section-head center"><p class="eyebrow">More Tools</p><h2>Other calculators</h2></div>
