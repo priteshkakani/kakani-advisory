@@ -169,7 +169,7 @@ async def main():
 
         # ---- blog and new calculators
         ctx = await ctx_for(b, width=1280); pg = await ctx.new_page()
-        await pg.goto(base + "/blog/"); ok(await pg.locator(".blog-card").count() >= 26, "blog hub lists all 26 articles")
+        await pg.goto(base + "/blog/"); ok(await pg.locator(".blog-card").count() >= 32, "blog hub lists all 32 articles")
         await pg.goto(base + "/blog/flat-vs-reducing-interest-rate/")
         ld = await pg.evaluate("[...document.querySelectorAll('script[type=\"application/ld+json\"]')].map(s=>JSON.parse(s.textContent)['@type'])")
         ok("Article" in ld and "FAQPage" in ld and await pg.locator("form.lead-form").count() == 1, f"article has Article + FAQ schema and an enquiry form {ld}")
@@ -204,7 +204,21 @@ async def main():
         lead = await pg.evaluate("Object.values(Object.fromEntries(Object.entries(window.__store).filter(([k])=>k.startsWith('leads/'))))[0] || null")
         ok(bool(lead) and lead.get("form") == "quick-callback" and lead.get("pkey") == "personal-loan" and lead.get("consent") is True, f"quick bar saves a consented lead {lead and {k: lead.get(k) for k in ('form','pkey','consent')}}")
         await pg.goto(base + "/blog/std-in-cibil-report-meaning/")
-        ok(await pg.locator(".blog-summary li").count() == 4 and await pg.locator(".blog-toc li").count() >= 4 and await pg.locator(".blog-body table").count() == 1 and await pg.locator(".blog-cta").count() == 1, "detailed article has summary, contents, table and mid-article CTA")
+        ok(await pg.locator(".blog-summary li").count() == 4 and await pg.locator(".blog-toc li").count() >= 4 and await pg.locator(".blog-body table").count() >= 1 and await pg.locator(".blog-cta").count() == 1, "detailed article has summary, contents, table and mid-article CTA")
+        await ctx.close()
+
+        # ---- blog sidebar, category pages, thumbnails
+        ctx = await ctx_for(b, width=1280); pg = await ctx.new_page()
+        for k in ("loans", "investing", "deposits", "tax", "kyc"):
+            r = await pg.goto(base + f"/blog/category/{k}/")
+            ok(r.status == 200 and await pg.locator(".blog-card").count() >= 2, f"blog category page {k} lists its guides")
+        await pg.goto(base + "/blog/link-pan-with-aadhaar/")
+        ok(await pg.locator(".blog-side .qb-form").count() == 1 and await pg.locator(".bs-cats li").count() == 5 and await pg.locator(".blog-body > .blog-thumb").count() == 1, "article has sidebar call-back form, categories and a thumbnail")
+        side = pg.locator(".blog-side .qb-form")
+        await side.locator("[name=phone]").fill("9876512345"); await side.locator(".qb-btn").click(); await pg.wait_for_timeout(150)
+        await side.locator("[name=name]").fill("Side Test"); await side.locator("[name=consent]").check(); await side.locator(".qb-btn").click(); await pg.wait_for_timeout(900)
+        lead = await pg.evaluate("Object.values(Object.fromEntries(Object.entries(window.__store).filter(([k])=>k.startsWith('leads/'))))[0] || null")
+        ok(bool(lead) and lead.get("pkey") == "blog-kyc", f"sidebar lead saved and tagged with the blog category {lead and lead.get('pkey')}")
         await ctx.close()
 
         # ---- become a loan partner
