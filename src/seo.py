@@ -74,6 +74,24 @@ def enhance(rel, html):
     if rel.startswith(NOINDEX) and 'name="robots"' not in html:
         html = html.replace("<title>", '<meta name="robots" content="noindex, follow" />\n    <title>', 1)
     html = fix_headings(html)
+    _top = rel.split("/")[0]
+    _ESS_MAP = {"services/sip-investment/index.html": ("mutual-funds", "sip"), "services/elss-tax-saving/index.html": ("mutual-funds", "elss"),
+                "services/bonds-fds/index.html": ("bonds", "bonds"), "bonds/bonds-in-india/index.html": ("bonds", "bonds"),
+                "mutual-funds/explore/index.html": ("mutual-funds", "explore")}
+    _parts = rel.split("/")
+    _key = _ESS_MAP.get(rel) or ((_top, _parts[1]) if _top in ("insurance", "loans") and len(_parts) == 3 and _parts[1] not in ("compare-insurers", "check-eligibility", "business-loan-offers") else None)
+    if _key and 'id="essentials"' not in html and 'id="at-a-glance"' not in html and "</main>" in html:
+        import essentials as _E
+        _nm = _text((re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S) or [None, ""])[1]).split(":")[0][:60] or "this product"
+        _blk = _E.block(_key[0], _key[1], _nm)
+        _i = html.find('<section class="section faq')
+        html = (html[:_i] + _blk + html[_i:]) if _i > 0 else html.replace("</main>", _blk + "    </main>", 1)
+    if _top in ("mutual-funds", "fixed-deposits", "bonds", "insurance", "loans", "services", "investments", "nps") and rel.count("/") >= 1 and 'class="m-sticky"' not in html and "</main>" in html:
+        import intents as _IN
+        href = "#apply" if 'id="apply"' in html else "/expert-call/"
+        nm = (re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S) or [None, "an investment"])[1]
+        nm = _text(nm).split(":")[0][:60]
+        html = html.replace("</main>", "</main>\n    " + _IN.sticky(href, "Hi Pritesh, I have a question about " + nm + "."), 1)
     if rel == "index.html" or rel.startswith(NOINDEX):
         return html
     parts = rel.replace("index.html", "").strip("/").split("/")
