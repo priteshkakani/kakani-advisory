@@ -248,6 +248,7 @@
           form: "kakani-bot", page: document.title.split(" | ")[0],
         });
       } catch (e) { res = { ok: false }; }
+      if (res.ok && window.kwEventOnce) { window.kwEventOnce("enquiry_form_success", ref, { form: "kakani-bot", product: String(f.product || "").slice(0, 40) }); window.kwEventOnce("generate_lead", ref, { form: "kakani-bot" }); }
       say(res.ok
         ? `Thanks, ${esc(d.name.split(" ")[0])}! Your request is saved. Reference <b>${ref}</b>. A real person will contact you, usually within one working day. WhatsApp is optional:<br>
         <a class="kwbot-wa" href="${url}" target="_blank" rel="noopener noreferrer">Continue on WhatsApp</a>`
