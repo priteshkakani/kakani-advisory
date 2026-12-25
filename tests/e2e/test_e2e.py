@@ -169,7 +169,7 @@ async def main():
 
         # ---- blog and new calculators
         ctx = await ctx_for(b, width=1280); pg = await ctx.new_page()
-        await pg.goto(base + "/blog/"); ok(await pg.locator(".blog-card").count() == 18, "blog hub lists 18 articles")
+        await pg.goto(base + "/blog/"); ok(await pg.locator(".blog-card").count() >= 26, "blog hub lists all 26 articles")
         await pg.goto(base + "/blog/flat-vs-reducing-interest-rate/")
         ld = await pg.evaluate("[...document.querySelectorAll('script[type=\"application/ld+json\"]')].map(s=>JSON.parse(s.textContent)['@type'])")
         ok("Article" in ld and "FAQPage" in ld and await pg.locator("form.lead-form").count() == 1, f"article has Article + FAQ schema and an enquiry form {ld}")
@@ -189,6 +189,22 @@ async def main():
         await pg.goto(base + "/calculators/loan-prepayment-calculator/"); await pg.wait_for_timeout(200)
         href = await pg.get_attribute(".calc-wa", "href")
         ok(href and "wa.me/918618302179" in href and "Interest%20saved" in href, "calculator result can be shared to WhatsApp with the result in the message")
+        await ctx.close()
+
+        # ---- quick call-back bar on loan pages (mobile first, then name + consent)
+        ctx = await ctx_for(b, width=1280); pg = await ctx.new_page(); await pg.goto(base + "/loans/personal-loan/"); await pg.wait_for_timeout(250)
+        qb = pg.locator(".quick-bar form")
+        ok(await qb.count() == 1 and "free call back" in (await pg.inner_text(".quick-bar")).lower(), "loan page shows the mobile-number call-back bar")
+        await qb.locator("[name=phone]").fill("123"); await qb.locator(".qb-btn").click(); await pg.wait_for_timeout(150)
+        ok("valid 10-digit" in await pg.inner_text(".quick-bar"), "quick bar rejects an invalid mobile")
+        await qb.locator("[name=phone]").fill("9876501234"); await qb.locator(".qb-btn").click(); await pg.wait_for_timeout(200)
+        n0 = await pg.evaluate("Object.keys(window.__store).filter(k=>k.startsWith('leads/')).length")
+        ok(await qb.locator(".qb-step2").is_visible() and n0 == 0, "step 1 only reveals name and consent; nothing saved yet")
+        await qb.locator("[name=name]").fill("Quick Test"); await qb.locator("[name=consent]").check(); await qb.locator(".qb-btn").click(); await pg.wait_for_timeout(900)
+        lead = await pg.evaluate("Object.values(Object.fromEntries(Object.entries(window.__store).filter(([k])=>k.startsWith('leads/'))))[0] || null")
+        ok(bool(lead) and lead.get("form") == "quick-callback" and lead.get("pkey") == "personal-loan" and lead.get("consent") is True, f"quick bar saves a consented lead {lead and {k: lead.get(k) for k in ('form','pkey','consent')}}")
+        await pg.goto(base + "/blog/std-in-cibil-report-meaning/")
+        ok(await pg.locator(".blog-summary li").count() == 4 and await pg.locator(".blog-toc li").count() >= 4 and await pg.locator(".blog-body table").count() == 1 and await pg.locator(".blog-cta").count() == 1, "detailed article has summary, contents, table and mid-article CTA")
         await ctx.close()
 
         # ---- become a loan partner
