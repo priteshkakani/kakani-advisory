@@ -5,7 +5,7 @@ import json
 import re
 
 GUIDE_ROOTS = ("loans", "insurance", "mutual-funds", "bonds", "fixed-deposits", "credit-cards", "credit-score", "services", "learn", "nps")
-NOINDEX = ("404.html", "offline/", "admin/", "login/", "account/", "partner-portal/")
+NOINDEX = ("lp/", "404.html", "offline/", "admin/", "login/", "account/", "partner-portal/")
 SECTION_NAMES = {"loans": "Loans", "insurance": "Insurance", "mutual-funds": "Mutual Funds", "bonds": "Bonds", "fixed-deposits": "Fixed Deposits",
                  "credit-cards": "Credit Cards", "credit-score": "Credit Score", "services": "Services", "calculators": "Calculators", "legal": "Legal",
                  "learn": "Learn", "investments": "Investments", "nps": "NPS", "about": "About", "raipur": "Raipur", "dhamtari": "Dhamtari"}
@@ -15,16 +15,38 @@ TODAY = "2026-12-10"  # date of the last content review; update when content is 
 TITLE_OVERRIDES = {
     "insurance/term-insurance-self-employed/index.html": (
         "Term Insurance for Self-Employed: Income Proof, Cover, Tips",
-        "Term insurance for self-employed people and business owners: which income proof insurers accept (ITRs, bank statements), how much cover to take, and how to protect business loans."),
+        "Term insurance for self-employed people and business owners: income proof insurers accept (ITRs, bank statements), how much cover to take and protecting business loans."),
     "insurance/mediclaim-policy/index.html": (
         "Mediclaim vs Health Insurance: Key Differences Explained",
-        "Mediclaim vs health insurance: the difference in coverage, room-rent limits, day care, pre- and post-hospitalisation, restore benefit and tax, and which one to choose."),
+        "Mediclaim vs health insurance: the difference in coverage, room-rent limits, day care, pre- and post-hospitalisation, restore benefit and tax."),
     "fixed-deposits/compare-fd-rates/index.html": (
         "FD Rates Comparison 2026: Banks, SFBs and Post Office",
-        "FD rates comparison for 2026: regular and senior citizen rates at banks, small finance banks and Post Office, each with its source and check date, plus an FD calculator."),
+        "FD rates comparison for 2026: regular and senior citizen rates at banks, small finance banks and Post Office, with source and check date, plus an FD calculator."),
     "fixed-deposits/rates/index.html": (
         "FD Rates Comparison by Bank and NBFC, Every Tenure (2026)",
         "Compare FD rates for every tenure across small finance banks and NBFCs, with regular and senior citizen rates from each issuer's own rate page, and a maturity calculator."),
+    "index.html": ("Mutual Fund Distributor India: SIP, PMS, Bonds | Kakani Wealth",
+        "AMFI-registered mutual fund distributor (ARN-373766) serving clients across India: start a SIP online, invest a lump sum, compare FDs and bonds, and explore PMS, with a real person to help."),
+    "services/mutual-funds/index.html": ("AMFI-Registered Mutual Fund Distributor in India (ARN-373766)",
+        "Invest in mutual funds through an AMFI-registered distributor: SIPs and lump sums in regular plans, help with KYC and scheme documents, and clear disclosure of how we are paid."),
+    "explore-fixed-deposits/index.html": ("Fixed Deposit Options 2026: Compare Bank and SFB FDs",
+        "Compare fixed deposit options across banks and small finance banks: regular and senior citizen rates with source and check date, DICGC cover, tax and premature withdrawal rules."),
+    "bonds/corporate-bonds/index.html": ("Corporate Bonds in India: Ratings, Yields, Risks, How to Buy",
+        "Corporate bonds and NCDs in India: how credit ratings, yields and coupons work, the risks of default and illiquidity, and where to buy through SEBI-registered platforms."),
+    "compare-home-loans/index.html": ("Home Loan Help: Compare Rates, Fees, Tenure and Eligibility",
+        "Home loan help before you apply: compare floating rates, processing fees, tenure, prepayment terms and eligibility across lenders. Information only; no lender tie-ups."),
+    "start-a-sip/index.html": ("Start SIP Online: Monthly Mutual Fund SIP with Help",
+        "Start a SIP online from ₹500 a month with help from a real person: choose a fund category for your goal, complete KYC and set up UPI AutoPay. AMFI-registered distributor."),
+    "loans/education-loan/index.html": ("Education Loan Guide 2026: India and Abroad, Collateral, 80E",
+        "Education loans for study in India and abroad: eligibility, collateral rules, moratorium, interest and the Section 80E tax deduction. Information only; no lender tie-ups."),
+    "credit-score/index.html": ("Credit Score Guide 2026: CIBIL, Experian, How to Improve",
+        "How credit scores work in India: CIBIL, Experian, Equifax and CRIF, what moves your score, how to fix report errors and the RBI rules that protect you."),
+    "fixed-deposits/index.html": ("Fixed Deposits 2026: FD Rates, DICGC Safety, Tax, Seniors",
+        "Fixed deposits explained: compare FD rates, DICGC insurance up to ₹5 lakh, tax and TDS, senior citizen rates, laddering and premature withdrawal."),
+    "property/manage/index.html": ("Property Management: Rent Agreement, Tenant Checks, NRI Care",
+        "Property management help: rent agreements, tenant verification, rent collection and upkeep for NRI and out-of-town owners."),
+    "fixed-deposits/rates/index.html": ("FD Rates Comparison by Bank and NBFC, Every Tenure (2026)",
+        "Compare FD rates for every tenure across small finance banks and NBFCs, with regular and senior citizen rates from each issuer's rate page and a maturity calculator."),
 }
 
 
@@ -60,7 +82,34 @@ def fix_headings(html):
 THIN = re.compile(r"^loans/\d")  # amount-based loan pages: near-duplicates of each other (see docs/seo-page-classification.csv)
 
 
+def _trim(d, n=158):
+    if len(d) <= n: return d
+    cut = d[:n]
+    for sep in (". ", "; ", ", "):
+        k = cut.rfind(sep)
+        if k > 100: return cut[:k] + "."
+    return cut.rsplit(" ", 1)[0] + "."
+
+
+def _faq_ld(html):
+    if "FAQPage" in html: return html
+    qs = re.findall(r"<details[^>]*>\s*<summary[^>]*>(.*?)</summary>\s*(?:<div[^>]*>)?\s*<p>(.*?)</p>", html, re.S)
+    qs = [(_text(q), _text(a)) for q, a in qs if _text(q) and _text(a)]
+    if len(qs) < 2: return html
+    ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q[:300], "acceptedAnswer": {"@type": "Answer", "text": a[:1000]}} for q, a in qs[:20]]}
+    import json
+    return html.replace("</head>", '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n</head>", 1)
+
+
 def enhance(rel, html):
+    html = html.replace('<img src="/assets/app-qr.svg"', '<img loading="lazy" decoding="async" src="/assets/app-qr.svg"')
+    if not rel.startswith(NOINDEX):
+        html = _faq_ld(html)
+    if rel == "index.html" and rel in TITLE_OVERRIDES:
+        nt, nd = TITLE_OVERRIDES[rel]; nd = _trim(nd)
+        html = re.sub(r"<title>.*?</title>", "<title>" + H.escape(nt, quote=False) + "</title>", html, count=1, flags=re.S)
+        for pat in (r'(<meta name="description" content=")[^"]*', r'(<meta property="og:description" content=")[^"]*', r'(<meta name="twitter:description" content=")[^"]*'):
+            html = re.sub(pat, lambda m: m.group(1) + H.escape(nd), html, count=1)
     if THIN.match(rel) and 'name="robots"' not in html:
         html = html.replace("<title>", '<meta name="robots" content="noindex, follow" />\n    <title>', 1)
     dm = re.search(r'<meta name="description" content="([^"]*)"', html)
@@ -99,7 +148,7 @@ def enhance(rel, html):
     h1 = _text(m.group(1)) if m else ""
     # Query-matched titles for pages that already get Search impressions (GSC, Dec 2026)
     if rel in TITLE_OVERRIDES:
-        nt, nd = TITLE_OVERRIDES[rel]
+        nt, nd = TITLE_OVERRIDES[rel]; nd = _trim(nd)
         html = re.sub(r"<title>.*?</title>", "<title>" + H.escape(nt, quote=False) + "</title>", html, count=1, flags=re.S)
         for pat in (r'(<meta name="description" content=")[^"]*', r'(<meta property="og:description" content=")[^"]*', r'(<meta name="twitter:description" content=")[^"]*'):
             html = re.sub(pat, lambda m: m.group(1) + H.escape(nd), html, count=1)

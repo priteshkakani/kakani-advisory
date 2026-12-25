@@ -182,6 +182,16 @@ def footer():
           {calc}
         </div>
         <div>
+          <h2 class="footer-h">Start here</h2>
+          <a href="/start-a-sip/">Start a SIP online</a>
+          <a href="/invest-lump-sum/">Invest a lump sum</a>
+          <a href="/explore-fixed-deposits/">Fixed deposit options</a>
+          <a href="/invest-in-bonds/">Invest in bonds</a>
+          <a href="/understand-pms/">Understand PMS</a>
+          <a href="/wealth-management-services/">Wealth management services</a>
+          <a href="/compare-home-loans/">Compare home loans</a>
+        </div>
+        <div>
           <h2 class="footer-h">Group websites</h2>
           <a href="https://kakanihomes.com/" target="_blank" rel="noopener">Kakani Homes: property to buy, rent and manage</a>
           <a href="https://kakanimart.com/" target="_blank" rel="noopener">KakaniMart: industrial and business supplies</a>
@@ -986,5 +996,7 @@ if __name__ == "__main__":
     PR2.build_all()
     import intents
     intents.build_all()
+    import campaigns
+    campaigns.build_all()
     old_url_redirects()
     sitemap()

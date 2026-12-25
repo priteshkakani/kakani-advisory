@@ -111,7 +111,11 @@ def page(p):
 {B.disclaimer(e(reg))}
     </main>
     {sticky("#apply", "Hi Pritesh, I would like help with " + p["name"] + ".")}'''
-    B.write(f'{p["slug"]}/index.html', B.page(p["title"], p["desc"], main))
+    if p.get("extra_html"):
+        main = main.replace('      <section class="section process" id="apply">', p["extra_html"] + '      <section class="section process" id="apply">', 1)
+    if p.get("form_extra"):
+        main = main.replace('<label class="kw-hp"', p["form_extra"] + '<label class="kw-hp"', 1)
+    B.write(f'{p.get("path", p["slug"])}/index.html', B.page(p["title"], p["desc"], main))
 
 def build_all():
     for p in PAGES:

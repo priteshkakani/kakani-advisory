@@ -150,6 +150,23 @@ async def main():
         await pg.goto(base + "/"); ok(await pg.locator(".kwh-intents a").count() == 5 and await pg.locator(".kwh-intents .ki-1").count() == 3, "homepage intent row prioritises SIP, lump sum and FDs")
         await ctx.close()
 
+        # ---- campaign landing pages: noindex, UTM first-touch attribution, referral field
+        ctx = await ctx_for(b, width=390); pg = await ctx.new_page()
+        for path in ("lp/google-sip", "lp/google-fd", "lp/social", "lp/linkedin", "lp/youtube", "lp/refer", "lp/partners"):
+            await pg.goto(base + f"/{path}/")
+            ok(await pg.locator('meta[name=robots][content*=noindex]').count() == 1 and await pg.locator("form.lead-form").count() == 1, f"{path}: noindex campaign page with one form")
+        await pg.goto(base + "/lp/refer/?utm_source=whatsapp&utm_medium=referral&utm_campaign=friends-dec26"); await pg.wait_for_timeout(250)
+        await pg.fill("form.lead-form [name=name]", "Test Person"); await pg.fill("form.lead-form [name=phone]", "9812300000")
+        await pg.fill("form.lead-form [name=note]", "Asha"); await pg.check("form.lead-form [name=consent]")
+        await pg.locator("form.lead-form button[type=submit]").click(); await pg.wait_for_timeout(800)
+        lead = await pg.evaluate("Object.values(Object.fromEntries(Object.entries(window.__store).filter(([k])=>k.startsWith('leads/'))))[0] || null")
+        ok(bool(lead) and lead.get("src") == "whatsapp" and lead.get("campaign") == "friends-dec26" and lead.get("landing") == "/lp/refer/" and lead.get("note") == "Asha", f"campaign lead keeps UTM source, campaign, landing page and referrer {lead and {k: lead.get(k) for k in ("src","campaign","landing","note")}}")
+        await pg.goto(base + "/wealth-management-services/")
+        ok(await pg.locator('meta[name=robots][content*=noindex]').count() == 0 and "not a SEBI-registered investment adviser" in await pg.inner_text("main"), "wealth management page is indexable and states the distributor role")
+        ld = await pg.evaluate("[...document.querySelectorAll('script[type=\"application/ld+json\"]')].map(s=>JSON.parse(s.textContent)['@type'])")
+        ok("FAQPage" in ld and "BreadcrumbList" in ld, f"FAQ and breadcrumb structured data present {ld}")
+        await ctx.close()
+
         # ---- become a loan partner
         ctx = await ctx_for(b, width=1280); pg = await ctx.new_page()
         await pg.goto(base + "/"); await pg.wait_for_timeout(300)
