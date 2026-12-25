@@ -230,6 +230,8 @@ def footer():
           <h2 class="footer-h">Start here</h2>
           <a href="/investment-plans/">Goal-based investment plans</a>
           <a href="/portfolio-review/">Free portfolio review</a>
+          <a href="/financial-plan/">Personalise your financial plan</a>
+          <a href="/portfolio-health/">Check my portfolio health</a>
           <a href="/start-a-sip/">Start a SIP online</a>
           <a href="/invest-lump-sum/">Invest a lump sum</a>
           <a href="/explore-fixed-deposits/">Fixed deposit options</a>
@@ -852,6 +854,7 @@ def market_hero():
             <p class="hero-sub">Tell us your goal. Pritesh Kakani, an AMFI-registered mutual fund distributor, calls you back within one working day to explain your options and handle the paperwork. There is no charge for the call and no obligation to invest.</p>
             <div class="hero-actions"><a class="btn btn-accent" href="#get-started" data-cta="hero-callback">Get a free call back</a><a class="btn btn-wa" href="https://wa.me/918618302179?text=Hi%20Pritesh%2C%20I%20found%20Kakani%20Wealth%20online%20and%20would%20like%20to%20know%20more." target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a></div>
             <p class="kwh-links"><a href="/product-availability/">See exactly what we offer →</a> · <a href="/expert-call/">Book a time for a call →</a></p>
+            <div class="kw-tool-btns"><a class="btn btn-light" href="/financial-plan/" data-cta="hero-fplan">Personalise your financial plan</a><a class="btn btn-light" href="/portfolio-health/" data-cta="hero-health">Check my portfolio health</a></div>
             <nav class="kwh-intents" aria-label="What would you like to do?"><span>I want to:</span><a class="ki-1" href="/start-a-sip/" data-cta="intent-sip">Start a SIP</a><a class="ki-1" href="/invest-lump-sum/" data-cta="intent-lump">Invest a lump sum</a><a class="ki-1" href="/explore-fixed-deposits/" data-cta="intent-fd">Explore FDs</a><a class="ki-2" href="/invest-in-bonds/" data-cta="intent-bonds">Invest in bonds</a><a class="ki-2" href="/understand-pms/" data-cta="intent-pms">Understand PMS</a></nav>
             <p class="kwh-promise"><b>Our promise:</b> transparent financial products, clear disclosures and personal assistance.</p>
             <p class="amfi-tagline">AMFI-Registered Mutual Fund Distributor · ARN-373766 · EUIN E717134 · APMI-Registered PMS Distributor · APRN10835</p>
@@ -1004,7 +1007,7 @@ def sitemap():
 
 def old_url_redirects():
     """Old or guessed URLs Google reported as 404: send visitors to the right hub (noindex, canonical to target)."""
-    for rel, to in [("services/index.html", "/investments/"), ("credit-cards/cards/index.html", "/credit-cards/"), ("credit-cards/issuer/index.html", "/credit-cards/")]:
+    for rel, to in [("services/index.html", "/investments/"), ("credit-cards/cards/index.html", "/credit-cards/"), ("credit-cards/issuer/index.html", "/credit-cards/"), ("blog/category/insurance/index.html", "/blog/category/ins-health/")]:
         path = os.path.join(ROOT, rel); os.makedirs(os.path.dirname(path), exist_ok=True)
         open(path, "w").write(f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Moved | {SITE}</title><link rel="canonical" href="https://kakaniwealth.com{to}"><meta name="robots" content="noindex, follow"><meta http-equiv="refresh" content="0; url={to}"><script>location.replace("{to}"+location.search)</script></head><body><p>This page moved to <a href="{to}">kakaniwealth.com{to}</a>.</p></body></html>')
 
@@ -1072,5 +1075,7 @@ if __name__ == "__main__":
     blog.build_all()
     import plans
     plans.build_all()
+    import tools2
+    tools2.build_all()
     old_url_redirects()
     sitemap()

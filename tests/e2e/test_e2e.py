@@ -209,11 +209,11 @@ async def main():
 
         # ---- blog sidebar, category pages, thumbnails
         ctx = await ctx_for(b, width=1280); pg = await ctx.new_page()
-        for k in ("mf", "insurance", "personal", "loans", "business", "credit", "money", "investing", "deposits", "gold", "tax", "kyc"):
+        for k in ("mf", "ins-life", "ins-health", "ins-motor", "ins-other", "personal", "loans", "business", "credit", "money", "investing", "deposits", "gold", "tax", "kyc"):
             r = await pg.goto(base + f"/blog/category/{k}/")
             ok(r.status == 200 and await pg.locator(".blog-card").count() >= 2, f"blog category page {k} lists its guides")
         await pg.goto(base + "/blog/link-pan-with-aadhaar/")
-        ok(await pg.locator(".blog-side .qb-form").count() == 1 and await pg.locator(".bs-cats li").count() == 13 and await pg.locator(".blog-body > .blog-thumb").count() == 1, "article has sidebar call-back form, categories and a thumbnail")
+        ok(await pg.locator(".blog-side .qb-form").count() == 1 and await pg.locator(".bs-cats li").count() == 16 and await pg.locator(".blog-body > .blog-thumb").count() == 1, "article has sidebar call-back form, categories and a thumbnail")
         side = pg.locator(".blog-side .qb-form")
         await side.locator("[name=phone]").fill("9876512345"); await side.locator(".qb-btn").click(); await pg.wait_for_timeout(150)
         await side.locator("[name=name]").fill("Side Test"); await side.locator("[name=consent]").check(); await side.locator(".qb-btn").click(); await pg.wait_for_timeout(900)
@@ -246,6 +246,29 @@ async def main():
         await fill(pg.locator("form.lead-form")); await pg.locator("form.lead-form button[type=submit]").click(); await pg.wait_for_timeout(900)
         lead = await pg.evaluate("Object.values(Object.fromEntries(Object.entries(window.__store).filter(([k])=>k.startsWith('leads/'))))[0] || null")
         ok(bool(lead) and lead.get("pkey") == "portfolio-review", f"portfolio review request saves a lead {lead and lead.get('pkey')}")
+        await ctx.close()
+
+        # ---- financial plan wizard and portfolio health check
+        ctx = await ctx_for(b, width=1280); pg = await ctx.new_page()
+        await pg.goto(base + "/"); ok(await pg.locator('.kw-tool-btns a[href="/financial-plan/"]').count() == 1 and await pg.locator('.kw-tool-btns a[href="/portfolio-health/"]').count() == 1, "homepage has both tool buttons")
+        await pg.goto(base + "/financial-plan/"); await pg.wait_for_timeout(300)
+        await pg.locator(".fp-step:not([hidden]) .fp-next").click(); ok("fill" in (await pg.inner_text(".fp-step:not([hidden]) .fp-err")).lower(), "wizard blocks empty required fields")
+        await pg.fill("[name=age]", "32"); await pg.fill("[name=deps]", "2"); await pg.locator(".fp-step:not([hidden]) .fp-next").click()
+        for n, v in (("income", "100000"), ("expenses", "50000"), ("emis", "10000"), ("loans", "2000000"), ("emergency", "100000"), ("lifecover", "5000000"), ("healthcover", "300000")): await pg.fill(f"[name={n}]", v)
+        await pg.locator(".fp-step:not([hidden]) .fp-next").click()
+        g = pg.locator(".fp-goal").nth(1); await g.locator("input[type=checkbox]").check(); await g.locator(".fg-cost").fill("2500000")
+        await pg.locator(".fp-step:not([hidden]) .fp-next").click()
+        for n in ("r1", "r2", "r3"): await pg.locator(f"[name={n}][value='2']").check()
+        await pg.locator(".fp-go").click(); await pg.wait_for_timeout(200)
+        r = await pg.inner_text("#fp-result")
+        ok("Moderate" in r and "emergency fund" in r.lower() and "Child's education" in r, "plan shows risk profile, emergency fund gap and goal SIP")
+        stored = await pg.evaluate("Object.keys(window.__store||{}).length")
+        ok(stored == 0, "plan figures are not saved anywhere")
+        await fill(pg.locator("#apply form.lead-form")); await pg.locator("#apply form.lead-form button[type=submit]").click(); await pg.wait_for_timeout(900)
+        lead = await pg.evaluate("Object.values(Object.fromEntries(Object.entries(window.__store).filter(([k])=>k.startsWith('leads/'))))[0] || null")
+        ok(bool(lead) and lead.get("pkey") == "financial-plan" and "Moderate" in (lead.get("note") or "") and "100000" not in str(lead), f"plan lead carries only a short summary {lead and lead.get('note')}")
+        await pg.goto(base + "/portfolio-health/"); ok(await pg.locator("#ph-q").count() == 1 and await pg.locator("#ph-run").is_disabled(), "portfolio health tool loads with search and a disabled button until funds are added")
+        await pg.goto(base + "/blog/category/insurance/"); await pg.wait_for_timeout(300); ok("ins-health" in pg.url, "old insurance category redirects")
         await ctx.close()
 
         # ---- become a loan partner
