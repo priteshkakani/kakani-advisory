@@ -31,7 +31,7 @@ def inr(x):
 
 
 def amt_label(a):
-    return f"₹{a // 10000000} crore" if a >= 10000000 else f"₹{a // 100000} lakh"
+    return f"₹{a // 10000000} crore" if a >= 10000000 else f"₹{a // 100000} lakh" if a >= 100000 else f"₹{a // 1000},000"
 
 
 # ======================================================================== PERSONAL LOANS
@@ -593,7 +593,7 @@ def pl_amount(a):
     rows = [(f"{t} years",) + tuple(inr(emi(a, r, t)) for r in rates) for t in tenures]
     inc = emi(a, 13, 5) / 0.5
     lab = amt_label(a)
-    return LG(f"{a // 100000}-lakh-personal-loan", f"{lab} personal loan",
+    return LG(f"{a // 100000}-lakh-personal-loan" if a >= 100000 else f"{a}-personal-loan", f"{lab} personal loan",
        f"{lab} personal loan: EMI, eligibility and how to get it",
        f"See the EMI on a {lab} personal loan at different rates and tenures, the income you'd typically need, and how to improve your chances of approval.",
        [("EMI at 13%, 5 yrs", inr(emi(a, 13, 5))), ("Typical income needed*", f"{inr(inc)}+ a month"), ("Tenure", "Usually 1–5 years"), ("Prepayment", "Check terms for fixed-rate loans")],
@@ -630,12 +630,64 @@ def hl_amount(a):
        table=(f"EMI on a {lab} home loan (illustrative)", ["Tenure"] + [f"{r}% p.a." for r in rates], rows))
 
 
-PL_AMTS = [500000, 1000000, 2000000, 3000000, 4000000, 5000000]
+PL_AMTS = [50000, 100000, 200000, 300000, 500000, 1000000, 2000000, 3000000, 4000000, 5000000]
 HL_AMTS = [2000000, 4000000, 6000000, 10000000, 20000000, 50000000]
 AMOUNTS_PL = [pl_amount(a) for a in PL_AMTS]
 AMOUNTS_HL = [hl_amount(a) for a in HL_AMTS]
 
 LOANG2 = PL + NEED + BIZ + HOME + OTHER + AMOUNTS_PL + AMOUNTS_HL
+
+
+# ======================================================================== BY SALARY (generated)
+def pl_salary(sal):
+    rates, tenures = (12, 14, 16), (2, 3, 5)
+    cap = lambda r, t: (sal * 0.5) * ((1 + r / 1200) ** (t * 12) - 1) / ((r / 1200) * (1 + r / 1200) ** (t * 12))
+    rows = [(f"{t} years",) + tuple(inr(cap(r, t)) for r in rates) for t in tenures]
+    lab = inr(sal)
+    k = f"{sal // 1000}k" if sal < 100000 else "1-lakh"
+    lo = sal < 25000
+    return LG(f"personal-loan-on-{k}-salary", f"Personal loan on {lab} salary",
+       f"Personal loan on a {lab} salary: how much you can get",
+       f"How much personal loan you may get on a {lab} monthly salary, with EMI limits by rate and tenure, eligibility tips and documents. Illustrative figures, not an offer.",
+       [("Affordable EMI (50% of salary)*", inr(sal * 0.5)), ("Loan at 14%, 3 yrs*", inr(cap(14, 3))), ("Loan at 14%, 5 yrs*", inr(cap(14, 5))), ("Typical minimum salary", "₹15,000–₹25,000 a month, varies by lender")],
+       [f"With a take-home salary of {lab} and no other EMIs, lenders that allow about 50% of income for EMIs could support an EMI of about {inr(sal * 0.5)}. The table shows what that EMI repays at different rates and tenures.",
+        "*Lenders use their own share-of-income limits (often 40–60%), and existing EMIs or card dues reduce eligibility rupee for rupee. Your employer category and credit score also change the rate offered.",
+        ("Many banks set minimum salaries above this level, so smaller NBFCs or a secured loan (against gold or an FD) may be more practical. " if lo else "") + "Borrow only what you need: a smaller loan over a shorter tenure costs far less interest."],
+       [("Credit score 750+", "Better rates and limits."), ("Salary account lender", "Often faster approval."), ("Clear card dues", "Raises eligibility."), ("Compare the KFS", "APR and all fees in one sheet.")],
+       [(f"How much personal loan can I get on a {lab} salary?", f"Roughly {inr(cap(14, 3))} over 3 years or {inr(cap(14, 5))} over 5 years at 14%, if you have no other EMIs and the lender allows 50% of income for EMIs."),
+        ("Do I need a salary slip?", "Usually the last three months' slips and six months' bank statements. Some lenders accept bank statements alone."),
+        ("Can Kakani Wealth get me this loan?", "Not at present. We have no lender tie-ups; this page is information only.")],
+       ["personal-loan", "calc-emi", "personal-loan-interest-rates"],
+       table=(f"Indicative loan on a {lab} salary (EMI at 50% of salary)", ["Tenure"] + [f"{r}% p.a." for r in rates], rows))
+
+
+SALARIES = [15000, 20000, 25000, 30000, 40000, 50000, 75000, 100000]
+BY_SALARY = [pl_salary(x) for x in SALARIES]
+
+GUIDES_PL = [
+LG("personal-loan-eligibility-criteria", "Personal loan eligibility criteria",
+   "Personal loan eligibility criteria: age, income, credit score and job",
+   "The eligibility criteria most lenders use for personal loans in India: age, minimum income, credit score, work experience and existing EMIs, and how to improve each.",
+   [("Age", "Usually 21–60 at loan end"), ("Income", "Minimum set by lender, often ₹15,000–₹25,000 a month"), ("Credit score", "Often 700–750+ for better rates"), ("Work history", "Usually 1 year total, 6 months current job")],
+   ["Personal loans are unsecured, so lenders rely on your ability and record of repaying. Each lender publishes its own minimums, and many vary them by city and employer category.",
+    "Self-employed applicants are usually assessed on two to three years of ITRs and business vintage instead of salary slips.",
+    "If you fall short on one criterion, a co-applicant, a smaller amount or a secured loan can help."],
+   [("Check your score first", "Free once a year from each bureau."), ("Reduce existing EMIs", "Raises eligibility."), ("Stable job", "Avoid applying right after a switch."), ("One application at a time", "Too many hard enquiries hurt.")],
+   [("What is the minimum salary for a personal loan?", "It depends on the lender; many banks start around ₹25,000 a month, some NBFCs lower."), ("Can I get a loan with a 650 score?", "Possibly, from some lenders, at a higher rate or lower amount."), ("Do students qualify?", "Usually not for personal loans; education loans suit studies.")],
+   ["personal-loan", "personal-loan-documents-required", "credit-score"]),
+LG("personal-loan-documents-required", "Personal loan documents required",
+   "Documents required for a personal loan: salaried and self-employed",
+   "Checklist of documents lenders usually ask for a personal loan: identity, address, income proof and bank statements, for salaried and self-employed applicants.",
+   [("Identity", "PAN (mandatory), plus Aadhaar, passport or voter ID"), ("Address", "Aadhaar, passport, utility bill or rent agreement"), ("Income (salaried)", "Last 3 salary slips, Form 16"), ("Income (self-employed)", "2–3 years' ITR, business proof")],
+   ["Most lenders now verify identity through Aadhaar-based e-KYC or video KYC, so physical copies are rarely needed.",
+    "Bank statements for the last six months, showing salary credits or business income, are almost always required.",
+    "Share documents only through the lender's own app, website or branch. Never send PAN, Aadhaar or bank details to unknown agents or WhatsApp numbers."],
+   [("Salaried", "PAN, Aadhaar, 3 salary slips, 6 months' bank statement."), ("Self-employed", "PAN, Aadhaar, ITRs, GST or shop registration, bank statements."), ("Photo", "Recent photograph or live selfie."), ("Stay safe", "Only on official lender channels.")],
+   [("Is Aadhaar mandatory?", "PAN is required; Aadhaar is the most common KYC, but other officially valid documents are accepted."), ("Do I need Form 16?", "Some lenders ask for it; salary slips and bank statements are more common."), ("Do you collect documents?", "No. Kakani Wealth never asks for PAN, Aadhaar or bank details in its enquiry forms.")],
+   ["personal-loan", "personal-loan-eligibility-criteria", "check-eligibility"]),
+]
+
+LOANG2 = LOANG2 + BY_SALARY + GUIDES_PL
 
 # ======================================================================== FD extras
 D = dict(form="invest", note=INFO_ONLY_DEP)
@@ -682,7 +734,7 @@ LOAN_DIRECTORY = [
     ("Personal Loan", LU("personal-loan")), ("Pre-Approved Personal Loan", LU("pre-approved-personal-loan")), ("Personal Loan Interest Rates", LU("personal-loan-interest-rates")),
     ("Instant Personal Loan", LU("instant-personal-loan")), ("Personal Loan App", LU("personal-loan-app")), ("Personal Loan Low CIBIL Score", LU("personal-loan-low-cibil-score")),
     ("Personal Loan Balance Transfer", LU("loan-balance-transfer")), ("Loan on Credit Card", LU("loan-on-credit-card"))]
-    + [(f"{amt_label(a)[1:]} Personal Loan".replace(" lakh", " Lakh"), LU(f"{a // 100000}-lakh-personal-loan")) for a in PL_AMTS]),
+    + [(f"{amt_label(a)[1:]} Personal Loan".replace(" lakh", " Lakh"), LU(f"{a // 100000}-lakh-personal-loan" if a >= 100000 else f"{a}-personal-loan")) for a in PL_AMTS] + [(f"Loan on {inr(x)[1:]} Salary", LU(f"personal-loan-on-{x // 1000}k-salary" if x < 100000 else "personal-loan-on-1-lakh-salary")) for x in SALARIES] + [("Eligibility Criteria", LU("personal-loan-eligibility-criteria")), ("Documents Required", LU("personal-loan-documents-required"))]),
   ("Loans By Profile", "users", [
     ("Loan for Salaried Employees", LU("personal-loan-for-salaried")), ("Loan for Self Employed", LU("personal-loan-for-self-employed")), ("Loan for Senior Citizens", LU("loan-for-senior-citizens")),
     ("Loan for Students", LU("loan-for-students")), ("Loan for Doctors", LU("loan-for-doctors")), ("Loan for Women", LU("personal-loan-for-women")), ("Loan for CA", LU("loan-for-ca")),
