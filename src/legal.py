@@ -9,7 +9,7 @@ import products as P
 
 EFFECTIVE = "10 December 2026"
 VERSION = "v1.0"
-PAGE_VERSIONS = {"privacy-policy": "v1.2", "cookie-policy": "v1.2", "data-retention": "v1.1"}
+PAGE_VERSIONS = {"grievance-redressal": "v1.1", "privacy-policy": "v1.2", "cookie-policy": "v1.2", "data-retention": "v1.1"}
 TBC = lambda t: f'<span class="tbc">[{t}]</span>'
 
 ENTITY = f'''<div class="table-wrap"><table class="mk-table legal-ids"><tbody>
@@ -132,15 +132,30 @@ PAGES = [
         S("Fees", "No bond or corporate FD distribution fee is represented as currently available through Kakani Wealth. Any future remuneration and conflicts will be disclosed before a transaction."),
         S("Sharing your details", "We do not currently share bond or corporate FD enquiries with an OBPP partner. If a partner arrangement becomes active, the partner name and separate consent wording will be published before any data is shared."),
     ]),
-    ("grievance-redressal", "Grievance Redressal Policy", "How to raise a complaint and where to escalate.", [
-        S("Step 1: Contact us", f"Grievance officer: Pritesh Kakani {TBC('OR A DIFFERENT DESIGNATED OFFICER, TO BE CONFIRMED')}. {CONTACT} Please include your name, mobile and enquiry reference (KW-…) if you have one.",
-          f"We acknowledge within {TBC('2 working days, TO BE CONFIRMED')} and aim to resolve within 21 days."),
-        S("Step 2: Escalate to the product provider", UL("Mutual funds: the AMC's investor service desk or the RTA (CAMS or KFintech).", "PMS: the portfolio manager's grievance officer.", "For a bond bought through an OBPP in future, use the grievance route of the named OBPP and relevant exchange, as disclosed for that transaction.")),
-        S("Step 3: Regulators and online dispute resolution",
-          UL('SEBI SCORES: <a href="https://scores.sebi.gov.in" rel="noopener">scores.sebi.gov.in</a>, for mutual funds, PMS and listed bonds.',
-             'SMART ODR: <a href="https://smartodr.in" rel="noopener">smartodr.in</a>, the securities market online dispute resolution portal, after first taking up the complaint with the intermediary.',
-             "Personal data complaints: the Data Protection Board of India, after first contacting us."),
-          "Complaints about loans or insurance providers go to the lender or insurer and then the RBI Integrated Ombudsman or the Insurance Ombudsman; we do not distribute those products today."),
+    ("grievance-redressal", "Grievance Redressal Policy", "How to raise a complaint, who handles it, timelines and where to escalate.", [
+        S("Our principles", UL("Every complainant is treated fairly, courteously and without charge.", "Complaints are acknowledged, recorded and answered in writing.", "We aim to resolve complaints quickly and explain our reasons when we cannot do what is asked.", "Complaint patterns are reviewed to fix the underlying causes.")),
+        S("Scope", "This policy covers our services as an AMFI-registered mutual fund distributor and APMI-registered PMS distributor, enquiries made on our websites (kakaniwealth.com, kakanihomes.com, kakanimart.com), our communications, and the handling of your personal data."),
+        S("Escalation matrix", f'''<div class="table-wrap"><table class="mk-table"><thead><tr><th>Level</th><th>Who</th><th>How to reach</th><th>Timeline</th></tr></thead><tbody>
+<tr><td>Level 1</td><td>Customer service (Kakani Financial Services)</td><td>{CONTACT}</td><td>Acknowledgement within {TBC("2 working days, TO BE CONFIRMED")}; resolution target 7 working days</td></tr>
+<tr><td>Level 2</td><td>Grievance Officer: Pritesh Kakani {TBC("OR A DIFFERENT DESIGNATED OFFICER, TO BE CONFIRMED")}</td><td>Email with subject 'Grievance – Level 2' and your reference</td><td>Resolution target 14 days from escalation</td></tr>
+<tr><td>Level 3</td><td>Product provider</td><td>AMC investor service desk or RTA (CAMS / KFintech) for mutual funds; the portfolio manager's grievance officer for PMS</td><td>As per the provider's policy</td></tr>
+<tr><td>Level 4</td><td>Regulators and ODR</td><td>SEBI SCORES (<a href="https://scores.sebi.gov.in" rel="noopener">scores.sebi.gov.in</a>) and SMART ODR (<a href="https://smartodr.in" rel="noopener">smartodr.in</a>)</td><td>If unresolved within 21 days or you are not satisfied</td></tr>
+</tbody></table></div>''', "Please include your name, mobile number, the product or page concerned, your enquiry reference (KW-…) if any, and what outcome you want. We never ask for OTPs, passwords or full account numbers."),
+        S("Other complaints", "Personal data complaints can be taken to the Data Protection Board of India after first contacting us. Complaints about loans or insurance providers go to the lender or insurer and then the RBI Integrated Ombudsman (cms.rbi.org.in) or the Insurance Ombudsman; we do not distribute those products today. Report suspected fraud using our name to the cybercrime helpline 1930 or cybercrime.gov.in."),
+        S("Review", "This policy and complaint trends are reviewed at least once a year."),
+    ]),
+    ("fair-practices", "Fair Practices and Responsible Distribution", "How we recommend, disclose and communicate as a distributor.", [
+        S("Suitability first", UL("We understand your goals, horizon and risk profile before suggesting any scheme.", "We do not recommend products only because they pay higher commission.", "We explain risks, costs, lock-ins and exit loads in plain language before you invest.")),
+        S("Transparency", UL("We disclose that we are a distributor paid by fund houses and portfolio managers, and the commission we receive, as required.", "We state clearly what we do not do: we are not a bank, NBFC, insurer, insurance intermediary, stockbroker or investment adviser.", 'See our <a href="/commission-disclosure/">commission disclosure</a> and <a href="/product-availability/">what we offer</a>.')),
+        S("Your money and data", UL("Investments are always made in your own name and paid from your own bank account to the fund house; we never hold your money.", "We never ask for OTPs, passwords or card numbers.", "We collect only the information needed and follow our privacy and data retention policies.")),
+        S("Communication", UL("We contact you only after you ask us to, and you can opt out at any time.", "No pressure selling and no guaranteed-return claims.", "Calls at reasonable hours.")),
+        S("If something goes wrong", 'Use our <a href="/legal/grievance-redressal/">grievance redressal policy</a>.'),
+    ]),
+    ("corporate-information", "Corporate Information", "Who we are, our registrations and how to reach us.", [
+        S("Entity and registrations", ENTITY),
+        S("Group websites", UL('<a href="https://kakaniwealth.com/">Kakani Wealth</a>: mutual fund and PMS distribution, financial education and tools.', '<a href="https://kakanihomes.com/">Kakani Homes</a>: property listings and guides (not a RERA-registered agent).', '<a href="https://kakanimart.com/">KakaniMart</a>: business supplies marketplace (sample listings).')),
+        S("Where we serve", "We serve clients online across India and NRIs abroad, by phone and video. Our only office address is the one listed above."),
+        S("Policies", UL('<a href="/legal/terms/">Terms and conditions</a>', '<a href="/legal/privacy-policy/">Privacy policy</a>', '<a href="/legal/grievance-redressal/">Grievance redressal</a>', '<a href="/legal/fair-practices/">Fair practices</a>', '<a href="/legal/risk-disclosure/">Risk disclosure</a>')),
     ]),
     ("consent-policy", "Customer Consent and Communication Policy", "What you agree to when you send an enquiry, and how we contact you.", [
         S("Consent text and version", f"Every enquiry form uses this consent text, version <b>{P.CONSENT_VERSION}</b>:",

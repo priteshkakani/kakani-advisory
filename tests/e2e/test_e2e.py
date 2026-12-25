@@ -271,6 +271,20 @@ async def main():
         await pg.goto(base + "/blog/category/insurance/"); await pg.wait_for_timeout(300); ok("ins-health" in pg.url, "old insurance category redirects")
         await ctx.close()
 
+        # ---- KreditBee-style legal, grievance and keyword footer
+        ctx = await ctx_for(b, width=1280); pg = await ctx.new_page()
+        await pg.goto(base + "/")
+        rows = await pg.evaluate("[...document.querySelectorAll('.footer-seo .fs-row h3')].map(h=>h.textContent)")
+        ok(len(rows) >= 12 and "Personal loans by amount" in rows and "Loan EMI calculators" in rows and "Legal and policies" in rows, f"keyword footer rows present {len(rows)}")
+        for u in ("/legal/grievance-redressal/", "/legal/fair-practices/", "/legal/corporate-information/", "/sitemap/"):
+            r = await pg.goto(base + u); ok(r.status == 200 and await pg.locator("h1").count() == 1, f"{u} loads")
+        await pg.goto(base + "/legal/grievance-redressal/")
+        ok(await pg.locator("table tbody tr").count() >= 4 and "scores.sebi.gov.in" in await pg.content(), "grievance page has the escalation matrix and SEBI SCORES")
+        await ctx.close()
+        ctx = await ctx_for(b, width=390); pg = await ctx.new_page(); await pg.goto(base + "/")
+        ok(await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), "keyword footer does not cause horizontal scroll on mobile")
+        await ctx.close()
+
         # ---- become a loan partner
         ctx = await ctx_for(b, width=1280); pg = await ctx.new_page()
         await pg.goto(base + "/"); await pg.wait_for_timeout(300)
