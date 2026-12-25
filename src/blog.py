@@ -10,7 +10,7 @@ import market as M
 
 DATE = "2026-12-25"
 AUTHOR = "Pritesh Kakani"
-CATS = [("loans", "Loans and EMIs"), ("investing", "Investing"), ("deposits", "Deposits and safety"), ("tax", "Tax")]
+CATS = [("loans", "Loans and EMIs"), ("investing", "Investing"), ("deposits", "Deposits and safety"), ("tax", "Tax"), ("kyc", "KYC and documents")]
 
 A = [
  dict(slug="flat-vs-reducing-interest-rate", popular=True, cat="loans", calcs=["flat", "apr", "emi"], pick=("loan", "Personal loan"),
@@ -265,6 +265,77 @@ A = [
         ("What it costs", ["When the date moves later, you pay interest for the extra days, called broken-period interest, usually added to the next EMI. Some lenders also charge a small fee plus GST."]),
         ("Alternatives", ["Ask your employer to shift salary credit, or keep a small buffer in the EMI account so a short gap never causes a bounce."])],
   faqs=[("Will changing the EMI date affect my credit score?", "No, as long as no EMI is missed during the change."), ("Can I change it more than once?", "Lenders often limit changes to once or twice over the loan.")]),
+ dict(slug="mutual-fund-kyc-status", cat="kyc", calcs=["sip", "lumpsum"], pick=("invest", "Mutual Funds"), popular=True,
+  title="Mutual Fund KYC Status: Validated, Registered, On Hold – What to Do",
+  desc="What KYC Validated, KYC Registered and On Hold mean for mutual fund investors, how to check your KYC status online, and how to fix it so you can invest with any fund house.",
+  h1="Mutual fund KYC status: what Validated, Registered and On Hold mean",
+  take=["Your mutual fund KYC is held by a KYC Registration Agency (KRA) and shared with every fund house.", "'KYC Validated' lets you invest with any fund house without further checks.", "'KYC Registered' usually lets you continue with fund houses you already use, but new ones may ask you to redo KYC.", "'On Hold' or 'Rejected' blocks new investments until you fix the flagged detail."],
+  intro="Before you can start a SIP or buy any mutual fund, your KYC (know your customer) record must be in order. Since 2024, KRAs check records against official databases and show one of a few statuses. Each status tells you what you can do next.",
+  secs=[("What each status means", ["tbl:Status|What it means|What you can do;;KYC Validated|Details verified against official records (for example Aadhaar or Income Tax data)|Invest with any fund house;;KYC Registered|KYC done with officially valid documents but not validated against source records|Continue with existing fund houses; a new fund house may ask you to redo KYC;;On Hold|A detail could not be verified, such as mobile, email or address|Fix the flagged detail, then invest;;Rejected|Documents or details did not match|Redo KYC with correct documents"]),
+        ("How to check your KYC status", ["ul:Visit the website of any KRA (CVL KRA, NDML, CAMS KRA, KFintech KRA or DotEx) and enter your PAN.|You see the status and which KRA holds your record.|Check that your mobile number and email are the ones you use, because they are verified by OTP."]),
+        ("Why records go 'On Hold'", ["ul:Mobile number or email not verified, or shared with another investor|PAN not linked with Aadhaar|Address proof that cannot be validated against its source|Old paper KYC from before digital verification"]),
+        ("How to fix it", ["Most fixes are online. Update and verify your mobile and email through the KRA or a fund house; link PAN with Aadhaar on the Income Tax portal if not done; or complete a fresh Aadhaar-based e-KYC. If you used a non-Aadhaar document for address, redoing KYC with Aadhaar usually moves the status to Validated."]),
+        ("Keep it clean", ["ul:Use your own mobile and email, not a family member's.|Update address and contact details whenever they change.|Keep your bank account and nominee details current with each fund house."]),
+        ("Need help?", ["Kakani Wealth helps clients check KYC status and complete fresh KYC with the fund house's or KRA's own online process. We never ask you to share OTPs."])],
+  faqs=[("Do I need separate KYC for each fund house?", "No. One KYC record with a KRA is shared across fund houses."), ("Is CKYC the same as mutual fund KYC?", "Central KYC (CKYC) is a separate national registry; many fund houses check both."), ("Can NRIs complete KYC online?", "Many fund houses allow it with overseas address proof and video verification; rules vary.")]),
+ dict(slug="link-pan-with-aadhaar", cat="kyc", calcs=["tax"], pick=("invest", "Mutual Funds"), popular=True,
+  title="How to Link PAN with Aadhaar Online and Check Link Status",
+  desc="Step-by-step: check whether your PAN is linked with Aadhaar, link it on the Income Tax portal, pay the late fee if needed, and what an inoperative PAN means for investments.",
+  h1="How to link PAN with Aadhaar, and what happens if you don't",
+  take=["Most PAN holders must link PAN with Aadhaar; an unlinked PAN becomes inoperative.", "Check your status free on the Income Tax e-filing portal without logging in.", "A late fee applies for linking after the deadline, paid through the portal before you submit the request.", "With an inoperative PAN, refunds stop, TDS can be higher and KYC-dependent investments can be blocked."],
+  intro="Linking your PAN with Aadhaar is required for most taxpayers. If they are not linked, the PAN becomes inoperative, which affects tax refunds, TDS and investments such as mutual funds.",
+  secs=[("Check your link status", ["ul:Go to the Income Tax e-filing portal.|Under Quick Links, choose 'Link Aadhaar Status'.|Enter PAN and Aadhaar numbers to see whether they are linked."]),
+        ("Link them online", ["ul:On the portal, choose 'Link Aadhaar' under Quick Links.|Enter PAN, Aadhaar and your name as on Aadhaar, and verify with the OTP sent to your Aadhaar-linked mobile.|If the deadline has passed, first pay the late fee through 'e-Pay Tax' on the portal, then submit the link request.|Linking usually reflects within a few days; check the status again."]),
+        ("If the names or dates do not match", ["Linking fails when your name, date of birth or gender differ between PAN and Aadhaar. Correct the record that is wrong (PAN through the PAN service provider, Aadhaar through UIDAI), then try again."]),
+        ("Effects of an inoperative PAN", ["tbl:Area|What happens;;Income tax refunds|Not issued while PAN is inoperative;;TDS and TCS|Can be deducted at a higher rate;;Mutual funds and demat|KYC may go on hold, blocking new investments;;Bank and high-value transactions|PAN-based checks can fail"]),
+        ("Who is exempt", ["Some categories, such as certain non-residents, people above a set age and residents of specified states, are exempt from linking. Check the current list on the Income Tax portal before assuming an exemption."])],
+  faqs=[("Does linking need any documents?", "No. Only PAN, Aadhaar and the OTP sent to your Aadhaar-linked mobile."), ("How long does it take to reflect?", "Usually a few working days after a successful request."), ("Will my investments be affected while it is unlinked?", "Mutual fund KYC can go on hold, so new SIPs or purchases may be blocked until you link.")]),
+ dict(slug="ais-form-26as-explained", cat="tax", calcs=["tax", "fd"], pick=("invest", "Mutual Funds"),
+  title="AIS and Form 26AS Explained: How to Download and Check Them",
+  desc="What the Annual Information Statement and Form 26AS show, how to download them from the Income Tax portal, and how to check FD interest, dividends and mutual fund sales before filing.",
+  h1="AIS and Form 26AS: what they show and how to use them before filing",
+  take=["Form 26AS shows tax deducted or collected against your PAN and taxes you paid.", "The Annual Information Statement (AIS) is wider: interest, dividends, securities and mutual fund transactions, and more.", "Both are free on the Income Tax e-filing portal.", "Match them with your own records before filing; give feedback on any wrong entry."],
+  intro="The Income Tax Department already knows a lot about your income: FD interest, dividends, salary TDS, share and mutual fund sales. AIS and Form 26AS show you what it knows, so you can file a return that matches and avoid notices.",
+  secs=[("What each statement contains", ["tbl:Statement|Main contents;;Form 26AS|TDS and TCS against your PAN, advance and self-assessment tax paid, refunds;;AIS|Everything in 26AS plus savings and FD interest, dividends, mutual fund and share transactions, rent received, foreign remittances and more;;TIS (Taxpayer Information Summary)|A summary of AIS by income category, used to pre-fill returns"]),
+        ("How to download", ["ul:Log in to the Income Tax e-filing portal.|For AIS: open the 'Annual Information Statement (AIS)' section and download AIS or TIS as PDF or JSON (the PDF password is usually your PAN in lower case plus date of birth).|For Form 26AS: choose 'View Form 26AS' under the e-File menu, which opens the TRACES site."]),
+        ("What to check before filing", ["ul:Interest from every bank and post office account, including FDs you forgot|Dividends from shares and mutual funds|Capital gains from mutual fund redemptions and share sales|Salary and TDS from each employer if you changed jobs"]),
+        ("If something is wrong", ["Use the feedback option against the entry in AIS to say it is duplicate, not yours or a different amount. The source (bank, fund house, company) is asked to confirm, and your feedback is recorded."])],
+  faqs=[("Is AIS available for all past years?", "AIS covers recent financial years; 26AS covers earlier years too."), ("Do I pay tax on everything in AIS?", "Not necessarily; AIS shows gross figures. Your return should reflect the correct taxable amount with exemptions and costs.")]),
+ dict(slug="how-to-check-epf-balance", cat="kyc", calcs=["epf", "retire"], pick=("invest", "Mutual Funds"), popular=True,
+  title="How to Check EPF Balance: UAN Passbook, UMANG, SMS and Missed Call",
+  desc="Four ways to check your EPF balance with your UAN: EPFO passbook portal, UMANG app, SMS and missed call, plus how to fix a missing contribution or wrong details.",
+  h1="How to check your EPF balance: four simple ways",
+  take=["Your Universal Account Number (UAN) is the key to checking EPF online.", "Use the EPFO member passbook portal or the UMANG app for a full passbook.", "SMS and missed-call services give a quick balance if your UAN is activated and KYC-linked.", "Report missing employer contributions to your employer first, then through EPFO's grievance portal."],
+  intro="Your EPF balance grows every month with your and your employer's contributions plus interest credited yearly. Checking it regularly helps you spot missing contributions early and plan retirement savings.",
+  secs=[("Before you start", ["Activate your UAN on the EPFO member portal and link Aadhaar, PAN and your bank account. Many services work only after KYC is approved by your employer."]),
+        ("Four ways to check", ["tbl:Method|How|What you see;;EPFO passbook portal|Log in with UAN and password, choose the member ID|Month-wise contributions and interest;;UMANG app|Search EPFO, then 'View Passbook', verify with OTP|Passbook for each employer;;SMS|Send 'EPFOHO UAN' to 7738299899 from your registered mobile|Latest balance and last contribution;;Missed call|Give a missed call to 9966044425 from your registered mobile|Balance by SMS"]),
+        ("Reading the passbook", ["ul:Employee share: 12% of basic plus DA|Employer share to EPF: usually 3.67%, with 8.33% going to the pension scheme (EPS)|Interest: credited once a year at the rate EPFO declares"]),
+        ("If something is missing", ["ul:Ask your employer's HR or payroll team with your salary slip.|If unresolved, raise a complaint on EPFO's grievance portal (EPFiGMS).|When you change jobs, transfer the old account online so balances are combined under one UAN."]),
+        ("Use it in your plan", ["EPF is a strong, low-risk base for retirement. Try the EPF calculator to project your corpus, and the retirement calculator to see whether you need to invest more alongside it."])],
+  faqs=[("Can I check EPF without UAN?", "Not reliably; ask your employer for your UAN, or find it on the EPFO member portal."), ("Is EPF interest taxable?", "Interest on employee contributions above ₹2.5 lakh a year (₹5 lakh where the employer does not contribute) is taxable.")]),
+ dict(slug="aadhaar-address-update-online", cat="kyc", calcs=["sip"], pick=("invest", "Mutual Funds"),
+  title="How to Update Address in Aadhaar Online: Documents and Status",
+  desc="Update your Aadhaar address online on myAadhaar: accepted documents, the head-of-family option, fees, tracking the request, and updating your mutual fund and bank KYC afterwards.",
+  h1="How to update your address in Aadhaar online",
+  take=["Address can be updated online on the myAadhaar portal with an accepted proof of address.", "Without your own proof, you can update using the head of family's Aadhaar with their consent.", "Track the request with the Update Request Number (URN).", "After the update, refresh your KYC with banks and fund houses so records match."],
+  intro="Your Aadhaar address is used for e-KYC by banks, fund houses and insurers. If you have moved, updating it online takes a few minutes and avoids mismatches in later KYC checks.",
+  secs=[("Update online", ["ul:Log in to the myAadhaar portal with your Aadhaar number and OTP.|Choose 'Document Update' or 'Address Update'.|Enter the new address exactly as on your proof document.|Upload a clear scan of the proof and pay any fee shown.|Note the Update Request Number (URN) to track the request."]),
+        ("Accepted proofs (examples)", ["ul:Passport|Bank passbook or statement with photo|Electricity, water or gas bill (recent)|Registered rent or lease agreement|Voter ID or driving licence with address"]),
+        ("No proof in your name?", ["Use the head-of-family option: a family member whose Aadhaar shows the new address can approve your update with a relationship document."]),
+        ("Fees", ["UIDAI has at times offered free online document updates for limited periods; otherwise a small fee applies. The portal shows the current fee before payment."]),
+        ("After the update", ["ul:Download the updated e-Aadhaar.|Update your address with your bank and fund houses; many accept Aadhaar e-KYC.|Check your mutual fund KYC status so it stays 'Validated'."])],
+  faqs=[("How long does an address update take?", "Often a few days to a few weeks; track it with the URN."), ("Can I change my name online too?", "Minor corrections may be possible online; larger changes usually need an enrolment centre visit.")]),
+ dict(slug="mutual-fund-nominee-update", cat="kyc", calcs=["sip", "swp"], pick=("invest", "Mutual Funds"),
+  title="How to Add or Change a Nominee in Mutual Funds Online",
+  desc="Why mutual fund nomination matters, how to add or change a nominee online with each fund house or through MF Central, how many nominees you can add, and what happens without one.",
+  h1="How to add or change a nominee in your mutual funds",
+  take=["A nominee receives your units smoothly if something happens to you; without one, your family faces a long legal process.", "You can add or change nominees online through the fund house, its registrar or MF Central.", "You may add multiple nominees and set each one's share.", "Opting out of nomination requires a formal declaration."],
+  intro="Nomination is one of the simplest and most important steps in investing. It tells the fund house who should receive your units, and it saves your family months of paperwork.",
+  secs=[("Why it matters", ["Without a nominee, legal heirs usually need a succession certificate or other legal documents to claim the units, which can take months. With a nominee, the transfer is far simpler."]),
+        ("How to add or change", ["ul:Log in to MF Central, the fund house's website, or the registrar's portal (CAMS or KFintech).|Choose the folio and the 'Nomination' option.|Add nominee names, relationship, date of birth and share percentage.|Verify with OTP or e-sign; you get a confirmation by email."]),
+        ("Rules to know", ["ul:Several nominees can be added, with percentage shares that add up to 100%.|A minor nominee needs a guardian named.|Joint folios: all holders sign the nomination.|Nomination can be changed any number of times."]),
+        ("Also check", ["Keep the same nominees across bank accounts, demat, insurance and EPF where it suits your plan, and tell your nominees where your investments are held. A will remains important; nomination makes the transfer easy but legal heirs' rights still follow succession law."])],
+  faqs=[("Does a nominee become the owner?", "The nominee receives the units; legal heirs' claims are governed by succession law and any will."), ("Can I nominate someone who is not a relative?", "Yes, nomination does not need to be a relative.")]),
 ]
 
 CALCN = None
@@ -284,13 +355,46 @@ def _para(x):
         return "<ul>" + "".join(f"<li>{H.escape(i)}</li>" for i in x[3:].split("|")) + "</ul>"
     return f"<p>{H.escape(x)}</p>"
 
+def thumb(cat, eager=False):
+    return f'<img class="blog-thumb" src="/assets/blog/{cat}.svg" width="640" height="336" alt="" {"" if eager else 'loading="lazy" '}decoding="async" />'
+
+
+def card(a, e=H.escape):
+    return (f'<a class="blog-card" href="/blog/{a["slug"]}/">{thumb(a["cat"])}<span class="blog-cat">{dict(CATS)[a["cat"]]}</span><h3>{e(a["h1"])}</h3>'
+            f'<p>{e(a["desc"])}</p><span class="blog-cm">25 Dec 2026 · {a.get("_rt", 3)} min read · Read more →</span></a>')
+
+
+def sidebar(pkey="blog", current=None):
+    import products as P
+    e = H.escape
+    cats = "".join(f'<li><a href="/blog/category/{k}/"{" aria-current=\"page\"" if k == current else ""}>{n}</a><span>{sum(1 for a in A if a["cat"] == k)}</span></li>' for k, n in CATS)
+    pop = "".join(f'<li><a href="/blog/{a["slug"]}/">{e(a["h1"])}</a></li>' for a in A if a.get("popular"))[:6000]
+    return f'''<aside class="blog-side">
+          <div class="bs-card bs-lead">
+            <form class="qb-form qb-side" data-kind="quick-callback" data-pkey="{pkey}" novalidate>
+              <p class="qb-h">Questions about loans or investing?</p>
+              <p class="bs-sub">Get a free call back from Pritesh within one working day.</p>
+              <div class="qb-row"><input name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="Enter mobile number" aria-label="Mobile number" required /><button class="qb-btn" type="submit">Call me</button></div>
+              <div class="qb-step2" hidden><input name="name" autocomplete="name" maxlength="80" placeholder="Your name" aria-label="Your name" />{P.CONSENT_HTML}{P.HONEYPOT}<input type="hidden" name="product" value="Blog enquiry" /></div>
+              <p class="qb-note">No fee. We never ask for OTPs, PAN or bank details.</p>
+            </form>
+          </div>
+          <a class="bs-card bs-emi" href="/calculators/emi-calculator/" data-cta="blog-emi"><b>Check your EMI now</b><span>45 free calculators: EMI, eligibility, SIP, FD, tax →</span></a>
+          <div class="bs-card"><p class="bs-t">Categories</p><ul class="bs-cats">{cats}</ul></div>
+          <div class="bs-card"><p class="bs-t">Popular guides</p><ul class="bs-pop">{pop}</ul></div>
+        </aside>'''
+
+
 def article(a):
+    import blog_extra as BX
+    if a['slug'] in BX.X and not a.get('_x'):
+        x = BX.X[a['slug']]; a['secs'] = a['secs'] + x['secs']; a['faqs'] = a['faqs'] + x.get('faqs', []); a['_x'] = True
     e = H.escape
     url = f"https://kakaniwealth.com/blog/{a['slug']}/"
     ids = [re_id(h) for h, _ in a["secs"]]
     mid = f'<aside class="blog-cta"><p><b>Deciding right now?</b> Ask Pritesh: a free call or WhatsApp reply within one working day.</p><a class="btn btn-accent btn-sm" href="#apply" data-cta="blog-mid">Request a call back</a> <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/918618302179?text={quote("Hi Pritesh, I read your article " + chr(34) + a["h1"] + chr(34) + " and have a question.")}">WhatsApp</a></aside>'
     body = "".join(f'<h2 id="{ids[i]}">{e(h)}</h2>' + "".join(_para(p) for p in ps) + (mid if i == 1 else "") for i, (h, ps) in enumerate(a["secs"]))
-    words = len((a["intro"] + " " + " ".join(" ".join(ps) for _, ps in a["secs"]) + " " + " ".join(q + " " + x for q, x in a["faqs"])).split())
+    words = len(re.sub(r"\||;;|^tbl:|^ul:", " ", " ".join([a["intro"]] + [" ".join(ps) for _, ps in a["secs"]] + [q + " " + x for q, x in a["faqs"]])).split())
     rt = max(2, round(words / 200))
     a["_rt"] = rt
     toc = '<nav class="blog-toc" aria-label="In this article"><p>In this article</p><ol>' + "".join(f'<li><a href="#{ids[i]}">{e(h)}</a></li>' for i, (h, _) in enumerate(a["secs"])) + '<li><a href="#faq">FAQs</a></li></ol></nav>'
@@ -304,7 +408,7 @@ def article(a):
     calcs = "".join(f'<a class="other-link" href="/calculators/{B.CALC_SLUG[c]}/">{_calcs()[c]} →</a>' for c in a["calcs"])
     cat = dict(CATS)[a["cat"]]
     rel = [x for x in A if x["cat"] == a["cat"] and x["slug"] != a["slug"]][:3]
-    more = "".join(f'<a class="blog-card" href="/blog/{x["slug"]}/"><span class="blog-cat">{dict(CATS)[x["cat"]]}</span><h3>{e(x["h1"])}</h3></a>' for x in rel)
+    more = "".join(card(x) for x in rel)
     ld = {"@context": "https://schema.org", "@type": "Article", "headline": a["h1"], "description": a["desc"], "datePublished": DATE, "dateModified": DATE,
           "author": {"@type": "Person", "name": AUTHOR, "url": "https://kakaniwealth.com/about/"}, "publisher": {"@type": "Organization", "name": "Kakani Wealth", "logo": {"@type": "ImageObject", "url": "https://kakaniwealth.com/assets/kakani-wealth-logo.png"}},
           "mainEntityOfPage": url, "image": "https://kakaniwealth.com/assets/og-image.jpg"}
@@ -312,12 +416,13 @@ def article(a):
     main = f'''    <main class="blog-article">
       <section class="page-hero page-hero-sm">
         <div class="wrap narrow">
-          <p class="crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a> / <a href="/blog/#{a["cat"]}">{cat}</a></p>
+          <p class="crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a> / <a href="/blog/category/{a["cat"]}/">{cat}</a></p>
           <h1>{e(a["h1"])}</h1>
           <p class="blog-meta"><span class="blog-cat">{cat}</span> · By {AUTHOR} · Updated 25 December 2026 · {rt} min read</p>
         </div>
       </section>
-      <article class="section"><div class="wrap narrow blog-body">
+      <div class="section"><div class="wrap blog-layout"><article class="blog-body">
+        {thumb(a["cat"], True)}
         {take}
         <p class="blog-lede">{e(a["intro"])}</p>
         {toc}
@@ -326,7 +431,9 @@ def article(a):
         <p class="small-note">General information, not personalised advice. Rules and rates change; check the lender's or product's current terms.</p>
         {share}
         {author}
-      </div></article>
+      </article>
+      {sidebar("blog-" + a["cat"], a["cat"])}
+      </div></div>
 {M.faq_block(a["faqs"]).replace('<section class="section faq">', '<section class="section faq" id="faq">', 1)}
       <section class="section process" id="apply"><div class="wrap split split-top">
         <div><p class="eyebrow eyebrow-light">Have a question?</p><h2>Ask Pritesh directly</h2><p>Tell us what you are deciding and we will call or WhatsApp you within one working day. No fee, no obligation.</p></div>
@@ -341,19 +448,25 @@ def article(a):
 
 def hub():
     e = H.escape
-    card = lambda a: f'<a class="blog-card" href="/blog/{a["slug"]}/"><span class="blog-cat">{dict(CATS)[a["cat"]]}</span><h3>{e(a["h1"])}</h3><p>{e(a["desc"])}</p><span class="blog-cm">25 Dec 2026 · {a.get("_rt", 3)} min read · Read more →</span></a>'
-    chips = '<nav class="blog-chips" aria-label="Categories">' + "".join(f'<a href="#{k}">{n}</a>' for k, n in CATS) + '</nav>'
-    pop = [a for a in A if a.get("popular")]
-    secs = chips + ('<h2 class="calc-group" id="popular">Popular guides</h2><div class="blog-grid">' + "".join(card(a) for a in pop) + "</div>" if pop else "")
-    for k, n in CATS:
-        cards = "".join(card(a) for a in A if a["cat"] == k and not a.get("popular"))
-        if cards: secs += f'<h2 class="calc-group" id="{k}">{n}</h2><div class="blog-grid">{cards}</div>'
+    chips = '<nav class="blog-chips" aria-label="Categories">' + "".join(f'<a href="/blog/category/{k}/">{n}</a>' for k, n in CATS) + '</nav>'
+    latest = A[::-1]
+    secs = chips + '<h2 class="calc-group">Popular guides</h2><div class="blog-grid">' + "".join(card(a) for a in A if a.get("popular")) + '</div>'
+    secs += '<h2 class="calc-group">Latest articles</h2><div class="blog-grid">' + "".join(card(a) for a in latest if not a.get("popular")) + '</div>'
     main = f'''    <main>
-{M.hero("Blog", "Plain answers to money questions", "Loans, EMIs, investing, deposits and tax, explained by Pritesh Kakani with worked examples and calculators. General information, not personalised advice.", [("Blog", None)], "#articles", "Read the articles")}
-      <section class="section" id="articles"><div class="wrap">{secs}</div></section>
+{M.hero("Blog", "Plain answers to money questions", "Loans, EMIs, investing, deposits, tax and KYC, explained by Pritesh Kakani with worked examples and calculators. General information, not personalised advice.", [("Blog", None)], "#articles", "Read the articles")}
+      <section class="section" id="articles"><div class="wrap blog-layout"><div>{secs}</div>{sidebar("blog")}</div></section>
 {B.disclaimer()}
     </main>'''
-    B.write("blog/index.html", B.page("Blog: Loans, EMIs, Investing and Tax Explained | Kakani Wealth", "Plain-language articles on EMIs, loan costs, credit scores, home loan tax benefits, SIPs and FD safety, with worked examples and calculators.", main))
+    B.write("blog/index.html", B.page("Blog: Loans, EMIs, Investing, Tax and KYC Guides | Kakani Wealth", "Plain-language guides on EMIs, loan costs, credit scores, mutual fund KYC, PAN-Aadhaar, EPF, AIS, SIPs and FD safety, with worked examples and calculators.", main))
+    for k, n in CATS:
+        items = [a for a in A if a["cat"] == k]
+        main = f'''    <main>
+{M.hero("Blog", n, f"{len(items)} guides on {n.lower()}, written in plain language with worked examples and free calculators.", [("Blog", "/blog/"), (n, None)], "#articles", "Read the guides")}
+      <section class="section" id="articles"><div class="wrap blog-layout"><div>{chips}<div class="blog-grid">{"".join(card(a) for a in items)}</div></div>{sidebar("blog-" + k, k)}</div></section>
+{B.disclaimer()}
+    </main>'''
+        B.write(f"blog/category/{k}/index.html", B.page(f"{n}: Guides and Explainers | Kakani Wealth Blog", f"{len(items)} plain-language guides on {n.lower()} from Kakani Wealth, with worked examples, calculators and a free call back.", main))
+
 
 def build_all():
     for a in A:
