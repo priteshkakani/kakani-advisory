@@ -124,6 +124,16 @@ def enhance(rel, html):
         html = html.replace("<title>", '<meta name="robots" content="noindex, follow" />\n    <title>', 1)
     html = fix_headings(html)
     _top = rel.split("/")[0]
+    if rel == "loans/index.html" and 'id="loan-tools"' not in html:
+        import build as _B, blog as _BL, html as _H
+        _c = "".join(f'<a class="other-link" href="/calculators/{s_}/">{n} →</a>' for k, n, s_, g, d in _B.CALCS2 if g in ("Loans", "Loan costs"))
+        _a = "".join(f'<a class="blog-card" href="/blog/{a["slug"]}/"><span class="blog-cat">Guide</span><h3>{_H.escape(a["h1"])}</h3></a>' for a in _BL.A if a["cat"] in ("loans", "tax"))[:100000]
+        _band = ('\n      <section class="section alt" id="loan-tools"><div class="wrap"><div class="section-head center"><p class="eyebrow">Before you borrow</p><h2>Loan calculators</h2><p>Check EMI, true cost (APR), flat vs reducing rate and eligibility before you talk to any lender.</p></div>'
+                 f'<div class="other-grid">{_c}<a class="other-link" href="/calculators/">All calculators →</a></div></div></section>'
+                 '\n      <section class="section" id="loan-guides"><div class="wrap"><div class="section-head center"><p class="eyebrow">Guides</p><h2>Borrow smarter</h2></div>'
+                 f'<div class="blog-grid">{_a}</div><p class="center" style="margin-top:1rem"><a href="/blog/">All articles →</a></p></div></section>\n')
+        _i = html.find('<section class="section faq')
+        html = (html[:_i] + _band + html[_i:]) if _i > 0 else html.replace("</main>", _band + "    </main>", 1)
     _ESS_MAP = {"services/sip-investment/index.html": ("mutual-funds", "sip"), "services/elss-tax-saving/index.html": ("mutual-funds", "elss"),
                 "services/bonds-fds/index.html": ("bonds", "bonds"), "bonds/bonds-in-india/index.html": ("bonds", "bonds"),
                 "mutual-funds/explore/index.html": ("mutual-funds", "explore")}

@@ -167,6 +167,20 @@ async def main():
         ok("FAQPage" in ld and "BreadcrumbList" in ld, f"FAQ and breadcrumb structured data present {ld}")
         await ctx.close()
 
+        # ---- blog and new calculators
+        ctx = await ctx_for(b, width=1280); pg = await ctx.new_page()
+        await pg.goto(base + "/blog/"); ok(await pg.locator(".blog-card").count() == 12, "blog hub lists 12 articles")
+        await pg.goto(base + "/blog/flat-vs-reducing-interest-rate/")
+        ld = await pg.evaluate("[...document.querySelectorAll('script[type=\"application/ld+json\"]')].map(s=>JSON.parse(s.textContent)['@type'])")
+        ok("Article" in ld and "FAQPage" in ld and await pg.locator("form.lead-form").count() == 1, f"article has Article + FAQ schema and an enquiry form {ld}")
+        await pg.goto(base + "/calculators/flat-vs-reducing-rate-calculator/"); await pg.wait_for_timeout(200)
+        ok("14.55%" in await pg.inner_text("#calc-result"), "8% flat for 3 years converts to about 14.55% reducing")
+        await pg.goto(base + "/calculators/gratuity-calculator/"); await pg.wait_for_timeout(200)
+        ok("3,46,154" in await pg.inner_text("#calc-result"), "gratuity = 15/26 x salary x years")
+        await pg.goto(base + "/calculators/"); ok(await pg.locator(".calc-card").count() == 44, "calculator hub lists all 44 calculators")
+        await pg.goto(base + "/loans/"); ok(await pg.locator("#loan-tools .other-link").count() >= 15 and await pg.locator("#loan-guides .blog-card").count() >= 8, "loans page links loan calculators and guides")
+        await ctx.close()
+
         # ---- become a loan partner
         ctx = await ctx_for(b, width=1280); pg = await ctx.new_page()
         await pg.goto(base + "/"); await pg.wait_for_timeout(300)

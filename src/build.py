@@ -54,6 +54,36 @@ CALC_SLUG = {"sip": "sip-calculator", "stepup": "step-up-sip-calculator", "lumps
              "health": "health-insurance-calculator", "homeloanins": "home-loan-insurance-calculator", "idv": "idv-calculator",
              "car": "car-insurance-calculator", "bike": "bike-insurance-calculator", "tax": "income-tax-calculator", "elig": "loan-eligibility-calculator"}
 
+CALCS2 = [
+    ("hlemi", "Home Loan EMI Calculator", "home-loan-emi-calculator", "Loans", "Work out the EMI, total interest and total payable on a home loan for any amount, rate and tenure up to 30 years."),
+    ("plemi", "Personal Loan EMI Calculator", "personal-loan-emi-calculator", "Loans", "See the monthly EMI and full interest cost of a personal loan before you accept an offer."),
+    ("caremi", "Car Loan EMI Calculator", "car-loan-emi-calculator", "Loans", "Calculate the EMI and interest on a new or used car loan."),
+    ("bikeemi", "Two-Wheeler Loan EMI Calculator", "two-wheeler-loan-emi-calculator", "Loans", "Calculate the EMI and total interest on a bike or scooter loan."),
+    ("bizemi", "Business Loan EMI Calculator", "business-loan-emi-calculator", "Loans", "Estimate the EMI and interest cost of a business term loan, machinery or commercial vehicle loan."),
+    ("eduemi", "Education Loan EMI Calculator", "education-loan-emi-calculator", "Loans", "Estimate the EMI on an education loan once the moratorium ends."),
+    ("lapemi", "Loan Against Property EMI Calculator", "loan-against-property-emi-calculator", "Loans", "Calculate the EMI on a loan against residential or commercial property (mortgage loan)."),
+    ("goldloan", "Gold Loan Calculator", "gold-loan-calculator", "Loans", "Estimate how much you can borrow against gold jewellery from its weight, purity, today's gold price and the lender's loan-to-value."),
+    ("lamf", "Loan Against Mutual Funds Calculator", "loan-against-mutual-funds-calculator", "Loans", "Estimate the credit limit you could get by pledging equity and debt mutual fund units, and its monthly interest."),
+    ("hlelig", "Home Loan Eligibility Calculator", "home-loan-eligibility-calculator", "Loans", "Estimate the home loan you may qualify for from your income, existing EMIs, rate and tenure."),
+    ("flat", "Flat vs Reducing Rate Calculator", "flat-vs-reducing-rate-calculator", "Loan costs", "Convert a flat interest rate into its true reducing-balance equivalent, so you can compare loan offers fairly."),
+    ("apr", "APR Calculator", "apr-calculator", "Loan costs", "Find the annual percentage rate of a loan once processing and other upfront fees are included."),
+    ("intrate", "Loan Interest Rate Calculator", "interest-rate-calculator", "Loan costs", "Work out the real interest rate from a loan amount, EMI and tenure."),
+    ("ccemi", "Credit Card EMI Calculator", "credit-card-emi-calculator", "Loan costs", "See the EMI, interest, processing fee and GST when you convert a card purchase into EMIs."),
+    ("ltv", "Loan to Value Calculator", "loan-to-value-calculator", "Loan costs", "Calculate the loan-to-value ratio for a home, property, gold or securities loan, with RBI home loan LTV caps."),
+    ("si", "Simple Interest Calculator", "simple-interest-calculator", "Interest", "Calculate simple interest and the total amount for any principal, rate and period."),
+    ("ci", "Compound Interest Calculator", "compound-interest-calculator", "Interest", "Calculate compound interest with yearly, half-yearly, quarterly or monthly compounding."),
+    ("cagr", "CAGR Calculator", "cagr-calculator", "Interest", "Find the compound annual growth rate between a starting and ending value."),
+    ("elss", "ELSS Calculator", "elss-calculator", "Tax and savings", "Estimate what an ELSS SIP could grow to and the Section 80C tax it may save under the old regime."),
+    ("ppf", "PPF Calculator", "ppf-calculator", "Tax and savings", "Calculate the PPF maturity value and tax-free interest for yearly deposits over 15 years or more."),
+    ("ssy", "Sukanya Samriddhi Yojana Calculator", "sukanya-samriddhi-yojana-calculator", "Tax and savings", "Estimate the Sukanya Samriddhi account's maturity value for your daughter."),
+    ("epf", "EPF Calculator", "epf-calculator", "Tax and savings", "Estimate your EPF balance at retirement from basic pay, age, salary growth and the EPF rate."),
+    ("hra", "HRA Exemption Calculator", "hra-calculator", "Tax and savings", "Calculate how much of your house rent allowance is tax-exempt under the old regime."),
+    ("gratuity", "Gratuity Calculator", "gratuity-calculator", "Tax and savings", "Calculate gratuity under the Payment of Gratuity Act from last salary and years of service."),
+    ("gst", "GST Calculator", "gst-calculator", "Tax and savings", "Add or remove GST at 0%, 5%, 18% or 40%, with the CGST and SGST split."),
+]
+for _k, _n, _s, _g, _d in CALCS2:
+    CALC_SLUG[_k] = _s
+
 
 def esc(t):
     return t.replace("&", "&amp;")
@@ -76,6 +106,7 @@ def header():
           <a href="mailto:{EMAIL}">{EMAIL}</a>
           <a href="/support/" class="tb-strong">Support</a>
           <a href="/account/#claims">Track claim</a>
+          <a href="/blog/">Blog</a>
           <a href="/expert-call/" class="tb-strong">Talk to an Expert</a>
           <div class="tb-pt"><a href="/partners/" class="tb-partner" aria-haspopup="true">🤝 Become a Partner</a>
             <div class="tb-pt-menu"><a href="/partners/loan-partner/">💳 Loan partner</a><a href="/partners/insurance-partner/">🛡️ Insurance partner</a><a href="/partner/">📈 Mutual fund partner</a></div></div>
@@ -190,6 +221,7 @@ def footer():
           <a href="/understand-pms/">Understand PMS</a>
           <a href="/wealth-management-services/">Wealth management services</a>
           <a href="/compare-home-loans/">Compare home loans</a>
+          <a href="/blog/">Blog: money questions answered</a>
         </div>
         <div>
           <h2 class="footer-h">Group websites</h2>
@@ -667,8 +699,11 @@ CALC_INFO = {
 
 
 def calc_page(key):
-    name = dict(CALCS)[key]
-    others = "".join(f'<a class="other-link" href="/calculators/{CALC_SLUG[c]}/">{n} →</a>' for c, n in CALCS if c != key)
+    ALL = CALCS + [(k, n) for k, n, *_ in CALCS2]
+    name = dict(ALL)[key]
+    grp = {k: g for k, n, s_, g, d in CALCS2}
+    sib = [(c, n) for c, n in ALL if c != key and (grp.get(c) == grp.get(key) if key in grp else c not in grp)][:12]
+    others = "".join(f'<a class="other-link" href="/calculators/{CALC_SLUG[c]}/">{n} →</a>' for c, n in sib) + '<a class="other-link" href="/calculators/">All calculators →</a>'
     main = f"""    <main>
       <section class="page-hero page-hero-sm">
         <div class="wrap">
@@ -950,6 +985,9 @@ if __name__ == "__main__":
         service_page(s)
     for c, _ in CALCS:
         calc_page(c)
+    for k, n, s_, g, d in CALCS2:
+        CALC_INFO[k] = d
+        calc_page(k)
     not_found()
     import market
     market.build_all()
@@ -998,5 +1036,7 @@ if __name__ == "__main__":
     intents.build_all()
     import campaigns
     campaigns.build_all()
+    import blog
+    blog.build_all()
     old_url_redirects()
     sitemap()
