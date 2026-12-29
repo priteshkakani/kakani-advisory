@@ -112,7 +112,7 @@ def account_page():
               <div class="pf-due" id="pf-due" hidden></div>
               <div class="pf-tabs" role="tablist" id="pf-tabs"></div>
               <div class="pf-list" id="pf-list"><p class="pf-empty">Nothing added yet. Tap <b>+ Add investment</b> to start with a mutual fund, FD, bond or insurance policy.</p></div>
-              <p class="small-note">Values are estimates for your own tracking, not account statements. Mutual fund NAVs come from AMFI data via mfapi.in. Check your CAS, bank and insurer statements for exact figures. <a href="/expert-call/">Book a free portfolio review</a>.</p>
+              <p class="small-note">Values are estimates for your own tracking, not account statements. Mutual fund NAVs: published by <a href="https://www.amfiindia.com/net-asset-value" target="_blank" rel="noopener noreferrer">AMFI</a>, fetched from the free public service <a href="https://www.mfapi.in/" target="_blank" rel="noopener noreferrer">mfapi.in</a>. Check your CAS, bank and insurer statements for exact figures. <a href="/expert-call/">Book a free portfolio review</a>.</p>
               <div class="hp-modal" id="pf-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pf-mt"><div class="hp-modal-box pf-box">
                 <div class="hp-modal-head"><h3 id="pf-mt">Add investment</h3><button type="button" class="link-btn" data-close>Close ✕</button></div>
                 <div class="pf-kinds" id="pf-kinds"><button type="button" data-k="mf" class="is-on">📈 Mutual fund</button><button type="button" data-k="fd">🏦 FD</button><button type="button" data-k="bond">📜 Bond</button><button type="button" data-k="policy">🛡️ Insurance</button><button type="button" data-k="other">💼 Other</button></div>

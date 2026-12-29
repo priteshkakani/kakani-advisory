@@ -71,7 +71,7 @@ def portfolio_health():
           <h2>2. Get your score</h2>
           <button type="button" class="btn btn-accent" id="ph-run" disabled>Check my portfolio health</button>
           <div id="ph-report" class="ph-report" aria-live="polite"></div>
-          <p class="small-note">Your fund list and values stay in your browser. Fund data comes from AMFI NAVs via the public mfapi.in service. Prefer a full review including stock overlap? <a href="/portfolio-review/">Book a free portfolio review</a>.</p>
+          <p class="small-note">Your fund list and values stay in your browser. Fund data: NAVs published by <a href="https://www.amfiindia.com/net-asset-value" target="_blank" rel="noopener noreferrer">AMFI</a>, fetched live from the free public service <a href="https://www.mfapi.in/" target="_blank" rel="noopener noreferrer">mfapi.in</a> (not affiliated with AMFI); returns and scores calculated by Kakani Wealth. Prefer a full review including stock overlap? <a href="/portfolio-review/">Book a free portfolio review</a>.</p>
         </div>
       </div></section>
       <section class="section process" id="apply"><div class="wrap split split-top">

@@ -809,6 +809,11 @@ async def main():
         await pg.goto(base + "/blog/pf-form-19-download-guide/"); await pg.wait_for_timeout(300)
         ok(await pg.locator("h1").count() == 1 and await pg.locator(".steps-ol li").count() >= 9 and await pg.locator("table").count() >= 2, "PF Form 19 guide has steps and tables")
         await ctx.close()
+        # ---- mutual fund data sources shown
+        ctx = await ctx_for(b); pg = await ctx.new_page(); await pg.goto(base + "/mutual-funds/explore/"); await pg.wait_for_timeout(300)
+        src = await pg.inner_text("#data-sources")
+        ok("AMFI" in src and "mfapi.in" in src and "Calculated by Kakani Wealth" in src and await pg.locator("#data-sources a[href^='https://www.amfiindia.com']").count() >= 1, "MF explorer shows data sources")
+        await ctx.close()
         # ---- FD interest by amount pages (lead form, computed tables)
         ctx = await ctx_for(b); pg = await ctx.new_page(); await pg.goto(base + "/fixed-deposits/interest/10-lakh-fd-interest-per-month/"); await pg.wait_for_timeout(400)
         ok("₹5,833 a month" in await pg.inner_text(".hero-lede") and await pg.locator(".mk-table tbody tr").count() == 5, "10 lakh FD page: 7% monthly payout and 5-rate table")
@@ -850,7 +855,7 @@ async def main():
         for w in (360, 390, 768, 1366):
             ctx = await ctx_for(b, width=w); pg = await ctx.new_page(); bad = []
             for u in ["/", "/mutual-funds/", "/services/pms/", "/bonds/", "/fixed-deposits/compare-fd-rates/", "/loans/business-loan/", "/insurance/health-insurance/",
-                      "/legal/privacy-policy/", "/calculators/", "/admin/", "/account/", "/nps/", "/claims/", "/claims/new/", "/support/", "/loans/", "/credit-score/", "/loans/personal-loan/", "/open-account/", "/insurance/compare-insurers/", "/insurance/", "/property/", "/property/search/", "/property/post/", "/property/affordability-calculator/", "/property/sale/apartments-for-sale-in-mumbai/", "/property/listing/?id=sample-1", "/property/interiors/", "/property/manage/"]:
+                      "/legal/privacy-policy/", "/calculators/", "/admin/", "/account/", "/nps/", "/claims/", "/claims/new/", "/support/", "/loans/", "/credit-score/", "/loans/personal-loan/", "/open-account/", "/mutual-funds/explore/", "/insurance/compare-insurers/", "/insurance/", "/property/", "/property/search/", "/property/post/", "/property/affordability-calculator/", "/property/sale/apartments-for-sale-in-mumbai/", "/property/listing/?id=sample-1", "/property/interiors/", "/property/manage/"]:
                 await pg.goto(base + u); await pg.wait_for_timeout(250)
                 if await pg.evaluate("document.documentElement.scrollWidth") > w + 1: bad.append(u)
             ok(not bad, f"no horizontal scroll at {w}px {bad}")
