@@ -25,7 +25,7 @@ GUIDES = [
  ("Senior citizen FD guide", "/blog/senior-citizen-fd-guide/"), ("Tax on FD interest", "/blog/tax-on-fd-interest/"), ("Are small finance bank FDs safe?", "/blog/are-small-finance-bank-fds-safe/"),
  ("PF Form 19 download guide", "/blog/pf-form-19-download-guide/"), ("PF Form 31 advance", "/blog/pf-form-31-advance-withdrawal/"), ("PF Form 10C pension", "/blog/pf-form-10c-pension-withdrawal/"),
  ("EPF transfer (Form 13)", "/blog/epf-transfer-form-13-online/"), ("UAN activation and KYC", "/blog/uan-activation-and-kyc/"), ("TDS on EPF withdrawal", "/blog/epf-withdrawal-tds-rules/"),
- ("How to check EPF balance", "/blog/how-to-check-epf-balance/"), ("Debt funds vs FD", "/blog/debt-funds-vs-fd/"), ("Emergency fund: FD or liquid fund", "/blog/emergency-fund-fd-or-liquid-fund/"),
+ ("How to check EPF balance", "/blog/how-to-check-epf-balance/"), ("Debt funds vs FD", "/blog/debt-funds-vs-fd/"), ("FD minimum period", "/blog/fixed-deposit-minimum-period/"), ("FD minimum amount", "/blog/fixed-deposit-minimum-amount/"), ("NBFC fixed deposit", "/blog/nbfc-fixed-deposit/"), ("FD monthly income", "/blog/fd-monthly-income-scheme/"), ("EPF interest rate 2026", "/blog/epf-interest-rate/"), ("PF withdrawal rules", "/blog/pf-withdrawal-rules/"), ("EPF vs PPF", "/blog/epf-vs-ppf/"), ("FD interest by amount", "/fixed-deposits/interest/"), ("₹10 lakh FD interest per month", "/fixed-deposits/interest/10-lakh-fd-interest-per-month/"), ("₹1 lakh FD for 1 year", "/fixed-deposits/interest/1-lakh-fd-interest-for-1-year/"), ("Emergency fund: FD or liquid fund", "/blog/emergency-fund-fd-or-liquid-fund/"),
 ]
 
 
