@@ -1086,3 +1086,4 @@ if __name__ == "__main__":
     seo_footer.sitemap_page()
     sitemap()
     print('footer band on', seo_footer.inject_all(), 'pages')
+    import linkpage; print('wrote', linkpage.write(ROOT, "wealth"))
