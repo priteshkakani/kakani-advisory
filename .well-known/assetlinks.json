@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.kakaniwealth.app",
+      "sha256_cert_fingerprints": [
+        "13:F7:1A:6E:6E:EB:7E:87:4C:99:48:22:4F:58:F8:02:1F:0D:C3:63:72:7A:9C:E3:F4:98:63:66:F0:42:AB:A3"
+      ]
+    }
+  }
+]
