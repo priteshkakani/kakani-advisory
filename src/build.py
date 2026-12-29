@@ -1085,6 +1085,8 @@ if __name__ == "__main__":
     tools2.build_all()
     import onboard
     onboard.build_all()
+    import fdamount
+    fdamount.build_all()
     old_url_redirects()
     import seo_footer
     seo_footer.sitemap_page()
