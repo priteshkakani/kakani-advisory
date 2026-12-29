@@ -464,7 +464,7 @@ async def main():
         a = await pg.locator("#sc-out").inner_text(); await pg.locator("#sc-form input[name=late][value='3']").check(); await pg.wait_for_timeout(100)
         ok("Excellent" in a and "Needs work" in await pg.locator("#sc-out").inner_text(), "credit health check updates band")
         labels = await pg.locator(".dd-toggle").all_text_contents()
-        ok([l.replace("▾", "").strip() for l in labels] == ["Insurance", "Loans", "Credit Score", "Credit Cards", "Investment", "Calculators", "Support"], f"nav tabs {labels}")
+        ok([l.replace("▾", "").strip() for l in labels] == ["Investment", "Loans", "Insurance", "Credit Score", "Credit Cards", "Calculators", "Support"], f"nav tabs {labels}")
         ok(await pg.locator('.site-footer a[href="https://kakanihomes.com/"]').count() == 1 and await pg.locator('.site-footer a[href="https://kakanimart.com/"]').count() == 1, "footer links to group websites Kakani Homes and KakaniMart")
         ok(await pg.locator(".topbar a[href='/support/']").count() == 1 and "Talk to Expert" in await pg.locator(".header-cta").text_content() and "My Account" in await pg.locator(".nav-signin").text_content(), "Talk to Expert and My Account on top")
         await ctx.close()
