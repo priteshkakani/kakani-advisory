@@ -371,6 +371,8 @@ def write(rel, html):
     html = bondpage.enhance(rel, html)
     import fdpages
     html = fdpages.enhance(rel, html)
+    import fdtrust
+    html = fdtrust.enhance(rel, html)
     import eligibility
     html = eligibility.enhance(rel, html)
     import support
