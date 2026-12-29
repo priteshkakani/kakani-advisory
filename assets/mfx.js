@@ -117,7 +117,7 @@
     var t = '<div class="table-wrap"><table class="mk-table"><thead><tr><th>Fund</th>' + picked.map(function (c) { return "<th>" + esc(data[c].name.replace(/ - Regular.*$/i, "")) + "</th>"; }).join("") + "</tr></thead><tbody>" +
       rows.map(function (r) { return "<tr><th>" + r[0] + "</th>" + picked.map(function (c) { var v = data[c][r[1]]; return "<td>" + (/^r\d/.test(r[1]) ? pct(v) : r[1] === "nav" || r[1] === "hi52" ? inr(v) : esc(v || "–")) + "</td>"; }).join("") + "</tr>"; }).join("") +
       "<tr><th></th>" + picked.map(function (c) { return '<td><a class="btn btn-primary btn-sm" href="/services/mutual-funds/?fund=' + encodeURIComponent(data[c].name) + '#apply">Invest now ›</a></td>'; }).join("") + "</tr></tbody></table></div>";
-    modal.querySelector(".mfx-cmp").innerHTML = t; modal.hidden = false;
+    modal.querySelector(".mfx-cmp").innerHTML = t + "<p class=\"small-note\">Source: NAVs published by AMFI, fetched from mfapi.in; returns calculated by Kakani Wealth. Past performance may or may not be sustained in future.</p>"; modal.hidden = false;
   });
   modal.addEventListener("click", function (e) { if (e.target === modal || e.target.closest(".mfx-close")) modal.hidden = true; });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") modal.hidden = true; });
