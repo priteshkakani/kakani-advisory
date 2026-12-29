@@ -799,11 +799,36 @@ async def main():
         ok(not over, "header items fit at 1366px with the Property tab")
         await ctx.close()
 
+        # ---- open your investment account (Scripbox-style onboarding)
+        ctx = await ctx_for(b); pg = await ctx.new_page(); await pg.goto(base + "/open-account/"); await pg.wait_for_timeout(500)
+        ok(await pg.locator("#oa-gate").is_visible() and not await pg.locator("#oa-app").is_visible(), "open-account: signed-out visitor sees sign-in gate")
+        ok(await pg.locator("#oa-gate a[href='/login/?next=/open-account/']").count() == 1, "open-account: sign-in returns to the page")
+        await ctx.close()
+        ctx = await ctx_for(b, uid="u1", email="t@example.com"); pg = await ctx.new_page(); await pg.goto(base + "/open-account/"); await pg.wait_for_timeout(600)
+        ok(await pg.locator("#oa-app").is_visible() and await pg.locator(".oa-step").count() == 7, "open-account: 7 steps after sign-in")
+        ok("0 of 7 done" in await pg.inner_text("#oa-count") and await pg.locator(".oa-step[data-step=pan] .oa-body").is_visible(), "open-account: first step open, 0 of 7")
+        ok(await pg.locator("input[name*=pan i], input[name*=aadhaar i], input[name*=account i], input[name*=ifsc i]").count() == 0, "open-account: no PAN, Aadhaar or bank fields")
+        await pg.click(".oa-step[data-step=pan] .oa-done"); await pg.wait_for_timeout(200)
+        w = await pg.evaluate("window.__writes.filter(x=>x[1]==='users/u1/onboarding/state').pop()")
+        ok(w and w[2]["steps"] == {"pan": "done"} and "1 of 7" in await pg.inner_text("#oa-count"), f"open-account: tick saves progress {w}")
+        ok(await pg.locator(".oa-step[data-step=kyc] .oa-body").is_visible(), "open-account: next step opens")
+        await pg.click(".oa-step[data-step=basic] .oa-head"); await pg.click(".oa-step[data-step=basic] .oa-ask"); await pg.wait_for_timeout(200)
+        f = pg.locator("#oa-req"); ok(await f.is_visible() and await f.locator("[name=email]").input_value() == "t@example.com", "open-account: request form prefilled from account")
+        await f.locator("[name=name]").fill("Test User"); await f.locator("[name=phone]").fill("9876543210"); await f.locator("[name=consent]").check()
+        await f.locator("button[type=submit]").click(); await pg.wait_for_timeout(600)
+        lead = await pg.evaluate("Object.entries(window.__store).filter(([k])=>k.startsWith('leads/')).map(([k,v])=>v).pop()")
+        ok(lead and lead.get("form") == "open-account" and "NSE MF Invest" in lead.get("note", "") and "pan" in lead.get("note", "") and lead.get("uid") == "u1", f"open-account: request saved to CRM {lead and lead.get('note')}")
+        ok(await pg.locator("#oa-req .cf-ok").count() == 1, "open-account: success shown only after save")
+        st = await pg.evaluate("window.__store['users/u1/onboarding/state'].steps")
+        ok(st.get("bank") == "requested" and st.get("nominee") == "requested" and st.get("pan") == "done", f"open-account: steps 3-6 marked link requested {st}")
+        await pg.reload(); await pg.wait_for_timeout(600)
+        ok("1 of 7 done" in await pg.inner_text("#oa-count") and "Link requested" in await pg.inner_text(".oa-step[data-step=tax] .oa-st"), "open-account: progress survives reload")
+        await ctx.close()
         # ---- layout: no horizontal scroll
         for w in (360, 390, 768, 1366):
             ctx = await ctx_for(b, width=w); pg = await ctx.new_page(); bad = []
             for u in ["/", "/mutual-funds/", "/services/pms/", "/bonds/", "/fixed-deposits/compare-fd-rates/", "/loans/business-loan/", "/insurance/health-insurance/",
-                      "/legal/privacy-policy/", "/calculators/", "/admin/", "/account/", "/nps/", "/claims/", "/claims/new/", "/support/", "/loans/", "/credit-score/", "/loans/personal-loan/", "/insurance/compare-insurers/", "/insurance/", "/property/", "/property/search/", "/property/post/", "/property/affordability-calculator/", "/property/sale/apartments-for-sale-in-mumbai/", "/property/listing/?id=sample-1", "/property/interiors/", "/property/manage/"]:
+                      "/legal/privacy-policy/", "/calculators/", "/admin/", "/account/", "/nps/", "/claims/", "/claims/new/", "/support/", "/loans/", "/credit-score/", "/loans/personal-loan/", "/open-account/", "/insurance/compare-insurers/", "/insurance/", "/property/", "/property/search/", "/property/post/", "/property/affordability-calculator/", "/property/sale/apartments-for-sale-in-mumbai/", "/property/listing/?id=sample-1", "/property/interiors/", "/property/manage/"]:
                 await pg.goto(base + u); await pg.wait_for_timeout(250)
                 if await pg.evaluate("document.documentElement.scrollWidth") > w + 1: bad.append(u)
             ok(not bad, f"no horizontal scroll at {w}px {bad}")

@@ -1081,6 +1081,8 @@ if __name__ == "__main__":
     plans.build_all()
     import tools2
     tools2.build_all()
+    import onboard
+    onboard.build_all()
     old_url_redirects()
     import seo_footer
     seo_footer.sitemap_page()
