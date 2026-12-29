@@ -7,6 +7,57 @@ L = lambda *a: list(a)
 
 # Two-level menus (Paisabazaar style): tab -> left list of groups -> columns of links.
 NAV = [
+ ("Investment", [
+  ("Goal-based plans", "/investment-plans/", [
+    ("Portfolio plans", L(("/investment-plans/long-term-wealth/", "Long-term wealth"), ("/investment-plans/short-term-goals/", "Short-term goals"), ("/investment-plans/cash-management/", "Cash management"), ("/investment-plans/tax-saver/", "Tax saver (ELSS)"), ("/investment-plans/emergency-fund/", "Emergency fund"))),
+    ("Life goal plans", L(("/investment-plans/child-education/", "Child education"), ("/investment-plans/retirement/", "Retirement"), ("/investment-plans/first-crore/", "My first crore"), ("/investment-plans/dream-planner/", "Dream planner"), ("/investment-plans/", "All plans"))),
+    ("Review", L(("/financial-plan/", "Personalise your financial plan"), ("/portfolio-health/", "Check my portfolio health"), ("/portfolio-review/", "Free portfolio review"), ("/calculators/goal-planner/", "Goal planner"), ("/blog/category/mf/", "Mutual fund guides"))),
+  ]),
+  ("Mutual funds", "/mutual-funds/", [
+    ("Explore", L(("/mutual-funds/explore/", "Fund explorer (live NAV)"), ("/mutual-funds/", "Mutual funds guide"), ("/services/mutual-funds/", "Start investing"), ("/services/sip-investment/", "SIP investment"), ("/mutual-funds/daily-sip/", "Daily SIP"), ("/mutual-funds/how-to-choose-sip-funds/", "Choosing SIP funds"))),
+    ("By type", L(("/mutual-funds/equity-mutual-funds/", "Equity funds"), ("/mutual-funds/debt-mutual-funds/", "Debt funds"), ("/mutual-funds/hybrid-mutual-funds/", "Hybrid funds"), ("/services/elss-tax-saving/", "ELSS tax saver"), ("/mutual-funds/index-funds-etfs/", "Index funds and ETFs"))),
+    ("By size", L(("/mutual-funds/large-cap-funds/", "Large cap funds"), ("/mutual-funds/mid-cap-funds/", "Mid cap funds"), ("/mutual-funds/small-cap-funds/", "Small cap funds"), ("/mutual-funds/explore/#cat=Flexi%20cap", "Flexi cap funds"))),
+  ]),
+  ("Fixed deposits", "/fixed-deposits/", [
+    ("Deposits", L(("/fixed-deposits/rates/", "FD rates by bank (calculator)"), ("/fixed-deposits/", "All fixed deposits"), ("/fixed-deposits/compare-fd-rates/", "Compare FD rates"), ("/fixed-deposits/fd-interest-rates/", "FD interest rates"), ("/fixed-deposits/corporate-fd/", "Corporate FDs"), ("/fixed-deposits/small-finance-bank-fd/", "Small finance bank FDs"), ("/fixed-deposits/senior-citizen-fd/", "Senior citizen FDs"), ("/fixed-deposits/tax-saver-fd/", "Tax saver FD"), ("/fixed-deposits/nri-fd/", "NRI FD"))),
+    ("Guides", L(("/fixed-deposits/recurring-deposit/", "Recurring deposit"), ("/fixed-deposits/fd-laddering/", "FD laddering"), ("/fixed-deposits/dicgc-fd-insurance/", "DICGC deposit insurance"), ("/fixed-deposits/fd-vs-mutual-funds/", "FD vs mutual funds"), ("/fixed-deposits/fd-vs-rd/", "FD vs RD"), ("/fixed-deposits/loan-against-fd/", "Loan against FD"))),
+  ]),
+  ("Bonds", "/bonds/", [
+    ("Bonds", L(("/bonds/#bond-explorer", "Bond explorer"), ("/bonds/#bond-calc", "Bond yield calculator"), ("/bonds/", "All bonds"), ("/bonds/corporate-bonds/", "Corporate bonds and NCDs"), ("/bonds/government-bonds/", "Government bonds"), ("/bonds/tax-free-bonds/", "Tax-free bonds"))),
+    ("More", L(("/bonds/capital-gain-bonds/", "54EC capital gain bonds"), ("/bonds/sovereign-gold-bonds/", "Sovereign gold bonds"), ("/bonds/floating-rate-bonds/", "Floating rate bonds"), ("/bonds/zero-coupon-bonds/", "Zero coupon bonds"), ("/bonds/how-to-invest-in-bonds/", "How to invest in bonds"))),
+  ]),
+  ("Small savings & NPS", "/investments/", [
+    ("Government schemes", L(("/investments/ppf/", "PPF"), ("/investments/sukanya-samriddhi-yojana/", "Sukanya Samriddhi Yojana"), ("/investments/senior-citizen-savings-scheme/", "Senior Citizen Savings Scheme"), ("/fixed-deposits/post-office-fd/", "Post Office deposits"), ("/nps/", "NPS"))),
+  ]),
+  ("Wealth & HNI", "/investments/", [
+    ("For larger portfolios", L(("/services/pms/", "Portfolio Management Services"), ("/services/sif/", "SIF · Coming soon"), ("/services/aif/", "AIF · Coming soon"), ("/#nri", "NRI investing"), ("/portfolio-planning/", "Portfolio planning"), ("/investments/", "All investments"))),
+  ]),
+ ]),
+ ("Loans", [
+  ("Personal loan", "/loans/personal-loan/", [
+    ("Overview", L(("/loans/personal-loan/", "Personal loan"), ("/loans/personal-loan/#pl-compare", "Compare lenders"), ("/loans/pre-approved-personal-loan/", "Pre-approved personal loan"), ("/loans/personal-loan-interest-rates/", "Interest rates"), ("/loans/instant-personal-loan/", "Instant personal loan"), ("/loans/personal-loan-app/", "Personal loan apps"), ("/loans/personal-loan-low-cibil-score/", "Low CIBIL score"), ("/loans/loan-balance-transfer/", "Balance transfer"), ("/loans/loan-on-credit-card/", "Loan on credit card"))),
+    ("By amount", L(("/loans/5-lakh-personal-loan/", "₹5 lakh personal loan"), ("/loans/10-lakh-personal-loan/", "₹10 lakh personal loan"), ("/loans/20-lakh-personal-loan/", "₹20 lakh personal loan"), ("/loans/30-lakh-personal-loan/", "₹30 lakh personal loan"), ("/loans/40-lakh-personal-loan/", "₹40 lakh personal loan"), ("/loans/50-lakh-personal-loan/", "₹50 lakh personal loan"))),
+    ("By profile", L(("/loans/personal-loan-for-salaried/", "For salaried employees"), ("/loans/personal-loan-for-self-employed/", "For self-employed"), ("/loans/loan-for-senior-citizens/", "For senior citizens"), ("/loans/loan-for-students/", "For students"), ("/loans/loan-for-doctors/", "For doctors"), ("/loans/personal-loan-for-women/", "For women"))),
+    ("By need", L(("/loans/medical-loan/", "Medical loan"), ("/loans/travel-loan/", "Travel loan"), ("/loans/debt-consolidation-loan/", "Debt consolidation"), ("/loans/wedding-loan/", "Wedding loan"), ("/loans/overdraft-loan/", "Overdraft loan"), ("/loans/flexi-loan/", "Flexi loan"), ("/loans/short-term-loan/", "Short-term loan"), ("/loans/consumer-durable-loan/", "Consumer durable loan"))),
+  ]),
+  ("Business loan", "/loans/business-loan/", [
+    ("Overview", L(("/loans/business-loan/", "Business loan"), ("/loans/business-loan/#bl-compare", "Compare lenders"), ("/loans/business-loan-interest-rates/", "Interest rates"), ("/loans/business-loan-offers/", "Business loan types compared"), ("/loans/business-loan-low-cibil/", "Low CIBIL score"), ("/loans/msme-loan/", "MSME loan"), ("/loans/small-business-loan/", "Small business loan"), ("/loans/startup-loan/", "Startup loan"))),
+    ("By purpose", L(("/loans/working-capital-loan/", "Working capital"), ("/loans/term-loan/", "Term loan"), ("/loans/machinery-loan/", "Machinery loan"), ("/loans/commercial-vehicle-loan/", "Commercial vehicle loan"), ("/loans/letter-of-credit/", "Letter of credit"), ("/loans/loan-against-property/", "Loan against property"))),
+    ("Government schemes", L(("/loans/mudra-loan/", "Mudra loan"), ("/loans/pmegp-loan/", "PMEGP loan"), ("/loans/cgtmse-loan/", "CGTMSE collateral-free loan"), ("/loans/micro-loan/", "Microfinance loan"))),
+    ("By profession", L(("/loans/professional-loan/", "Professional loan"), ("/loans/loan-for-doctors/", "Loan for doctors"), ("/loans/loan-for-ca/", "Loan for CAs"), ("/loans/dairy-farming-loan/", "Dairy farming"), ("/loans/poultry-farm-loan/", "Poultry farm"), ("/loans/goat-farming-loan/", "Goat farming"))),
+  ]),
+  ("Home loan", "/loans/home-loan/", [
+    ("Overview", L(("/loans/home-loan/", "Home loan"), ("/loans/home-loan/#hl-compare", "Compare lenders"), ("/loans/home-loan-interest-rates/", "Interest rates"), ("/loans/home-loan-balance-transfer/", "Balance transfer"), ("/loans/home-loan-low-cibil/", "Low CIBIL score"))),
+    ("By amount", L(("/loans/20-lakh-home-loan/", "₹20 lakh home loan"), ("/loans/40-lakh-home-loan/", "₹40 lakh home loan"), ("/loans/60-lakh-home-loan/", "₹60 lakh home loan"), ("/loans/1-crore-home-loan/", "₹1 crore home loan"), ("/loans/2-crore-home-loan/", "₹2 crore home loan"), ("/loans/5-crore-home-loan/", "₹5 crore home loan"))),
+    ("By scheme", L(("/loans/home-renovation-loan/", "Home renovation loan"), ("/loans/plot-loan/", "Plot loan"), ("/loans/top-up-home-loan/", "Top-up home loan"), ("/loans/home-construction-loan/", "Home construction loan"), ("/loans/nri-home-loan/", "NRI home loan"), ("/loans/home-extension-loan/", "Home extension loan"))),
+    ("By profession", L(("/loans/home-loan/", "For salaried employees"), ("/loans/home-loan-for-self-employed/", "For self-employed"), ("/loans/home-loan-for-women/", "For women"))),
+  ]),
+  ("Other loans", "/loans/", [
+    ("Secured loans", L(("/loans/gold-loan/", "Gold loan"), ("/loans/loan-against-property/", "Loan against property"), ("/loans/loan-against-mutual-funds/", "Loan against mutual funds"), ("/loans/loan-against-shares/", "Loan against shares"), ("/fixed-deposits/loan-against-fd/", "Loan against FD"), ("/loans/loan-against-car/", "Loan against car"))),
+    ("Vehicle and education", L(("/loans/car-loan/", "Car loan"), ("/loans/used-car-loan/", "Used car loan"), ("/loans/two-wheeler-loan/", "Two-wheeler loan"), ("/loans/education-loan/", "Education loan"))),
+    ("Loan tools", L(("/loans/#loan-finder", "Loan finder"), ("/calculators/emi-calculator/", "EMI calculator"), ("/calculators/loan-eligibility-calculator/", "Eligibility calculator"), ("/loans/#prepay-calc", "Prepayment savings"), ("/loans/#bt-calc", "Balance transfer savings"), ("/loans/", "All loans"))),
+  ]),
+ ]),
  ("Insurance", [
   ("Health insurance", "/insurance/health-insurance/", [
     ("Overview", L(("/insurance/health-insurance/", "Health insurance"), ("/insurance/health-insurance/#hp-plans", "Compare health plans"), ("/insurance/health-insurance-companies/", "Health insurance companies"), ("/insurance/cashless-network-hospitals/", "Cashless hospitals"), ("/insurance/health-insurance-portability/", "Port your policy"), ("/insurance/mediclaim-policy/", "Mediclaim policy"))),
@@ -35,31 +86,6 @@ NAV = [
     ("Renew and compare", L(("/insurance/renew-insurance-policy/", "Renew your policy"), ("/insurance/compare-insurers/", "Compare insurers"), ("/account/", "Renewal reminders"), ("/insurance/", "All insurance products"))),
   ]),
  ]),
- ("Loans", [
-  ("Personal loan", "/loans/personal-loan/", [
-    ("Overview", L(("/loans/personal-loan/", "Personal loan"), ("/loans/personal-loan/#pl-compare", "Compare lenders"), ("/loans/pre-approved-personal-loan/", "Pre-approved personal loan"), ("/loans/personal-loan-interest-rates/", "Interest rates"), ("/loans/instant-personal-loan/", "Instant personal loan"), ("/loans/personal-loan-app/", "Personal loan apps"), ("/loans/personal-loan-low-cibil-score/", "Low CIBIL score"), ("/loans/loan-balance-transfer/", "Balance transfer"), ("/loans/loan-on-credit-card/", "Loan on credit card"))),
-    ("By amount", L(("/loans/5-lakh-personal-loan/", "₹5 lakh personal loan"), ("/loans/10-lakh-personal-loan/", "₹10 lakh personal loan"), ("/loans/20-lakh-personal-loan/", "₹20 lakh personal loan"), ("/loans/30-lakh-personal-loan/", "₹30 lakh personal loan"), ("/loans/40-lakh-personal-loan/", "₹40 lakh personal loan"), ("/loans/50-lakh-personal-loan/", "₹50 lakh personal loan"))),
-    ("By profile", L(("/loans/personal-loan-for-salaried/", "For salaried employees"), ("/loans/personal-loan-for-self-employed/", "For self-employed"), ("/loans/loan-for-senior-citizens/", "For senior citizens"), ("/loans/loan-for-students/", "For students"), ("/loans/loan-for-doctors/", "For doctors"), ("/loans/personal-loan-for-women/", "For women"))),
-    ("By need", L(("/loans/medical-loan/", "Medical loan"), ("/loans/travel-loan/", "Travel loan"), ("/loans/debt-consolidation-loan/", "Debt consolidation"), ("/loans/wedding-loan/", "Wedding loan"), ("/loans/overdraft-loan/", "Overdraft loan"), ("/loans/flexi-loan/", "Flexi loan"), ("/loans/short-term-loan/", "Short-term loan"), ("/loans/consumer-durable-loan/", "Consumer durable loan"))),
-  ]),
-  ("Business loan", "/loans/business-loan/", [
-    ("Overview", L(("/loans/business-loan/", "Business loan"), ("/loans/business-loan/#bl-compare", "Compare lenders"), ("/loans/business-loan-interest-rates/", "Interest rates"), ("/loans/business-loan-offers/", "Business loan types compared"), ("/loans/business-loan-low-cibil/", "Low CIBIL score"), ("/loans/msme-loan/", "MSME loan"), ("/loans/small-business-loan/", "Small business loan"), ("/loans/startup-loan/", "Startup loan"))),
-    ("By purpose", L(("/loans/working-capital-loan/", "Working capital"), ("/loans/term-loan/", "Term loan"), ("/loans/machinery-loan/", "Machinery loan"), ("/loans/commercial-vehicle-loan/", "Commercial vehicle loan"), ("/loans/letter-of-credit/", "Letter of credit"), ("/loans/loan-against-property/", "Loan against property"))),
-    ("Government schemes", L(("/loans/mudra-loan/", "Mudra loan"), ("/loans/pmegp-loan/", "PMEGP loan"), ("/loans/cgtmse-loan/", "CGTMSE collateral-free loan"), ("/loans/micro-loan/", "Microfinance loan"))),
-    ("By profession", L(("/loans/professional-loan/", "Professional loan"), ("/loans/loan-for-doctors/", "Loan for doctors"), ("/loans/loan-for-ca/", "Loan for CAs"), ("/loans/dairy-farming-loan/", "Dairy farming"), ("/loans/poultry-farm-loan/", "Poultry farm"), ("/loans/goat-farming-loan/", "Goat farming"))),
-  ]),
-  ("Home loan", "/loans/home-loan/", [
-    ("Overview", L(("/loans/home-loan/", "Home loan"), ("/loans/home-loan/#hl-compare", "Compare lenders"), ("/loans/home-loan-interest-rates/", "Interest rates"), ("/loans/home-loan-balance-transfer/", "Balance transfer"), ("/loans/home-loan-low-cibil/", "Low CIBIL score"))),
-    ("By amount", L(("/loans/20-lakh-home-loan/", "₹20 lakh home loan"), ("/loans/40-lakh-home-loan/", "₹40 lakh home loan"), ("/loans/60-lakh-home-loan/", "₹60 lakh home loan"), ("/loans/1-crore-home-loan/", "₹1 crore home loan"), ("/loans/2-crore-home-loan/", "₹2 crore home loan"), ("/loans/5-crore-home-loan/", "₹5 crore home loan"))),
-    ("By scheme", L(("/loans/home-renovation-loan/", "Home renovation loan"), ("/loans/plot-loan/", "Plot loan"), ("/loans/top-up-home-loan/", "Top-up home loan"), ("/loans/home-construction-loan/", "Home construction loan"), ("/loans/nri-home-loan/", "NRI home loan"), ("/loans/home-extension-loan/", "Home extension loan"))),
-    ("By profession", L(("/loans/home-loan/", "For salaried employees"), ("/loans/home-loan-for-self-employed/", "For self-employed"), ("/loans/home-loan-for-women/", "For women"))),
-  ]),
-  ("Other loans", "/loans/", [
-    ("Secured loans", L(("/loans/gold-loan/", "Gold loan"), ("/loans/loan-against-property/", "Loan against property"), ("/loans/loan-against-mutual-funds/", "Loan against mutual funds"), ("/loans/loan-against-shares/", "Loan against shares"), ("/fixed-deposits/loan-against-fd/", "Loan against FD"), ("/loans/loan-against-car/", "Loan against car"))),
-    ("Vehicle and education", L(("/loans/car-loan/", "Car loan"), ("/loans/used-car-loan/", "Used car loan"), ("/loans/two-wheeler-loan/", "Two-wheeler loan"), ("/loans/education-loan/", "Education loan"))),
-    ("Loan tools", L(("/loans/#loan-finder", "Loan finder"), ("/calculators/emi-calculator/", "EMI calculator"), ("/calculators/loan-eligibility-calculator/", "Eligibility calculator"), ("/loans/#prepay-calc", "Prepayment savings"), ("/loans/#bt-calc", "Balance transfer savings"), ("/loans/", "All loans"))),
-  ]),
- ]),
  ("Credit Score", [
   ("Credit score", "/credit-score/", [
     ("Know your score", L(("/credit-score/#score-check", "Free credit health check"), ("/credit-score/", "Credit score guide"), ("/credit-score/cibil-score/", "CIBIL score"), ("/credit-score/experian-credit-score/", "Experian score"), ("/credit-score/equifax-credit-score/", "Equifax score"), ("/credit-score/crif-high-mark-score/", "CRIF High Mark score"), ("/credit-score/free-credit-report/", "Free credit report"))),
@@ -71,32 +97,6 @@ NAV = [
     ("By type", L(("/credit-cards/lifetime-free-credit-cards/", "Lifetime free"), ("/credit-cards/cashback-credit-cards/", "Cashback"), ("/credit-cards/rewards-credit-cards/", "Rewards"), ("/credit-cards/travel-credit-cards/", "Travel"), ("/credit-cards/fuel-credit-cards/", "Fuel"), ("/credit-cards/shopping-credit-cards/", "Shopping"), ("/credit-cards/premium-credit-cards/", "Premium"), ("/credit-cards/rupay-upi-credit-cards/", "RuPay UPI"), ("/credit-cards/secured-credit-cards/", "Secured (against FD)"), ("/credit-cards/business-credit-cards/", "Business"))),
     ("By bank", L(("/credit-cards/issuer/hdfc-bank/", "HDFC Bank"), ("/credit-cards/issuer/sbi-card/", "SBI Card"), ("/credit-cards/issuer/icici-bank/", "ICICI Bank"), ("/credit-cards/issuer/axis-bank/", "Axis Bank"), ("/credit-cards/issuer/idfc-first-bank/", "IDFC FIRST Bank"), ("/credit-cards/issuer/american-express/", "American Express"))),
     ("Tools", L(("/credit-cards/", "All credit cards"), ("/credit-cards/compare/", "Compare cards side by side"), ("/loans/loan-on-credit-card/", "Loan on credit card"), ("/credit-score/", "Check your credit health"))),
-  ]),
- ]),
- ("Investment", [
-  ("Goal-based plans", "/investment-plans/", [
-    ("Portfolio plans", L(("/investment-plans/long-term-wealth/", "Long-term wealth"), ("/investment-plans/short-term-goals/", "Short-term goals"), ("/investment-plans/cash-management/", "Cash management"), ("/investment-plans/tax-saver/", "Tax saver (ELSS)"), ("/investment-plans/emergency-fund/", "Emergency fund"))),
-    ("Life goal plans", L(("/investment-plans/child-education/", "Child education"), ("/investment-plans/retirement/", "Retirement"), ("/investment-plans/first-crore/", "My first crore"), ("/investment-plans/dream-planner/", "Dream planner"), ("/investment-plans/", "All plans"))),
-    ("Review", L(("/financial-plan/", "Personalise your financial plan"), ("/portfolio-health/", "Check my portfolio health"), ("/portfolio-review/", "Free portfolio review"), ("/calculators/goal-planner/", "Goal planner"), ("/blog/category/mf/", "Mutual fund guides"))),
-  ]),
-  ("Mutual funds", "/mutual-funds/", [
-    ("Explore", L(("/mutual-funds/explore/", "Fund explorer (live NAV)"), ("/mutual-funds/", "Mutual funds guide"), ("/services/mutual-funds/", "Start investing"), ("/services/sip-investment/", "SIP investment"), ("/mutual-funds/daily-sip/", "Daily SIP"), ("/mutual-funds/how-to-choose-sip-funds/", "Choosing SIP funds"))),
-    ("By type", L(("/mutual-funds/equity-mutual-funds/", "Equity funds"), ("/mutual-funds/debt-mutual-funds/", "Debt funds"), ("/mutual-funds/hybrid-mutual-funds/", "Hybrid funds"), ("/services/elss-tax-saving/", "ELSS tax saver"), ("/mutual-funds/index-funds-etfs/", "Index funds and ETFs"))),
-    ("By size", L(("/mutual-funds/large-cap-funds/", "Large cap funds"), ("/mutual-funds/mid-cap-funds/", "Mid cap funds"), ("/mutual-funds/small-cap-funds/", "Small cap funds"), ("/mutual-funds/explore/#cat=Flexi%20cap", "Flexi cap funds"))),
-  ]),
-  ("Fixed deposits", "/fixed-deposits/", [
-    ("Deposits", L(("/fixed-deposits/rates/", "FD rates by bank (calculator)"), ("/fixed-deposits/", "All fixed deposits"), ("/fixed-deposits/compare-fd-rates/", "Compare FD rates"), ("/fixed-deposits/fd-interest-rates/", "FD interest rates"), ("/fixed-deposits/corporate-fd/", "Corporate FDs"), ("/fixed-deposits/small-finance-bank-fd/", "Small finance bank FDs"), ("/fixed-deposits/senior-citizen-fd/", "Senior citizen FDs"), ("/fixed-deposits/tax-saver-fd/", "Tax saver FD"), ("/fixed-deposits/nri-fd/", "NRI FD"))),
-    ("Guides", L(("/fixed-deposits/recurring-deposit/", "Recurring deposit"), ("/fixed-deposits/fd-laddering/", "FD laddering"), ("/fixed-deposits/dicgc-fd-insurance/", "DICGC deposit insurance"), ("/fixed-deposits/fd-vs-mutual-funds/", "FD vs mutual funds"), ("/fixed-deposits/fd-vs-rd/", "FD vs RD"), ("/fixed-deposits/loan-against-fd/", "Loan against FD"))),
-  ]),
-  ("Bonds", "/bonds/", [
-    ("Bonds", L(("/bonds/#bond-explorer", "Bond explorer"), ("/bonds/#bond-calc", "Bond yield calculator"), ("/bonds/", "All bonds"), ("/bonds/corporate-bonds/", "Corporate bonds and NCDs"), ("/bonds/government-bonds/", "Government bonds"), ("/bonds/tax-free-bonds/", "Tax-free bonds"))),
-    ("More", L(("/bonds/capital-gain-bonds/", "54EC capital gain bonds"), ("/bonds/sovereign-gold-bonds/", "Sovereign gold bonds"), ("/bonds/floating-rate-bonds/", "Floating rate bonds"), ("/bonds/zero-coupon-bonds/", "Zero coupon bonds"), ("/bonds/how-to-invest-in-bonds/", "How to invest in bonds"))),
-  ]),
-  ("Small savings & NPS", "/investments/", [
-    ("Government schemes", L(("/investments/ppf/", "PPF"), ("/investments/sukanya-samriddhi-yojana/", "Sukanya Samriddhi Yojana"), ("/investments/senior-citizen-savings-scheme/", "Senior Citizen Savings Scheme"), ("/fixed-deposits/post-office-fd/", "Post Office deposits"), ("/nps/", "NPS"))),
-  ]),
-  ("Wealth & HNI", "/investments/", [
-    ("For larger portfolios", L(("/services/pms/", "Portfolio Management Services"), ("/services/sif/", "SIF · Coming soon"), ("/services/aif/", "AIF · Coming soon"), ("/#nri", "NRI investing"), ("/portfolio-planning/", "Portfolio planning"), ("/investments/", "All investments"))),
   ]),
  ]),
  ("Calculators", [
