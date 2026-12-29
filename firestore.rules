@@ -84,6 +84,16 @@ service cloud.firestore {
         && optStr(request.resource.data, 'amount', 30) && optStr(request.resource.data, 'note', 300);
     }
 
+    // Open-account checklist progress: step ticks only (never PAN, KYC or bank data); owner writes, managers read
+    match /users/{u}/onboarding/{doc} {
+      allow read: if isManager() || (signedIn() && uid() == u);
+      allow delete: if signedIn() && uid() == u;
+      allow create, update: if signedIn() && uid() == u && doc == 'state'
+        && request.resource.data.keys().hasOnly(['steps', 'updatedAt']) && request.resource.data.steps is map
+        && request.resource.data.steps.size() <= 7
+        && request.resource.data.steps.keys().hasOnly(['pan', 'kyc', 'basic', 'tax', 'bank', 'nominee', 'invest'])
+        && now(request.resource.data.updatedAt);
+    }
     // Each signed-in user's own portfolio holdings: only that user can read or write them.
     // Kakani Homes shortlist: saved property ids, owner-only
     match /users/{u}/shortlist/{pid} {
