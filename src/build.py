@@ -1087,6 +1087,8 @@ if __name__ == "__main__":
     onboard.build_all()
     import fdamount
     fdamount.build_all()
+    import tax
+    tax.build_all()
     old_url_redirects()
     import seo_footer
     seo_footer.sitemap_page()

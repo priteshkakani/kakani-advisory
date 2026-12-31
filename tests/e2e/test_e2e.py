@@ -464,7 +464,7 @@ async def main():
         a = await pg.locator("#sc-out").inner_text(); await pg.locator("#sc-form input[name=late][value='3']").check(); await pg.wait_for_timeout(100)
         ok("Excellent" in a and "Needs work" in await pg.locator("#sc-out").inner_text(), "credit health check updates band")
         labels = await pg.locator(".dd-toggle").all_text_contents()
-        ok([l.replace("▾", "").strip() for l in labels] == ["Investment", "Loans", "Insurance", "Credit Score", "Credit Cards", "Calculators", "Support"], f"nav tabs {labels}")
+        ok([l.replace("▾", "").strip() for l in labels] == ["Investment", "Loans", "Insurance", "Tax", "Credit", "Calculators", "Support"], f"nav tabs {labels}")
         ok(await pg.locator('.site-footer a[href="https://kakanihomes.com/"]').count() == 1 and await pg.locator('.site-footer a[href="https://kakanimart.com/"]').count() == 1, "footer links to group websites Kakani Homes and KakaniMart")
         ok(await pg.locator(".topbar a[href='/support/']").count() == 1 and "Talk to Expert" in await pg.locator(".header-cta").text_content() and "My Account" in await pg.locator(".nav-signin").text_content(), "Talk to Expert and My Account on top")
         await ctx.close()
@@ -809,6 +809,19 @@ async def main():
         await pg.goto(base + "/blog/pf-form-19-download-guide/"); await pg.wait_for_timeout(300)
         ok(await pg.locator("h1").count() == 1 and await pg.locator(".steps-ol li").count() >= 9 and await pg.locator("table").count() >= 2, "PF Form 19 guide has steps and tables")
         await ctx.close()
+        # ---- Tax section: hub, tools, lead
+        ctx = await ctx_for(b); pg = await ctx.new_page(); await pg.goto(base + "/tax/"); await pg.wait_for_timeout(300)
+        ok(await pg.locator("main .blog-card").count() == 8 and "not a firm of Chartered Accountants" in await pg.inner_text("main"), "Tax hub: 8 services and honest CA note")
+        await pg.goto(base + "/tax/tools/80c-calculator/"); await pg.wait_for_timeout(300)
+        ok("₹22,880 tax saved" in await pg.inner_text(".tx-out"), "80C tool computes 110000 x 20.8%")
+        await pg.goto(base + "/tax/tools/itr-form-selector/"); await pg.select_option("[data-k=biz]", "yes"); await pg.wait_for_timeout(100)
+        ok("ITR-3" in await pg.inner_text(".tx-out"), "ITR selector picks ITR-3 for F&O")
+        await pg.goto(base + "/tax/tools/advance-tax-calculator/"); await pg.wait_for_timeout(200)
+        ok("₹16,500" in await pg.inner_text(".tx-out"), "Advance tax first instalment 15% of 110000")
+        await pg.goto(base + "/tax/capital-gains-fno-tax/"); f = pg.locator("#tax-lead form"); await fill(f); await f.locator("button[type=submit]").click(); await pg.wait_for_timeout(600)
+        lead = await pg.evaluate("Object.entries(window.__store).filter(([k])=>k.startsWith('leads/')).map(([k,v])=>v).pop()")
+        ok(lead and lead.get("form") == "tax" and "F&O" in lead.get("product", ""), f"Tax lead saved {lead and lead.get('product')}")
+        await ctx.close()
         # ---- mutual fund data sources shown
         ctx = await ctx_for(b); pg = await ctx.new_page(); await pg.goto(base + "/mutual-funds/explore/"); await pg.wait_for_timeout(300)
         src = await pg.inner_text("#data-sources")
@@ -855,7 +868,7 @@ async def main():
         for w in (360, 390, 768, 1366):
             ctx = await ctx_for(b, width=w); pg = await ctx.new_page(); bad = []
             for u in ["/", "/mutual-funds/", "/services/pms/", "/bonds/", "/fixed-deposits/compare-fd-rates/", "/loans/business-loan/", "/insurance/health-insurance/",
-                      "/legal/privacy-policy/", "/calculators/", "/admin/", "/account/", "/nps/", "/claims/", "/claims/new/", "/support/", "/loans/", "/credit-score/", "/loans/personal-loan/", "/open-account/", "/mutual-funds/explore/", "/insurance/compare-insurers/", "/insurance/", "/property/", "/property/search/", "/property/post/", "/property/affordability-calculator/", "/property/sale/apartments-for-sale-in-mumbai/", "/property/listing/?id=sample-1", "/property/interiors/", "/property/manage/"]:
+                      "/legal/privacy-policy/", "/calculators/", "/admin/", "/account/", "/nps/", "/claims/", "/claims/new/", "/support/", "/loans/", "/credit-score/", "/loans/personal-loan/", "/open-account/", "/mutual-funds/explore/", "/tax/", "/tax/tools/fno-turnover-calculator/", "/insurance/compare-insurers/", "/insurance/", "/property/", "/property/search/", "/property/post/", "/property/affordability-calculator/", "/property/sale/apartments-for-sale-in-mumbai/", "/property/listing/?id=sample-1", "/property/interiors/", "/property/manage/"]:
                 await pg.goto(base + u); await pg.wait_for_timeout(250)
                 if await pg.evaluate("document.documentElement.scrollWidth") > w + 1: bad.append(u)
             ok(not bad, f"no horizontal scroll at {w}px {bad}")
