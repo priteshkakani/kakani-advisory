@@ -13,7 +13,7 @@ EMI_HREF = "/calculators/emi-calculator/"
 CALC_TEXT = "58 free calculators: EMI, eligibility, SIP, FD, tax →"
 HUB = dict(title="Blog: Loans, EMIs, Investing, Tax and KYC Guides | Kakani Wealth", desc="Plain-language guides on EMIs, loan costs, credit scores, mutual fund KYC, PAN-Aadhaar, EPF, AIS, SIPs and FD safety, with worked examples and calculators.", lede="Loans, EMIs, investing, deposits, tax and KYC, explained by Pritesh Kakani with worked examples and calculators. General information, not personalised advice.", site="Kakani Wealth")
 AUTHOR = "Pritesh Kakani"
-CATS = [("mf", "Mutual funds"), ("ins-life", "Term and life insurance"), ("ins-health", "Health insurance"), ("ins-motor", "Car and bike insurance"), ("ins-other", "Travel, home and other insurance"), ("personal", "Personal loans"), ("loans", "Loans and EMIs"), ("business", "Business loans"), ("credit", "Credit score and cards"), ("money", "Money tips"), ("investing", "Investing"), ("deposits", "Deposits and safety"), ("gold", "Gold"), ("schemes", "Saving schemes"), ("tax", "Tax"), ("kyc", "KYC and documents"), ("epf", "EPF and PF")]
+CATS = [("mf", "Mutual funds"), ("ins-life", "Term and life insurance"), ("ins-health", "Health insurance"), ("ins-motor", "Car and bike insurance"), ("ins-other", "Travel, home and other insurance"), ("personal", "Personal loans"), ("loans", "Loans and EMIs"), ("business", "Business loans"), ("credit", "Credit score and cards"), ("money", "Money tips"), ("investing", "Investing"), ("deposits", "Deposits and safety"), ("gold", "Gold"), ("schemes", "Saving schemes"), ("tax", "Tax"), ("kyc", "KYC and documents"), ("epf", "EPF and PF"), ("gst", "GST")]
 
 A = [
  dict(slug="flat-vs-reducing-interest-rate", popular=True, cat="loans", calcs=["flat", "apr", "emi"], pick=("loan", "Personal loan"),
@@ -341,8 +341,8 @@ A = [
   faqs=[("Does a nominee become the owner?", "The nominee receives the units; legal heirs' claims are governed by succession law and any will."), ("Can I nominate someone who is not a relative?", "Yes, nomination does not need to be a relative.")]),
 ]
 
-import blog_p1, blog_p2, blog_p3, blog_p4, blog_p5, blog_mf, blog_ins, blog_gold, blog_fd, blog_fd2, blog_tax
-A = A + blog_fd.ARTS + blog_fd2.ARTS + blog_tax.ARTS + blog_mf.ARTS + blog_ins.ARTS + blog_gold.ARTS + blog_p1.ARTS + blog_p2.ARTS + blog_p3.ARTS + blog_p4.ARTS + blog_p5.ARTS
+import blog_p1, blog_p2, blog_p3, blog_p4, blog_p5, blog_mf, blog_ins, blog_gold, blog_fd, blog_fd2, blog_tax, blog_tax2
+A = A + blog_fd.ARTS + blog_fd2.ARTS + blog_tax.ARTS + blog_tax2.ARTS + blog_mf.ARTS + blog_ins.ARTS + blog_gold.ARTS + blog_p1.ARTS + blog_p2.ARTS + blog_p3.ARTS + blog_p4.ARTS + blog_p5.ARTS
 
 CALCN = None
 

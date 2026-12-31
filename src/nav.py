@@ -87,10 +87,19 @@ NAV = [
   ]),
  ]),
  ("Tax", [
-  ("Tax", "/tax/", [
-    ("Tax services", L(("/tax/itr-filing/", "Expert-assisted ITR filing"), ("/tax/capital-gains-fno-tax/", "Capital gains and F&O"), ("/tax/tax-planning/", "Free tax-saving review"), ("/tax/revised-belated-updated-return/", "Revised, belated, ITR-U"), ("/tax/income-tax-notice/", "Notice help"), ("/tax/nri-tax-filing/", "NRI tax filing"), ("/tax/gst-services/", "GST services"), ("/tax/huf-registration/", "HUF guidance"))),
-    ("Tax tools", L(("/calculators/income-tax-calculator/", "Income tax (old vs new)"), ("/tax/tools/itr-form-selector/", "Which ITR form?"), ("/tax/tools/80c-calculator/", "80C planner"), ("/tax/tools/80d-calculator/", "80D deduction"), ("/tax/tools/advance-tax-calculator/", "Advance tax"), ("/tax/tools/capital-gains-tax-calculator/", "Capital gains"), ("/tax/tools/fno-turnover-calculator/", "F&O turnover"), ("/tax/tools/rent-receipt-generator/", "Rent receipts"), ("/tax/tools/", "All tax tools"))),
-    ("Guides", L(("/blog/how-to-file-itr-online/", "How to file ITR"), ("/blog/which-itr-form-to-file/", "Which ITR form"), ("/blog/fno-income-tax-itr-3/", "F&O income tax"), ("/blog/old-vs-new-tax-regime/", "Old vs new regime"), ("/blog/income-tax-refund-status/", "Refund status"), ("/blog/category/tax/", "All tax guides"))),
+  ("Services", "/tax/", [
+    ("For individuals", L(("/tax/itr-filing/", "Expert-assisted ITR filing"), ("/tax/capital-gains-fno-tax/", "Capital gains and F&O"), ("/tax/tax-planning/", "Free tax-saving review"), ("/tax/revised-belated-updated-return/", "Revised, belated, ITR-U"), ("/tax/income-tax-notice/", "Notice help"), ("/tax/nri-tax-filing/", "NRI tax filing"), ("/tax/huf-registration/", "HUF guidance"), ("/tax/pan-card-services/", "PAN card services"))),
+    ("For businesses", L(("/tax/gst-services/", "GST registration and returns"), ("/tax/tds-returns-filing/", "TDS returns"), ("/tax/digital-signature-certificate/", "Digital signature (DSC)"), ("/tax/company-registration/", "Company and LLP registration"), ("/tax/faq/", "Tax FAQs"), ("/tax/glossary/", "Tax glossary"))),
+  ]),
+  ("Tax tools", "/tax/tools/", [
+    ("Income and regime", L(("/calculators/income-tax-calculator/", "Income tax (old vs new)"), ("/tax/tools/itr-form-selector/", "Which ITR form?"), ("/calculators/hra-calculator/", "HRA"), ("/tax/tools/house-property-calculator/", "House property"), ("/tax/tools/leave-encashment-calculator/", "Leave encashment"), ("/calculators/gratuity-calculator/", "Gratuity"), ("/tax/tools/transport-allowance-calculator/", "Transport allowance"))),
+    ("Deductions", L(("/tax/tools/80c-calculator/", "80C planner"), ("/tax/tools/80d-calculator/", "80D"), ("/tax/tools/80tta-calculator/", "80TTA / 80TTB"), ("/tax/tools/80dd-calculator/", "80DD"), ("/tax/tools/80u-calculator/", "80U"), ("/tax/tools/form-12bb-generator/", "Form 12BB"), ("/tax/tools/rent-receipt-generator/", "Rent receipts"))),
+    ("Gains, dues and utilities", L(("/tax/tools/capital-gains-tax-calculator/", "Capital gains"), ("/tax/tools/fno-turnover-calculator/", "F&O turnover"), ("/tax/tools/crypto-tax-calculator/", "Crypto tax"), ("/tax/tools/advance-tax-calculator/", "Advance tax"), ("/tax/tools/late-filing-fee-calculator/", "234F late fee"), ("/tax/tools/tax-refund-status/", "Refund status"), ("/tax/tools/ifsc-code-search/", "IFSC search"), ("/tax/tools/", "All tax tools"))),
+  ]),
+  ("Guides", "/blog/category/tax/", [
+    ("Income tax", L(("/blog/how-to-file-itr-online/", "How to file ITR"), ("/blog/income-tax-slab-rates-fy-2026-27/", "Slab rates FY 2026-27"), ("/blog/income-tax-deductions-list/", "Deductions list"), ("/blog/form-16-explained/", "Form 16"), ("/blog/tds-explained/", "TDS"), ("/blog/link-aadhaar-with-pan/", "Link Aadhaar with PAN"), ("/blog/fno-income-tax-itr-3/", "F&O income tax"), ("/blog/category/tax/", "All income tax guides"))),
+    ("GST", L(("/blog/gst-explained/", "What is GST"), ("/blog/gst-registration-guide/", "GST registration"), ("/blog/gst-input-tax-credit/", "Input tax credit"), ("/blog/gst-returns-guide/", "GST returns"), ("/blog/gst-eway-bill/", "e-Way bill"), ("/blog/gst-rates-2026/", "GST rates 2026"), ("/blog/category/gst/", "All GST guides"))),
+    ("Tax-saving investments", L(("/blog/elss-explained/", "ELSS"), ("/blog/section-80c-80d-deductions/", "80C and 80D"), ("/blog/mutual-fund-taxation/", "Mutual fund tax"), ("/blog/nps-vs-ppf/", "NPS vs PPF"))),
   ]),
  ]),
  ("Credit", [
