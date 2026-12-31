@@ -213,7 +213,7 @@ async def main():
             r = await pg.goto(base + f"/blog/category/{k}/")
             ok(r.status == 200 and await pg.locator(".blog-card").count() >= 2, f"blog category page {k} lists its guides")
         await pg.goto(base + "/blog/link-pan-with-aadhaar/")
-        ok(await pg.locator(".blog-side .qb-form").count() == 1 and await pg.locator(".bs-cats li").count() == 17 and await pg.locator(".blog-body > .blog-thumb").count() == 1, "article has sidebar call-back form, categories and a thumbnail")
+        ok(await pg.locator(".blog-side .qb-form").count() == 1 and await pg.locator(".bs-cats li").count() == 18 and await pg.locator(".blog-body > .blog-thumb").count() == 1, "article has sidebar call-back form, categories and a thumbnail")
         side = pg.locator(".blog-side .qb-form")
         await side.locator("[name=phone]").fill("9876512345"); await side.locator(".qb-btn").click(); await pg.wait_for_timeout(150)
         await side.locator("[name=name]").fill("Side Test"); await side.locator("[name=consent]").check(); await side.locator(".qb-btn").click(); await pg.wait_for_timeout(900)
@@ -811,7 +811,7 @@ async def main():
         await ctx.close()
         # ---- Tax section: hub, tools, lead
         ctx = await ctx_for(b); pg = await ctx.new_page(); await pg.goto(base + "/tax/"); await pg.wait_for_timeout(300)
-        ok(await pg.locator("main .blog-card").count() == 8 and "not a firm of Chartered Accountants" in await pg.inner_text("main"), "Tax hub: 8 services and honest CA note")
+        ok(await pg.locator("main .blog-card").count() == 12 and "not a firm of Chartered Accountants" in await pg.inner_text("main"), "Tax hub: 12 services and honest CA note")
         await pg.goto(base + "/tax/tools/80c-calculator/"); await pg.wait_for_timeout(300)
         ok("₹22,880 tax saved" in await pg.inner_text(".tx-out"), "80C tool computes 110000 x 20.8%")
         await pg.goto(base + "/tax/tools/itr-form-selector/"); await pg.select_option("[data-k=biz]", "yes"); await pg.wait_for_timeout(100)
@@ -821,6 +821,15 @@ async def main():
         await pg.goto(base + "/tax/capital-gains-fno-tax/"); f = pg.locator("#tax-lead form"); await fill(f); await f.locator("button[type=submit]").click(); await pg.wait_for_timeout(600)
         lead = await pg.evaluate("Object.entries(window.__store).filter(([k])=>k.startsWith('leads/')).map(([k,v])=>v).pop()")
         ok(lead and lead.get("form") == "tax" and "F&O" in lead.get("product", ""), f"Tax lead saved {lead and lead.get('product')}")
+        await ctx.close()
+        # ---- Tax extras: more tools, glossary, footer
+        ctx = await ctx_for(b); pg = await ctx.new_page(); await pg.goto(base + "/tax/tools/house-property-calculator/"); await pg.wait_for_timeout(300)
+        ok("Loss ₹89,000" in await pg.inner_text(".tx-out"), "House property: 230000 NAV - 30% - 250000 interest")
+        await pg.goto(base + "/tax/tools/leave-encashment-calculator/"); await pg.wait_for_timeout(200)
+        ok("₹8,00,000 exempt" in await pg.inner_text(".tx-out"), "Leave encashment capped at 10 months salary")
+        await pg.goto(base + "/tax/glossary/"); ok(await pg.locator(".gl-item").count() >= 36, "Tax glossary has 36 terms")
+        await pg.goto(base + "/"); ft = await pg.inner_text(".footer-seo")
+        ok("Tax tools" in ft and "GST guides" in ft and "Income tax guides" in ft, "Footer band has tax rows")
         await ctx.close()
         # ---- mutual fund data sources shown
         ctx = await ctx_for(b); pg = await ctx.new_page(); await pg.goto(base + "/mutual-funds/explore/"); await pg.wait_for_timeout(300)

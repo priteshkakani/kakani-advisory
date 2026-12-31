@@ -38,6 +38,22 @@ SERVICES = [
   "We help you decide whether you need GST and connect you with an independent GST practitioner or CA for registration and monthly or quarterly returns.",
   ["Threshold check (₹20 lakh services / ₹40 lakh goods in most states)", "Registration through a GST practitioner or CA", "GSTR-1 and GSTR-3B filing through them"],
   ["PAN and Aadhaar of proprietor (shared with the practitioner, not on our site)", "Business address proof", "Bank details"]),
+ ("tds-returns-filing", "TDS returns filing", "Employers, landlords' tenants, businesses deducting TDS",
+  "Quarterly TDS returns (24Q for salary, 26Q for others), Form 16/16A and corrections, handled with an independent CA or tax practitioner.",
+  ["TAN check and TDS rates", "Quarterly 24Q/26Q returns (due 31 Jul, 31 Oct, 31 Jan, 31 May)", "Form 16 and 16A generation", "Correction returns for mismatches", "Form 26QB/26QC for property purchase and rent above ₹50,000 a month"],
+  ["TAN", "Challans of TDS paid", "Deductee details"]),
+ ("digital-signature-certificate", "Digital Signature Certificate (DSC)", "Directors, professionals, GST and MCA filers",
+  "Class 3 DSC issued by a licensed Certifying Authority, with Aadhaar-based or video verification. We guide you to a licensed issuer.",
+  ["Which DSC class and validity you need", "Signing vs signing + encryption", "Aadhaar eKYC or PAN-based verification", "USB token setup"],
+  ["PAN, Aadhaar (given to the issuer only)", "Photo and email/mobile"]),
+ ("pan-card-services", "PAN card services", "New PAN, corrections, e-PAN, Aadhaar linking",
+  "Step-by-step help to apply for a new PAN, instant e-PAN with Aadhaar, corrections and linking Aadhaar. All applications are made by you on official portals.",
+  ["Instant e-PAN free on the income tax portal with Aadhaar", "New PAN or correction through Protean (NSDL) or UTIITSL", "Linking Aadhaar with PAN (fee applies after the deadline)", "PAN for minors, HUF, firms"],
+  ["Aadhaar with linked mobile", "Photo and signature for physical PAN"]),
+ ("company-registration", "Company and LLP registration", "Founders starting a business",
+  "Private limited company (SPICe+) or LLP (FiLLiP) registration on the MCA portal, done by an independent CA or Company Secretary.",
+  ["Choosing proprietorship, LLP or private limited", "Name approval", "DSC and DIN for directors", "Incorporation, PAN, TAN, bank account"],
+  ["Directors' KYC (to the CA/CS)", "Registered office proof"]),
  ("huf-registration", "HUF formation guidance", "Families planning an HUF for tax",
   "We explain how a Hindu Undivided Family works, the deed, HUF PAN and bank account, and when it actually saves tax.",
   ["Is an HUF worth it for you?", "HUF deed format and signatories", "Applying for HUF PAN and bank account", "Investing in the HUF's name"],
@@ -54,11 +70,21 @@ TOOLS = [
  ("fno-turnover-calculator", "F&O turnover and audit check", "Turnover from your trades and whether audit may apply."),
  ("crypto-tax-calculator", "Crypto (VDA) tax", "30% tax plus cess and 1% TDS."),
  ("rent-receipt-generator", "Rent receipt generator", "Printable monthly rent receipts for HRA."),
+ ("house-property-calculator", "House property income", "Taxable income from a let-out or self-occupied home."),
+ ("leave-encashment-calculator", "Leave encashment exemption", "Tax-free leave encashment at retirement or resignation."),
+ ("transport-allowance-calculator", "Transport allowance", "Exempt and taxable transport allowance."),
+ ("80tta-calculator", "80TTA / 80TTB interest deduction", "Savings and deposit interest deduction, including seniors."),
+ ("80dd-calculator", "80DD disabled dependant", "Deduction for a dependant with disability."),
+ ("80u-calculator", "80U self disability", "Deduction for a person with disability."),
+ ("form-12bb-generator", "Form 12BB generator", "Printable investment declaration for your employer."),
+ ("ifsc-code-search", "IFSC code search", "Find bank, branch and address from an IFSC."),
+ ("tax-refund-status", "Tax refund status", "How to check your refund on the official portal."),
 ]
 
-LINKED = [("Income tax calculator (old vs new)", "/calculators/income-tax-calculator/"), ("HRA exemption", "/calculators/hra-calculator/"),
+LINKED = [("Tax saving (ELSS) calculator", "/calculators/elss-calculator/"), ("NSC", "/calculators/nsc-calculator/"), ("SSY", "/calculators/sukanya-samriddhi-yojana-calculator/"), ("Simple interest", "/calculators/simple-interest-calculator/"), ("Compound interest", "/calculators/compound-interest-calculator/"),
+          ("Income tax calculator (old vs new)", "/calculators/income-tax-calculator/"), ("HRA exemption", "/calculators/hra-calculator/"),
           ("Salary (CTC to in-hand)", "/calculators/salary-calculator/"), ("TDS on FD interest", "/calculators/tds-calculator/"),
-          ("Gratuity", "/calculators/gratuity-calculator/"), ("GST calculator", "/calculators/gst-calculator/"), ("ELSS", "/calculators/elss-calculator/"), ("NPS", "/calculators/nps-calculator/")]
+          ("Gratuity", "/calculators/gratuity-calculator/"), ("GST calculator", "/calculators/gst-calculator/"), ("NPS", "/calculators/nps-calculator/")]
 
 NOTE = ("Kakani Financial Services is not a firm of Chartered Accountants and is not an e-return intermediary authorised by the Income Tax Department. "
         "We help you prepare your return; you file and e-verify it on incometax.gov.in. Audits, notices, NRI and GST matters are handled by an independent "
@@ -134,6 +160,29 @@ TOOL_FAQ = {
  "rent-receipt-generator": [("Do I need rent receipts?", "Employers usually ask for them to give HRA exemption under the old regime.")],
 }
 
+TOOL_UI.update({
+ "house-property-calculator": '''<div class="tx-tool" data-tool="hp"><label>Property type<select data-k="t"><option value="let">Let out</option><option value="self">Self-occupied</option></select></label><label>Annual rent received (₹)<input data-k="rent" inputmode="numeric" value="240000"></label><label>Municipal tax paid (₹)<input data-k="mun" inputmode="numeric" value="10000"></label><label>Home loan interest for the year (₹)<input data-k="int" inputmode="numeric" value="250000"></label><label>Regime<select data-k="reg"><option value="old">Old</option><option value="new">New</option></select></label></div>''',
+ "leave-encashment-calculator": '''<div class="tx-tool" data-tool="leave"><label>Employer<select data-k="gov"><option value="0">Private / non-government</option><option value="1">Central or state government</option></select></label><label>Leave encashment received (₹)<input data-k="rec" inputmode="numeric" value="900000"></label><label>Average monthly salary (basic + DA) of last 10 months (₹)<input data-k="sal" inputmode="numeric" value="80000"></label><label>Years of service<input data-k="yrs" inputmode="numeric" value="20"></label><label>Leave allowed per year (days, max 30 counted)<input data-k="lpy" inputmode="numeric" value="30"></label><label>Leave availed during service (days)<input data-k="used" inputmode="numeric" value="300"></label></div>''',
+ "transport-allowance-calculator": '''<div class="tx-tool" data-tool="ta"><label>Transport allowance per month (₹)<input data-k="ta" inputmode="numeric" value="3200"></label><label>Are you blind, deaf and dumb, or orthopedically handicapped (lower limbs)?<select data-k="dis"><option value="0">No</option><option value="1">Yes</option></select></label></div>''',
+ "80tta-calculator": '''<div class="tx-tool" data-tool="tta"><label>Age<select data-k="sr"><option value="0">Below 60</option><option value="1">60 or above</option></select></label><label>Savings account interest (₹)<input data-k="sb" inputmode="numeric" value="14000"></label><label>FD / RD / post office deposit interest (₹)<input data-k="fd" inputmode="numeric" value="60000"></label><label>Your slab (old regime)<select data-k="slab"><option value="0.052">5%</option><option value="0.208" selected>20%</option><option value="0.312">30%</option></select></label></div>''',
+ "80dd-calculator": '''<div class="tx-tool" data-tool="dd"><label>Disability of dependant<select data-k="sev"><option value="0">40% to 79%</option><option value="1">80% or more (severe)</option></select></label><label>Your slab (old regime)<select data-k="slab"><option value="0.052">5%</option><option value="0.208" selected>20%</option><option value="0.312">30%</option></select></label></div>''',
+ "80u-calculator": '''<div class="tx-tool" data-tool="u"><label>Your disability<select data-k="sev"><option value="0">40% to 79%</option><option value="1">80% or more (severe)</option></select></label><label>Your slab (old regime)<select data-k="slab"><option value="0.052">5%</option><option value="0.208" selected>20%</option><option value="0.312">30%</option></select></label></div>''',
+ "form-12bb-generator": '''<div class="tx-tool" data-tool="f12"><label>Employee name<input data-k="en"></label><label>Financial year<input data-k="fy" value="2026-27"></label><label>Rent paid in the year (₹)<input data-k="rent" inputmode="numeric" value="0"></label><label>Landlord name and address<input data-k="ll"></label><label>Leave travel concession claimed (₹)<input data-k="ltc" inputmode="numeric" value="0"></label><label>Home loan interest (₹)<input data-k="hl" inputmode="numeric" value="0"></label><label>Lender name and address<input data-k="lender"></label><label>80C investments (₹)<input data-k="c80" inputmode="numeric" value="150000"></label><label>80D health insurance (₹)<input data-k="d80" inputmode="numeric" value="25000"></label><label>80CCD(1B) NPS (₹)<input data-k="nps" inputmode="numeric" value="0"></label><p class="oa-small">Write PAN numbers (landlord above ₹1 lakh rent, lender) by hand on the printout. Nothing leaves your browser.</p><button type="button" class="btn btn-accent tx-print12">Print Form 12BB</button></div>''',
+ "ifsc-code-search": '''<div class="tx-tool" data-tool="ifsc"><label>IFSC code<input data-k="code" placeholder="e.g. SBIN0000300" maxlength="11" style="text-transform:uppercase"></label><button type="button" class="btn btn-accent tx-ifsc">Search</button><p class="oa-small">Data from Razorpay's free IFSC service, based on RBI's published IFSC list.</p></div>''',
+ "tax-refund-status": '''<div class="tx-tool" data-tool="refund"><ol class="steps-ol"><li>Log in at <a href="https://www.incometax.gov.in/" target="_blank" rel="noopener noreferrer">incometax.gov.in</a> with your PAN.</li><li>Go to e-File → Income Tax Returns → View Filed Returns.</li><li>Open the assessment year and check the status timeline.</li><li>"Refund issued" shows the date and mode; "Refund failed" means you must pre-validate your bank account (My Profile → My Bank Account) and raise a refund reissue request.</li><li>Without logging in, you can also check through the NSDL/Protean refund status page using PAN and assessment year.</li></ol><p class="oa-small">We cannot check refunds for you: that needs your login, which you should never share.</p></div>''',
+})
+TOOL_FAQ.update({
+ "house-property-calculator": [("What is the 30% deduction?", "For a let-out property, 30% of net annual value is allowed for repairs, whatever you actually spend.")],
+ "leave-encashment-calculator": [("What is the limit for private employees?", "₹25 lakh over your career, for encashment at retirement or resignation; encashment while in service is fully taxable.")],
+ "transport-allowance-calculator": [("Is transport allowance exempt for everyone?", "No. Since 2018 it is fully taxable for most employees; ₹3,200 a month is exempt only for specified disabled employees.")],
+ "80tta-calculator": [("Is FD interest covered by 80TTA?", "No, 80TTA covers only savings account interest. Seniors get 80TTB on savings and deposit interest up to ₹50,000.")],
+ "80dd-calculator": [("Do I need receipts?", "No. 80DD is a fixed deduction; you need a disability certificate from a medical authority.")],
+ "80u-calculator": [("Can I claim both 80U and 80DD?", "80U is for your own disability, 80DD for a dependant's; different people can claim them.")],
+ "form-12bb-generator": [("When do I submit Form 12BB?", "To your employer, usually at the start of the year and with proofs in January–March, so TDS reflects your deductions.")],
+ "ifsc-code-search": [("What is IFSC?", "An 11-character code that identifies a bank branch for NEFT, RTGS and IMPS.")],
+ "tax-refund-status": [("How long does a refund take?", "Usually 4 to 6 weeks after you e-verify, if your bank account is pre-validated.")],
+})
+
 
 def _tool_page(slug, name, desc):
     others = "".join(f'<a href="/tax/tools/{s}/">{n}</a>' for s, n, _ in TOOLS if s != slug)
@@ -152,6 +201,15 @@ def _tool_page(slug, name, desc):
     B.write(f"tax/tools/{slug}/index.html", B.page(f"{name}: Free Online Tool (FY 2026-27) | Kakani Wealth", desc, main))
 
 
+IT_GUIDES = [("How to file ITR online", "/blog/how-to-file-itr-online/"), ("Which ITR form", "/blog/which-itr-form-to-file/"), ("Income tax slab rates FY 2026-27", "/blog/income-tax-slab-rates-fy-2026-27/"),
+ ("Old vs new tax regime", "/blog/old-vs-new-tax-regime/"), ("Deductions list", "/blog/income-tax-deductions-list/"), ("Form 16 explained", "/blog/form-16-explained/"), ("Rent receipts and HRA", "/blog/rent-receipt-hra-guide/"),
+ ("House property tax", "/blog/house-property-income-tax/"), ("Link Aadhaar with PAN", "/blog/link-aadhaar-with-pan/"), ("PAN card guide", "/blog/pan-card-guide/"), ("Aadhaar and income tax", "/blog/aadhaar-for-income-tax/"),
+ ("TDS explained", "/blog/tds-explained/"), ("Capital gains (LTCG vs STCG)", "/blog/ltcg-vs-stcg/"), ("F&O income tax", "/blog/fno-income-tax-itr-3/"), ("AIS and Form 26AS", "/blog/ais-form-26as-explained/"),
+ ("e-Verify your ITR", "/blog/e-verify-income-tax-return/"), ("Revised return", "/blog/revised-income-tax-return/"), ("Updated return (ITR-U)", "/blog/itr-u-updated-return/"), ("Refund status", "/blog/income-tax-refund-status/"), ("Intimation 143(1)", "/blog/income-tax-notice-143-1/")]
+GST_GUIDES = [("What is GST", "/blog/gst-explained/"), ("GST system: CGST, SGST, IGST", "/blog/gst-system-cgst-sgst-igst/"), ("GST registration", "/blog/gst-registration-guide/"), ("Input tax credit", "/blog/gst-input-tax-credit/"),
+ ("GST procedure", "/blog/gst-procedure/"), ("GST returns and due dates", "/blog/gst-returns-guide/"), ("e-Way bill", "/blog/gst-eway-bill/"), ("GST rates 2026", "/blog/gst-rates-2026/")]
+MF_GUIDES = [("Types of mutual funds", "/blog/types-of-mutual-funds/"), ("ELSS tax-saving funds", "/blog/elss-explained/"), ("80C and 80D deductions", "/blog/section-80c-80d-deductions/"), ("Mutual fund taxation", "/blog/mutual-fund-taxation/"), ("ELSS vs PPF", "/blog/elss-vs-ppf/"), ("NPS vs PPF", "/blog/nps-vs-ppf/")]
+
 CAL = [("15 March 2027", "Last advance tax instalment for FY 2026-27 (100%)"), ("31 March 2027", "Last day for old-regime tax-saving investments (80C, 80D, NPS) for FY 2026-27"),
        ("15 June 2027", "First advance tax instalment for FY 2027-28 (15%); Form 16 usually issued by employers"), ("31 July 2027", "Usual ITR due date for individuals not needing audit (check CBDT notifications for extensions)"),
        ("15 September 2027", "Second advance tax instalment (45%)"), ("31 October 2027", "Usual ITR due date for audit cases"),
@@ -159,7 +217,10 @@ CAL = [("15 March 2027", "Last advance tax instalment for FY 2026-27 (100%)"), (
 
 
 def hub():
-    svc = "".join(f'<a class="blog-card" href="/tax/{s}/"><h3>{E(n)}</h3><p>{E(w)}</p><span class="blog-cm">Learn more →</span></a>' for s, n, w, *_ in SERVICES)
+    card = lambda s, n, w: f'<a class="blog-card" href="/tax/{s}/"><h3>{E(n)}</h3><p>{E(w)}</p><span class="blog-cm">Learn more →</span></a>'
+    BIZ = {"gst-services", "tds-returns-filing", "company-registration", "digital-signature-certificate"}
+    svc_i = "".join(card(s, n, w) for s, n, w, *_ in SERVICES if s not in BIZ)
+    svc_b = "".join(card(s, n, w) for s, n, w, *_ in SERVICES if s in BIZ)
     tools = "".join(f'<a href="/tax/tools/{s}/">{n}</a>' for s, n, _ in TOOLS) + "".join(f'<a href="{u}">{n}</a>' for n, u in LINKED)
     cal = "".join(f"<tr><td>{d}</td><td>{t}</td></tr>" for d, t in CAL)
     trust = [("Built by an investor and F&O trader", "Pritesh Kakani (IIT Kharagpur) files his own capital gains and F&O returns."),
@@ -168,20 +229,23 @@ def hub():
              ("Honest referrals", "CA-only work goes to an independent CA you pay directly; we take no cut.")]
     tr = "".join(f'<div class="pm-card"><h3>{a}</h3><p>{b}</p></div>' for a, b in trust)
     main = f'''    <main data-product="tax">
-{M.hero("Tax", "Income tax filing, planning and tools", "Expert-assisted ITR filing, capital gains and F&O returns, free tax-saving review and 17 free tax calculators. Built for salaried people, investors and traders.", [("Tax", None)], "#tax-lead", "Get tax help")}
+{M.hero("Tax", "Income tax filing, planning and tools", "Expert-assisted ITR filing, capital gains and F&O returns, free tax-saving review and 30+ free tax tools. Built for salaried people, investors and traders.", [("Tax", None)], "#tax-lead", "Get tax help")}
       <section class="section pm-sec"><div class="wrap"><div class="pm-grid tx-trust">{tr}</div></div></section>
-      <section class="section"><div class="wrap"><div class="section-head"><p class="eyebrow">Services</p><h2>How we can help</h2></div><div class="blog-grid">{svc}</div></div></section>
+      <section class="section"><div class="wrap"><div class="section-head"><p class="eyebrow">Services for individuals</p><h2>How we can help</h2></div><div class="blog-grid">{svc_i}</div><div class="section-head" style="margin-top:2rem"><p class="eyebrow">Services for businesses</p><h2>For businesses and professionals</h2></div><div class="blog-grid">{svc_b}</div></div></section>
       <section class="section section-alt fd-guides" id="tax-tools"><div class="wrap"><div class="section-head"><p class="eyebrow">Free tools</p><h2>Tax calculators and utilities</h2><p><a href="/tax/tools/">All tax tools →</a></p></div><div class="fd-guide-grid">{tools}</div></div></section>
       <section class="section"><div class="wrap fa-wrap">
         <div><h2>Tax calendar 2027</h2><div class="table-wrap"><table class="mk-table"><thead><tr><th>Date</th><th>What's due</th></tr></thead><tbody>{cal}</tbody></table></div>
-          <h2>Guides</h2><ul><li><a href="/blog/how-to-file-itr-online/">How to file ITR online, step by step</a></li><li><a href="/blog/which-itr-form-to-file/">Which ITR form to file</a></li><li><a href="/blog/fno-income-tax-itr-3/">F&O income tax and ITR-3</a></li><li><a href="/blog/itr-u-updated-return/">Updated return (ITR-U)</a></li><li><a href="/blog/ais-form-26as-explained/">AIS and Form 26AS explained</a></li><li><a href="/blog/income-tax-refund-status/">Check your refund status</a></li><li><a href="/blog/income-tax-notice-143-1/">Intimation under 143(1)</a></li><li><a href="/blog/category/tax/">All tax guides →</a></li></ul>
+          <h2>Income tax guides</h2><div class="fd-guide-grid tx-gl">{"".join(f'<a href="{u}">{n}</a>' for n, u in IT_GUIDES)}</div>
+          <h2>GST guides</h2><div class="fd-guide-grid tx-gl">{"".join(f'<a href="{u}">{n}</a>' for n, u in GST_GUIDES)}</div>
+          <h2>Mutual fund and tax-saving guides</h2><div class="fd-guide-grid tx-gl">{"".join(f'<a href="{u}">{n}</a>' for n, u in MF_GUIDES)}</div>
+          <p><a href="/tax/glossary/">Tax glossary</a> · <a href="/tax/faq/">Tax FAQs</a> · <a href="/blog/category/tax/">All tax guides</a> · <a href="/blog/category/gst/">All GST guides</a></p>
           <p class="info-note">{E(NOTE)}</p></div>
         <aside class="fa-side" id="tax-lead"><div class="fa-card">{tax_form("Expert-assisted ITR filing")}</div></aside>
       </div></section>
 {B.disclaimer()}
     </main>'''
     B.write("tax/index.html", B.page("Income Tax Filing, Planning and Free Tax Calculators | Kakani Wealth",
-            "Expert-assisted ITR filing, capital gains and F&O tax returns, free tax-saving review, tax calendar 2027 and 17 free income tax tools.", main))
+            "Expert-assisted ITR filing, capital gains and F&O tax returns, free tax-saving review, tax calendar 2027 and 30+ free income tax tools.", main))
     tl = "".join(f'<a class="blog-card" href="/tax/tools/{s}/"><h3>{n}</h3><p>{d}</p><span class="blog-cm">Open →</span></a>' for s, n, d in TOOLS) + \
          "".join(f'<a class="blog-card" href="{u}"><h3>{n}</h3><p>Calculator</p><span class="blog-cm">Open →</span></a>' for n, u in LINKED)
     main2 = f'''    <main>
@@ -190,10 +254,78 @@ def hub():
 {B.disclaimer()}
     </main>'''
     B.write("tax/tools/index.html", B.page("Free Income Tax Tools: 80C, 80D, Advance Tax, ITR Form, F&O Turnover | Kakani Wealth",
-            "17 free tax tools: ITR form selector, 234F late fee, 80C, 80D, advance tax, capital gains, F&O turnover, crypto tax and rent receipts.", main2))
+            "30+ free tax tools: ITR form selector, 234F late fee, 80C, 80D, advance tax, capital gains, F&O turnover, crypto tax and rent receipts.", main2))
+
+GLOSSARY = [
+ ("Assessment year (AY)", "The year after the financial year in which income is assessed. From 1 April 2026 the new Act uses 'tax year' instead."),
+ ("Advance tax", "Tax paid in instalments during the year when total tax after TDS is ₹10,000 or more."),
+ ("AIS", "Annual Information Statement: the department's record of your income, TDS and transactions."),
+ ("Belated return", "A return filed after the due date, with a late fee under section 234F."),
+ ("Capital gain", "Profit on selling a capital asset such as shares, funds, gold or property."),
+ ("CBDT", "Central Board of Direct Taxes, which administers income tax."),
+ ("Cess", "Health and education cess of 4% added to income tax."),
+ ("DSC", "Digital Signature Certificate used to sign returns and filings electronically."),
+ ("e-Verification", "Confirming your filed ITR with Aadhaar OTP, net banking or EVC within 30 days."),
+ ("Financial year (FY)", "1 April to 31 March, the year in which income is earned."),
+ ("Form 16", "TDS certificate for salary issued by the employer."),
+ ("Form 16A", "TDS certificate for non-salary income such as interest or fees."),
+ ("Form 26AS", "Annual tax statement showing TDS, TCS and tax paid against your PAN."),
+ ("Form 12BB", "Declaration of investments and claims given to the employer."),
+ ("Form 15G / 15H", "Declarations to avoid TDS on interest when total income is below the taxable limit."),
+ ("GSTIN", "15-digit GST identification number of a registered business."),
+ ("HRA", "House rent allowance, partly exempt in the old regime."),
+ ("HSN / SAC", "Codes that classify goods (HSN) and services (SAC) for GST."),
+ ("HUF", "Hindu Undivided Family, a separate taxpayer with its own PAN."),
+ ("Input tax credit (ITC)", "GST paid on purchases that a business can set off against GST collected."),
+ ("Intimation 143(1)", "The department's processing summary of your return showing refund, demand or no change."),
+ ("ITR", "Income tax return; forms ITR-1 to ITR-7 for different taxpayers."),
+ ("ITR-U", "Updated return to report missed income, with additional tax."),
+ ("LTCG / STCG", "Long-term and short-term capital gains, taxed at different rates."),
+ ("New tax regime", "Default regime with lower slab rates and few deductions."),
+ ("Old tax regime", "Optional regime with higher slabs but deductions like 80C, 80D and HRA."),
+ ("PAN", "Permanent Account Number, a 10-character tax ID."),
+ ("Presumptive taxation", "Sections 44AD/44ADA/44AE where profit is taken as a fixed percentage of turnover."),
+ ("Rebate 87A", "Tax rebate that makes income up to ₹12 lakh tax-free in the new regime."),
+ ("Revised return", "A return filed to correct errors in the original return."),
+ ("Standard deduction", "Flat deduction for salaried people and pensioners: ₹75,000 (new) or ₹50,000 (old)."),
+ ("Surcharge", "Extra tax on income above ₹50 lakh."),
+ ("TAN", "Tax Deduction and Collection Account Number, needed by those deducting TDS."),
+ ("TDS / TCS", "Tax deducted at source by the payer / tax collected at source by the seller."),
+ ("Tax audit", "Audit of accounts by a CA under section 44AB when turnover or other conditions are met."),
+ ("Turnover (F&O)", "Sum of absolute profits and losses on trades, used for audit and presumptive limits."),
+]
+
+TAX_FAQ = [
+ ("Who should file an income tax return?", "Anyone whose income exceeds the basic exemption limit, and others in specified cases such as high electricity bills, foreign travel spend, large deposits, or to claim a refund or carry forward losses."),
+ ("What is the due date to file ITR?", "Usually 31 July for individuals not needing audit and 31 October for audit cases, unless extended by CBDT."),
+ ("Old or new regime: which is better?", "New regime suits most people with few deductions; the old regime can be better if you claim large HRA, home loan interest and 80C/80D. Compare both with our calculator."),
+ ("Do you file the return on my behalf?", "We prepare it with you; you file and e-verify on incometax.gov.in so you keep control of your login."),
+ ("How much do you charge?", "The first call is free and we quote a fixed fee upfront based on your income types."),
+ ("Can you handle F&O and capital gains?", "Yes, that is our speciality; tax audit cases are signed by an independent CA."),
+ ("Is my data safe?", "We never ask for portal passwords, OTPs or bank details, and keep only what your return needs."),
+ ("Do you handle GST, company registration and notices?", "We guide you and connect you with an independent CA, CS or GST practitioner whom you pay directly."),
+]
+
+
+def extras():
+    gl = "".join(f'<div class="gl-item" id="{H.escape(t.lower().replace(" ", "-").replace("/", "").replace("(", "").replace(")", ""))}"><dt>{H.escape(t)}</dt><dd>{H.escape(d)}</dd></div>' for t, d in sorted(GLOSSARY))
+    main = f'''    <main>
+{M.hero("Tax", "Tax glossary", "Plain-English meanings of 36 income tax and GST terms.", [("Tax", "/tax/"), ("Glossary", None)], "#gl", "Browse terms")}
+      <section class="section" id="gl"><div class="wrap narrow"><dl class="gl-list">{gl}</dl><p><a href="/tax/">Tax services and tools →</a></p></div></section>
+{B.disclaimer()}
+    </main>'''
+    B.write("tax/glossary/index.html", B.page("Income Tax and GST Glossary: 36 Terms Explained | Kakani Wealth", "Meanings of income tax and GST terms: AIS, 26AS, ITR-U, TDS, TCS, rebate 87A, ITC, HSN, presumptive tax and more.", main))
+    main2 = f'''    <main>
+{M.hero("Tax", "Tax FAQs", "Common questions about filing, regimes, fees and how we work.", [("Tax", "/tax/"), ("FAQ", None)], "#tax-lead", "Ask us")}
+{M.faq_block(TAX_FAQ)}
+      <section class="section"><div class="wrap narrow" id="tax-lead"><div class="fa-card">{tax_form("Expert-assisted ITR filing", "Still have a question?")}</div></div></section>
+{B.disclaimer()}
+    </main>'''
+    B.write("tax/faq/index.html", B.page("Income Tax Filing FAQs | Kakani Wealth Tax", "Answers on who must file ITR, due dates, old vs new regime, fees, F&O and capital gains, and data safety.", main2))
 
 
 def build_all():
     for s in SERVICES: _svc_page(*s)
     for s, n, d in TOOLS: _tool_page(s, n, d)
     hub()
+    extras()
