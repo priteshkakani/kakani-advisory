@@ -86,13 +86,18 @@ NAV = [
     ("Renew and compare", L(("/insurance/renew-insurance-policy/", "Renew your policy"), ("/insurance/compare-insurers/", "Compare insurers"), ("/account/", "Renewal reminders"), ("/insurance/", "All insurance products"))),
   ]),
  ]),
- ("Credit Score", [
+ ("Tax", [
+  ("Tax", "/tax/", [
+    ("Tax services", L(("/tax/itr-filing/", "Expert-assisted ITR filing"), ("/tax/capital-gains-fno-tax/", "Capital gains and F&O"), ("/tax/tax-planning/", "Free tax-saving review"), ("/tax/revised-belated-updated-return/", "Revised, belated, ITR-U"), ("/tax/income-tax-notice/", "Notice help"), ("/tax/nri-tax-filing/", "NRI tax filing"), ("/tax/gst-services/", "GST services"), ("/tax/huf-registration/", "HUF guidance"))),
+    ("Tax tools", L(("/calculators/income-tax-calculator/", "Income tax (old vs new)"), ("/tax/tools/itr-form-selector/", "Which ITR form?"), ("/tax/tools/80c-calculator/", "80C planner"), ("/tax/tools/80d-calculator/", "80D deduction"), ("/tax/tools/advance-tax-calculator/", "Advance tax"), ("/tax/tools/capital-gains-tax-calculator/", "Capital gains"), ("/tax/tools/fno-turnover-calculator/", "F&O turnover"), ("/tax/tools/rent-receipt-generator/", "Rent receipts"), ("/tax/tools/", "All tax tools"))),
+    ("Guides", L(("/blog/how-to-file-itr-online/", "How to file ITR"), ("/blog/which-itr-form-to-file/", "Which ITR form"), ("/blog/fno-income-tax-itr-3/", "F&O income tax"), ("/blog/old-vs-new-tax-regime/", "Old vs new regime"), ("/blog/income-tax-refund-status/", "Refund status"), ("/blog/category/tax/", "All tax guides"))),
+  ]),
+ ]),
+ ("Credit", [
   ("Credit score", "/credit-score/", [
     ("Know your score", L(("/credit-score/#score-check", "Free credit health check"), ("/credit-score/", "Credit score guide"), ("/credit-score/cibil-score/", "CIBIL score"), ("/credit-score/experian-credit-score/", "Experian score"), ("/credit-score/equifax-credit-score/", "Equifax score"), ("/credit-score/crif-high-mark-score/", "CRIF High Mark score"), ("/credit-score/free-credit-report/", "Free credit report"))),
     ("Improve and fix", L(("/credit-score/improve-credit-score/", "How to increase your score"), ("/credit-score/cibil-score-check-by-pan/", "Checking your score with PAN"), ("/credit-score/cibil-score-for-personal-loan/", "Score needed for a personal loan"), ("/credit-score/cibil-dispute/", "Raise and resolve a CIBIL dispute"), ("/loans/personal-loan-low-cibil-score/", "Loans with a low score"))),
   ]),
- ]),
- ("Credit Cards", [
   ("Credit cards", "/credit-cards/", [
     ("By type", L(("/credit-cards/lifetime-free-credit-cards/", "Lifetime free"), ("/credit-cards/cashback-credit-cards/", "Cashback"), ("/credit-cards/rewards-credit-cards/", "Rewards"), ("/credit-cards/travel-credit-cards/", "Travel"), ("/credit-cards/fuel-credit-cards/", "Fuel"), ("/credit-cards/shopping-credit-cards/", "Shopping"), ("/credit-cards/premium-credit-cards/", "Premium"), ("/credit-cards/rupay-upi-credit-cards/", "RuPay UPI"), ("/credit-cards/secured-credit-cards/", "Secured (against FD)"), ("/credit-cards/business-credit-cards/", "Business"))),
     ("By bank", L(("/credit-cards/issuer/hdfc-bank/", "HDFC Bank"), ("/credit-cards/issuer/sbi-card/", "SBI Card"), ("/credit-cards/issuer/icici-bank/", "ICICI Bank"), ("/credit-cards/issuer/axis-bank/", "Axis Bank"), ("/credit-cards/issuer/idfc-first-bank/", "IDFC FIRST Bank"), ("/credit-cards/issuer/american-express/", "American Express"))),

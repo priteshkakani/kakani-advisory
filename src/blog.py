@@ -341,8 +341,8 @@ A = [
   faqs=[("Does a nominee become the owner?", "The nominee receives the units; legal heirs' claims are governed by succession law and any will."), ("Can I nominate someone who is not a relative?", "Yes, nomination does not need to be a relative.")]),
 ]
 
-import blog_p1, blog_p2, blog_p3, blog_p4, blog_p5, blog_mf, blog_ins, blog_gold, blog_fd, blog_fd2
-A = A + blog_fd.ARTS + blog_fd2.ARTS + blog_mf.ARTS + blog_ins.ARTS + blog_gold.ARTS + blog_p1.ARTS + blog_p2.ARTS + blog_p3.ARTS + blog_p4.ARTS + blog_p5.ARTS
+import blog_p1, blog_p2, blog_p3, blog_p4, blog_p5, blog_mf, blog_ins, blog_gold, blog_fd, blog_fd2, blog_tax
+A = A + blog_fd.ARTS + blog_fd2.ARTS + blog_tax.ARTS + blog_mf.ARTS + blog_ins.ARTS + blog_gold.ARTS + blog_p1.ARTS + blog_p2.ARTS + blog_p3.ARTS + blog_p4.ARTS + blog_p5.ARTS
 
 CALCN = None
 
