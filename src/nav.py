@@ -88,7 +88,7 @@ NAV = [
  ]),
  ("Tax", [
   ("Services", "/tax/", [
-    ("For individuals", L(("/tax/itr-filing/", "Expert-assisted ITR filing"), ("/tax/capital-gains-fno-tax/", "Capital gains and F&O"), ("/tax/tax-planning/", "Free tax-saving review"), ("/tax/revised-belated-updated-return/", "Revised, belated, ITR-U"), ("/tax/income-tax-notice/", "Notice help"), ("/tax/nri-tax-filing/", "NRI tax filing"), ("/tax/huf-registration/", "HUF guidance"), ("/tax/pan-card-services/", "PAN card services"))),
+    ("For individuals", L(("/tax/expert-assisted-filing/", "Expert-assisted ITR filing"), ("/tax/itr-filing-for-salaried/", "Salaried"), ("/tax/itr-filing-for-traders/", "F&O traders"), ("/tax/itr-filing-for-freelancers/", "Freelancers"), ("/tax/capital-gains-fno-tax/", "Capital gains and F&O"), ("/tax/tax-planning/", "Free tax-saving review"), ("/tax/revised-belated-updated-return/", "Revised, belated, ITR-U"), ("/tax/income-tax-notice/", "Notice help"), ("/tax/nri-tax-filing/", "NRI tax filing"), ("/tax/huf-registration/", "HUF guidance"), ("/tax/pan-card-services/", "PAN card services"))),
     ("For businesses", L(("/tax/gst-services/", "GST registration and returns"), ("/tax/tds-returns-filing/", "TDS returns"), ("/tax/digital-signature-certificate/", "Digital signature (DSC)"), ("/tax/company-registration/", "Company and LLP registration"), ("/tax/faq/", "Tax FAQs"), ("/tax/glossary/", "Tax glossary"))),
   ]),
   ("Tax tools", "/tax/tools/", [

@@ -229,7 +229,7 @@ def hub():
              ("Honest referrals", "CA-only work goes to an independent CA you pay directly; we take no cut.")]
     tr = "".join(f'<div class="pm-card"><h3>{a}</h3><p>{b}</p></div>' for a, b in trust)
     main = f'''    <main data-product="tax">
-{M.hero("Tax", "Income tax filing, planning and tools", "Expert-assisted ITR filing, capital gains and F&O returns, free tax-saving review and 30+ free tax tools. Built for salaried people, investors and traders.", [("Tax", None)], "#tax-lead", "Get tax help")}
+{M.hero("Tax", "Income tax filing, planning and tools", "Expert-assisted ITR filing, capital gains and F&O returns, free tax-saving review and 30+ free tax tools. Built for salaried people, investors and traders.", [("Tax", None)], "/tax/expert-assisted-filing/", "Start expert-assisted filing")}
       <section class="section pm-sec"><div class="wrap"><div class="pm-grid tx-trust">{tr}</div></div></section>
       <section class="section"><div class="wrap"><div class="section-head"><p class="eyebrow">Services for individuals</p><h2>How we can help</h2></div><div class="blog-grid">{svc_i}</div><div class="section-head" style="margin-top:2rem"><p class="eyebrow">Services for businesses</p><h2>For businesses and professionals</h2></div><div class="blog-grid">{svc_b}</div></div></section>
       <section class="section section-alt fd-guides" id="tax-tools"><div class="wrap"><div class="section-head"><p class="eyebrow">Free tools</p><h2>Tax calculators and utilities</h2><p><a href="/tax/tools/">All tax tools →</a></p></div><div class="fd-guide-grid">{tools}</div></div></section>
