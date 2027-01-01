@@ -103,20 +103,26 @@ def tax_form(service, title="Get tax help"):
             <label>Your income type<select name="employment"><option value="">Select</option>{inc}</select></label>
             {_P.HONEYPOT}{_P.CONSENT_HTML}
             <button class="btn btn-accent" type="submit">Request a call back</button>
-            <p class="form-note">Free first call. Any fee is quoted upfront before work starts. Don't share PAN, Aadhaar or passwords here.</p>
+            <p class="form-note">Free first call. <a href="/tax/pricing/">See pricing</a>. Don't share PAN, Aadhaar or passwords here.</p>
           </form>'''
+
+
+SVC_PRICE = {"itr-filing": "From ₹1,999", "capital-gains-fno-tax": "₹5,999 (capital gains) · ₹6,999 (F&O trader)", "tax-planning": "Free",
+ "revised-belated-updated-return": "₹999 revised/belated · ₹2,499 ITR-U", "income-tax-notice": "Free for our clients · ₹999 rectification · scrutiny quoted by CA",
+ "nri-tax-filing": "Quoted by the CA", "gst-services": "Quoted by the GST practitioner / CA", "tds-returns-filing": "Quoted by the CA", "digital-signature-certificate": "Issuer's price",
+ "pan-card-services": "₹299 + government fee", "company-registration": "Quoted by the CA / CS", "huf-registration": "₹1,499"}
 
 
 def _svc_page(slug, name, who, lede, inc, docs):
     other = "".join(f'<a href="/tax/{s}/">{n}</a>' for s, n, *_ in SERVICES if s != slug)
     faqs = [("Do you file the return for me?", "We prepare it with you and you submit it on the income tax portal and e-verify with Aadhaar OTP, so you stay in control of your login."),
-            ("What does it cost?", "The first call is free. For filing help we quote a fixed fee upfront based on your income types. CA services are quoted and billed by the CA."),
+            ("What does it cost?", "See our pricing page: filing plans from ₹1,999, add-ons listed. CA services are quoted and billed by the CA."),
             ("Is my data safe?", "Share documents only on a call or by the secure channel we agree; never send passwords or OTPs. We keep only what is needed for your return.")]
     main = f'''    <main data-product="tax">
 {M.hero("Tax", name, lede, [("Tax", "/tax/"), (name, None)], "#tax-lead", "Get a call back")}
       <section class="section"><div class="wrap fa-wrap">
         <article class="fa-main">
-          <p class="eyebrow">Best for</p><p><b>{E(who)}</b></p>
+          <div class="svc-meta"><div><p class="eyebrow">Best for</p><p><b>{E(who)}</b></p></div><div><p class="eyebrow">Price</p><p><b>{E(SVC_PRICE.get(slug, "On request"))}</b> · <a href="/tax/pricing/">All prices</a></p></div></div>
           <h2>What's included</h2><ul class="tick-list">{"".join(f"<li>{E(x)}</li>" for x in inc)}</ul>
           <h2>Keep these ready</h2><ul>{"".join(f"<li>{E(x)}</li>" for x in docs)}</ul>
           <h2>How it works</h2><ol class="steps-ol"><li>Request a call back below.</li><li>15-minute call to understand your income and confirm the fee.</li><li>Share documents securely; we prepare and review the return with you.</li><li>You file and e-verify on incometax.gov.in; we help you track the refund.</li></ol>
@@ -205,9 +211,9 @@ IT_GUIDES = [("How to file ITR online", "/blog/how-to-file-itr-online/"), ("Whic
  ("Old vs new tax regime", "/blog/old-vs-new-tax-regime/"), ("Deductions list", "/blog/income-tax-deductions-list/"), ("Form 16 explained", "/blog/form-16-explained/"), ("Rent receipts and HRA", "/blog/rent-receipt-hra-guide/"),
  ("House property tax", "/blog/house-property-income-tax/"), ("Link Aadhaar with PAN", "/blog/link-aadhaar-with-pan/"), ("PAN card guide", "/blog/pan-card-guide/"), ("Aadhaar and income tax", "/blog/aadhaar-for-income-tax/"),
  ("TDS explained", "/blog/tds-explained/"), ("Capital gains (LTCG vs STCG)", "/blog/ltcg-vs-stcg/"), ("F&O income tax", "/blog/fno-income-tax-itr-3/"), ("AIS and Form 26AS", "/blog/ais-form-26as-explained/"),
- ("e-Verify your ITR", "/blog/e-verify-income-tax-return/"), ("Revised return", "/blog/revised-income-tax-return/"), ("Updated return (ITR-U)", "/blog/itr-u-updated-return/"), ("Refund status", "/blog/income-tax-refund-status/"), ("Intimation 143(1)", "/blog/income-tax-notice-143-1/")]
+ ("e-Verify your ITR", "/blog/e-verify-income-tax-return/"), ("Revised return", "/blog/revised-income-tax-return/"), ("Updated return (ITR-U)", "/blog/itr-u-updated-return/"), ("Refund status", "/blog/income-tax-refund-status/"), ("Intimation 143(1)", "/blog/income-tax-notice-143-1/"), ("Belated return", "/blog/belated-return-filing/"), ("HUF tax benefits", "/blog/huf-tax-benefits-guide/"), ("TDS return filing", "/blog/tds-return-filing-guide/")]
 GST_GUIDES = [("What is GST", "/blog/gst-explained/"), ("GST system: CGST, SGST, IGST", "/blog/gst-system-cgst-sgst-igst/"), ("GST registration", "/blog/gst-registration-guide/"), ("Input tax credit", "/blog/gst-input-tax-credit/"),
- ("GST procedure", "/blog/gst-procedure/"), ("GST returns and due dates", "/blog/gst-returns-guide/"), ("e-Way bill", "/blog/gst-eway-bill/"), ("GST rates 2026", "/blog/gst-rates-2026/")]
+ ("GST procedure", "/blog/gst-procedure/"), ("GST returns and due dates", "/blog/gst-returns-guide/"), ("e-Way bill", "/blog/gst-eway-bill/"), ("GST rates 2026", "/blog/gst-rates-2026/"), ("GST composition scheme", "/blog/gst-composition-scheme/")]
 MF_GUIDES = [("Types of mutual funds", "/blog/types-of-mutual-funds/"), ("ELSS tax-saving funds", "/blog/elss-explained/"), ("80C and 80D deductions", "/blog/section-80c-80d-deductions/"), ("Mutual fund taxation", "/blog/mutual-fund-taxation/"), ("ELSS vs PPF", "/blog/elss-vs-ppf/"), ("NPS vs PPF", "/blog/nps-vs-ppf/")]
 
 CAL = [("15 March 2027", "Last advance tax instalment for FY 2026-27 (100%)"), ("31 March 2027", "Last day for old-regime tax-saving investments (80C, 80D, NPS) for FY 2026-27"),

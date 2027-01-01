@@ -835,12 +835,17 @@ async def main():
         ctx = await ctx_for(b); pg = await ctx.new_page(); await pg.goto(base + "/tax/expert-assisted-filing/"); await pg.wait_for_timeout(300)
         for q, v in [("res", "in"), ("emp", "1"), ("biz", "fno"), ("hp", "0"), ("cg", "yes")]:
             await pg.click(f'.tq-q[data-q="{q}"] button[data-v="{v}"]')
-        ok("F&O and intraday trader" in await pg.inner_text(".tq-out") and "ITR-3" in await pg.inner_text(".tq-out"), "Tax quiz recommends trader plan")
+        ok("F&O and intraday trader" in await pg.inner_text(".tq-out") and "ITR-3" in await pg.inner_text(".tq-out") and "₹6,999" in await pg.inner_text(".tq-out"), "Tax quiz recommends trader plan with price")
         f = pg.locator("#tax-lead form"); await fill(f); await f.locator("button[type=submit]").click(); await pg.wait_for_timeout(600)
         lead = await pg.evaluate("Object.entries(window.__store).filter(([k])=>k.startsWith('leads/')).map(([k,v])=>v).pop()")
         ok(lead and "F&O and intraday trader" in lead.get("note", "") and "F&O" in lead.get("product", ""), f"Assisted filing lead carries plan {lead and lead.get('note')}")
         ok(await pg.locator(".qa-box").count() == 1 and await pg.locator('script[type="application/ld+json"]').count() >= 2, "Quick answer box and JSON-LD present")
         await pg.goto(base + "/tax/itr-filing-for-traders/"); ok(await pg.locator("h1").count() == 1 and "ITR-3" in await pg.inner_text(".qa-box"), "Trader filing page quick answer")
+        await ctx.close()
+        # ---- Tax pricing page
+        ctx = await ctx_for(b); pg = await ctx.new_page(); await pg.goto(base + "/tax/pricing/"); await pg.wait_for_timeout(300)
+        ok(await pg.locator(".pr-card").count() == 5 and "₹1,999" in await pg.inner_text(".pr-grid") and await pg.locator("main table tbody tr").count() >= 10, "Pricing page: 5 plans and add-ons")
+        await pg.goto(base + "/tax/huf-registration/"); ok("₹1,499" in await pg.inner_text(".svc-meta"), "HUF page shows price")
         await ctx.close()
         # ---- mutual fund data sources shown
         ctx = await ctx_for(b); pg = await ctx.new_page(); await pg.goto(base + "/mutual-funds/explore/"); await pg.wait_for_timeout(300)
@@ -888,7 +893,7 @@ async def main():
         for w in (360, 390, 768, 1366):
             ctx = await ctx_for(b, width=w); pg = await ctx.new_page(); bad = []
             for u in ["/", "/mutual-funds/", "/services/pms/", "/bonds/", "/fixed-deposits/compare-fd-rates/", "/loans/business-loan/", "/insurance/health-insurance/",
-                      "/legal/privacy-policy/", "/calculators/", "/admin/", "/account/", "/nps/", "/claims/", "/claims/new/", "/support/", "/loans/", "/credit-score/", "/loans/personal-loan/", "/open-account/", "/mutual-funds/explore/", "/tax/", "/tax/tools/fno-turnover-calculator/", "/tax/expert-assisted-filing/", "/insurance/compare-insurers/", "/insurance/", "/property/", "/property/search/", "/property/post/", "/property/affordability-calculator/", "/property/sale/apartments-for-sale-in-mumbai/", "/property/listing/?id=sample-1", "/property/interiors/", "/property/manage/"]:
+                      "/legal/privacy-policy/", "/calculators/", "/admin/", "/account/", "/nps/", "/claims/", "/claims/new/", "/support/", "/loans/", "/credit-score/", "/loans/personal-loan/", "/open-account/", "/mutual-funds/explore/", "/tax/", "/tax/tools/fno-turnover-calculator/", "/tax/expert-assisted-filing/", "/tax/pricing/", "/insurance/compare-insurers/", "/insurance/", "/property/", "/property/search/", "/property/post/", "/property/affordability-calculator/", "/property/sale/apartments-for-sale-in-mumbai/", "/property/listing/?id=sample-1", "/property/interiors/", "/property/manage/"]:
                 await pg.goto(base + u); await pg.wait_for_timeout(250)
                 if await pg.evaluate("document.documentElement.scrollWidth") > w + 1: bad.append(u)
             ok(not bad, f"no horizontal scroll at {w}px {bad}")

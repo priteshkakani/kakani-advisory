@@ -1091,6 +1091,8 @@ if __name__ == "__main__":
     tax.build_all()
     import taxlp
     taxlp.build_all()
+    import taxprice
+    taxprice.build_all()
     old_url_redirects()
     import seo_footer
     seo_footer.sitemap_page()

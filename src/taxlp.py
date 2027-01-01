@@ -5,6 +5,7 @@ import html as H, json
 import build as B
 import market as M
 import tax as T
+import taxprice as TP
 
 E = H.escape
 UPDATED = "1 January 2027"
@@ -19,7 +20,7 @@ PLANS = [
  ("nri", "NRI / foreign income", "Non-residents with Indian income, or residents with foreign income and DTAA relief (with an independent CA)", "ITR-2 or ITR-3"),
 ]
 
-QUIZ = '''<div class="tq" id="tax-quiz">
+QUIZ_T = '''<div class="tq" id="tax-quiz">
   <div class="tq-q" data-q="res"><p><b>1. Where do you earn income?</b></p><div class="tq-opts"><button type="button" data-v="in">Only in India</button><button type="button" data-v="abroad">India and abroad</button><button type="button" data-v="nri">I am an NRI</button></div></div>
   <div class="tq-q" data-q="emp"><p><b>2. Salary from how many employers this year?</b></p><div class="tq-opts"><button type="button" data-v="0">None</button><button type="button" data-v="1">One</button><button type="button" data-v="2">Two or more</button></div></div>
   <div class="tq-q" data-q="biz"><p><b>3. Business, profession or trading income?</b></p><div class="tq-opts"><button type="button" data-v="no">No</button><button type="button" data-v="pres">Freelance / small business</button><button type="button" data-v="fno">F&amp;O or intraday trading</button></div></div>
@@ -27,12 +28,15 @@ QUIZ = '''<div class="tq" id="tax-quiz">
   <div class="tq-q" data-q="cg"><p><b>5. Sold shares, mutual funds, property or gold?</b></p><div class="tq-opts"><button type="button" data-v="no">No</button><button type="button" data-v="yes">Yes</button></div></div>
   <div class="tq-out" role="status" aria-live="polite"><p>Answer the questions to see the right plan and ITR form.</p></div>
 </div>
-<script>(function(){var q=document.getElementById("tax-quiz");if(!q)return;var a={};var P={standard:["Standard","ITR-1 or ITR-2"],multi16:["Multiple Form 16","ITR-1 or ITR-2"],business:["Freelancer / business (presumptive)","ITR-4 or ITR-3"],capgain:["Capital gains","ITR-2"],trader:["F&O and intraday trader","ITR-3"],nri:["NRI / foreign income","ITR-2 or ITR-3"]};
+<script>(function(){var q=document.getElementById("tax-quiz");if(!q)return;var a={};var PR=__PRICES__;var P={standard:["Standard","ITR-1 or ITR-2"],multi16:["Multiple Form 16","ITR-1 or ITR-2"],business:["Freelancer / business (presumptive)","ITR-4 or ITR-3"],capgain:["Capital gains","ITR-2"],trader:["F&O and intraday trader","ITR-3"],nri:["NRI / foreign income","ITR-2 or ITR-3"]};
 q.querySelectorAll(".tq-q").forEach(function(g){g.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){g.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");a[g.dataset.q]=b.dataset.v;pick()})})});
 function pick(){if(Object.keys(a).length<5)return;var k=a.res!=="in"?"nri":a.biz==="fno"?"trader":a.cg==="yes"?"capgain":(a.biz==="pres"||a.hp==="2")?"business":a.emp==="2"?"multi16":"standard";
-var o=q.querySelector(".tq-out");o.innerHTML='<p class="dc-big">Your plan: '+P[k][0]+'</p><p>Likely form: <b>'+P[k][1]+'</b>. Fee quoted upfront on a free call.</p><a class="btn btn-accent" href="#tax-lead">Book this plan</a>';
+var o=q.querySelector(".tq-out");o.innerHTML='<p class="dc-big">Your plan: '+P[k][0]+'</p><p>Likely form: <b>'+P[k][1]+'</b>. Price: <b>'+(PR[k]||"quoted by an independent CA")+'</b>.</p><a class="btn btn-accent" href="#tax-lead">Book this plan</a>';
 var f=document.querySelector("#tax-lead form");if(f){var n=f.querySelector("[name=note]");if(!n){n=document.createElement("input");n.type="hidden";n.name="note";f.appendChild(n)}n.value="Expert-assisted filing plan: "+P[k][0];var s=f.querySelector("select[name=product]");if(s){s.value=k==="trader"||k==="capgain"?"Capital gains and F&O tax filing":k==="nri"?"NRI tax filing":"Expert-assisted ITR filing"}}
 try{window.kwEvent&&window.kwEvent("calculator_used",{label:"tax_plan_quiz",page:location.pathname})}catch(e){}}})();</script>'''
+
+
+QUIZ = QUIZ_T.replace('__PRICES__', __import__('json').dumps({k: TP.fmt(v[1]) for k, v in TP.PRICES.items()}))
 
 
 def _ld(name, desc, url):
@@ -46,7 +50,7 @@ def quick(answer, facts):
 
 
 def assisted():
-    plans = "".join(f'<div class="pm-card"><h3>{E(n)}</h3><p>{E(w)}</p><p class="oa-small">Usual form: {E(f)}</p><a class="btn btn-ghost btn-sm" href="#tax-lead" data-plan="{k}">Choose</a></div>' for k, n, w, f in PLANS)
+    plans = "".join(f'<div class="pm-card"><h3>{E(n)}</h3><p class="pr-price">{TP.fmt(TP.PRICES[k][1]) if k in TP.PRICES else "Quoted by CA"}</p><p>{E(w)}</p><p class="oa-small">Usual form: {E(f)}</p><a class="btn btn-ghost btn-sm" href="#tax-lead" data-plan="{k}">Choose</a></div>' for k, n, w, f in PLANS)
     steps = [("Share details", "Answer 5 questions and request a call back. Share documents securely on the call, never passwords."),
              ("Expert review", "We read Form 16, AIS, 26AS and statements, and pick the right form and regime."),
              ("Tax computation", "You get the computation with deductions, tax payable or refund, before anything is filed."),
@@ -61,7 +65,7 @@ def assisted():
             ("Is a Chartered Accountant involved?", "Return preparation doesn't legally need a CA. Tax audits, certificates and scrutiny replies are handled by an independent CA whom you engage and pay directly."),
             ("What documents do I need?", "PAN and Aadhaar details (shared on the call, not on our website), Form 16, AIS and Form 26AS, bank interest certificates, broker tax P&L and capital gains statements, rent and investment proofs."),
             ("How long does it take?", "Usually 1 to 3 working days after we receive complete documents; trading and capital gains returns can take longer."),
-            ("How much does it cost?", "The first call is free. We quote a fixed fee based on your plan before starting."),
+            ("How much does it cost?", "Plans start at ₹1,999 (Standard) and go to ₹6,999 for F&O traders; see the pricing page. The first call is free."),
             ("When will I get my refund?", "Typically 4 to 6 weeks after e-verification, if your bank account is pre-validated on the portal."),
             ("Can you file a belated, revised or updated return?", "Yes, we prepare belated (with the 234F fee), revised and updated (ITR-U) returns."),
             ("Is my data secure?", "We keep only what your return needs, never ask for passwords or OTPs, and don't collect PAN or Aadhaar through website forms.")]
@@ -69,9 +73,10 @@ def assisted():
 {M.hero("Tax filing", "Expert-assisted ITR filing", "Get your income tax return prepared by an expert: salary, job change, capital gains, F&O, freelance and rental income. Free first call, fee quoted upfront, you stay in control of your login.", [("Tax", "/tax/"), ("Expert-assisted filing", None)], "#plan-quiz", "Find my plan")}
       <section class="section"><div class="wrap fa-wrap">
         <article class="fa-main">
-          {quick("Expert-assisted ITR filing means an expert prepares your return and tax computation from Form 16, AIS and statements, and you file and e-verify it yourself on incometax.gov.in. It suits anyone with more than simple salary income.", [("Best for", "Job change, capital gains, F&O, rental, freelance income"), ("Time", "1–3 working days after documents"), ("Fee", "Fixed quote after a free call"), ("Filed by", "You, on incometax.gov.in, with Aadhaar OTP"), ("Audit / notices", "Independent CA, paid directly by you")])}
+          {quick("Expert-assisted ITR filing means an expert prepares your return and tax computation from Form 16, AIS and statements, and you file and e-verify it yourself on incometax.gov.in. It suits anyone with more than simple salary income.", [("Best for", "Job change, capital gains, F&O, rental, freelance income"), ("Time", "1–3 working days after documents"), ("Price", "From ₹1,999 (see pricing)"), ("Filed by", "You, on incometax.gov.in, with Aadhaar OTP"), ("Audit / notices", "Independent CA, paid directly by you")])}
           <h2 id="plan-quiz">Find your plan in 5 questions</h2>{QUIZ}
           <h2>Plans</h2><div class="pm-grid tx-plans">{plans}</div>
+          <p><a href="/tax/pricing/">Full pricing and add-ons →</a></p>
           <h2>How it works</h2><ol class="tx-steps">{st}</ol>
           <h2>Why Kakani Wealth</h2><div class="pm-grid tx-plans">{wy}</div>
           <h2>Filing guides by situation</h2><div class="fd-guide-grid tx-gl">{"".join(f'<a href="/tax/{s}/">{E(h1)}</a>' for s, h1, *_ in AUD)}</div>
